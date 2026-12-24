@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Git and GitHub Overview</title>
+<style>
+  :root{
+    --navy:#12304d; --navy-deep:#0b2238; --teal:#0e7c7b; --teal-bright:#12a3a0;
+    --mustard:#d9a21b; --mustard-dark:#8a6100;
+    --bg:#e9eff3; --slide:#ffffff; --ink:#152a3e; --ink-soft:#3d556c;
+    --line:#c9d6df; --card:#f2f6f8;
+    --good:#0e7c7b; --bad:#b3372c; --bad-bg:#fbeae8; --good-bg:#e2f2f1;
+    --focus:#d9a21b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#06182a; --slide:#0d2742; --ink:#edf4f8; --ink-soft:#b9cdd9;
+      --line:#2b4a63; --card:#12334f;
+      --bad-bg:#4a2320; --good-bg:#0d3a39; --mustard-dark:#e8b93e;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,input{font:inherit}
+  button{min-height:2.75rem}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+
+  /* ---------- chrome ---------- */
+  #progress{position:fixed;top:0;left:0;height:5px;background:var(--mustard);width:0;z-index:60;transition:width .25s ease}
+  #topbar{
+    position:fixed;top:5px;left:0;right:0;z-index:50;display:flex;align-items:center;gap:.5rem;
+    padding:.4rem .7rem;background:var(--navy-deep);color:#eaf3f8;
+  }
+  #topbar .brand{font-weight:700;font-size:.85rem;letter-spacing:.02em;white-space:nowrap}
+  #topbar .brand span{color:var(--mustard)}
+  #topbar .spacer{flex:1}
+  .tbtn{
+    background:transparent;color:#eaf3f8;border:1px solid #3d5a74;border-radius:.5rem;
+    padding:.3rem .7rem;min-height:2.4rem;cursor:pointer;font-size:.85rem;
+  }
+  .tbtn:hover{background:#173c5c}
+  #navbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:.6rem;
+    padding:.55rem .8rem calc(.55rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--navy-deep);color:#eaf3f8;
+  }
+  .nbtn{
+    background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.2rem;
+    font-weight:700;cursor:pointer;min-width:6.5rem;
+  }
+  .nbtn:disabled{opacity:.35;cursor:default}
+  .nbtn.ghost{background:transparent;border:1px solid #3d5a74}
+  #counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+  #sectlabel{font-size:.85rem;color:#b9cdd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- deck / slides ---------- */
+  #deck{padding-top:3.4rem}
+  body:not(.browse) #deck{height:100dvh;overflow:hidden;padding-top:0}
+  body:not(.browse) .slide{display:none}
+  body:not(.browse) .slide.active{display:flex}
+  .slide{
+    flex-direction:column;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    background:var(--slide);padding:3.6rem clamp(.9rem,3.5vw,3rem) 4.6rem;
+  }
+  body:not(.browse) .slide{scrollbar-width:none}
+  body:not(.browse) .slide::-webkit-scrollbar{width:0;height:0}
+  #scrollTrack{
+    position:fixed;right:3px;width:10px;z-index:56;display:none;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);touch-action:none;cursor:pointer;
+    top:calc(3.9rem + 5px);
+    bottom:calc(4.3rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #scrollTrack.show{display:block}
+  body.browse #scrollTrack{display:none}
+  #scrollThumb{
+    position:absolute;left:1px;right:1px;top:0;height:40px;border-radius:999px;
+    background:var(--teal);cursor:grab;
+  }
+  #scrollThumb:active{cursor:grabbing;background:var(--navy)}
+  body:not(.browse) .slide:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+  body:not(.browse) .slide.has-scroll .slide-inner{padding-bottom:3.2rem}
+  body.browse .slide{display:flex;height:auto;min-height:100dvh;max-height:none;overflow:visible;margin:0 auto 1.2rem;max-width:1200px;border-radius:0 0 1rem 1rem}
+  .slide-inner{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto}
+  .slide-inner.top{justify-content:flex-start}
+
+  h1{font-size:clamp(2rem,6.2vh,3.4rem);line-height:1.08;margin:.2rem 0 .6rem;color:var(--ink)}
+  h2{font-size:clamp(1.45rem,4.2vh,2.3rem);line-height:1.15;margin:0 0 .7rem;color:var(--ink)}
+  h3{font-size:clamp(1rem,2.4vh,1.25rem);margin:.4rem 0 .35rem;color:var(--ink)}
+  p,li{font-size:clamp(.92rem,2.15vh,1.12rem);line-height:1.45}
+  p{margin:.35rem 0}
+  ul,ol{margin:.3rem 0 .3rem 1.2rem;padding:0}
+  li{margin:.22rem 0}
+  .lead{font-size:clamp(1.05rem,2.8vh,1.45rem);line-height:1.4;color:var(--ink-soft)}
+  .small{font-size:clamp(.8rem,1.85vh,.95rem);color:var(--ink-soft)}
+  .rule{border-left:.35rem solid var(--mustard);background:var(--card);padding:.6rem .9rem;border-radius:0 .6rem .6rem 0;margin:.5rem 0}
+  .rule p{margin:0}
+  .note{background:var(--good-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}
+  .note p{margin:0}
+  .note a{color:var(--teal);font-weight:700;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.note a{color:var(--teal-bright)}}
+  .card a,.deck-links a{color:var(--teal);font-weight:700;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.card a,.deck-links a{color:var(--teal-bright)}}
+  .deck-links{margin-top:1rem;font-size:clamp(.9rem,2vh,1.05rem)}
+  .warn{background:var(--bad-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}
+  .warn p{margin:0}
+  .primer{background:var(--card);border:1px dashed var(--mustard-dark);border-radius:.6rem;padding:.55rem .9rem;margin:.5rem 0}
+  .primer p{margin:0;font-size:clamp(.85rem,2vh,1rem)}
+
+  /* equal-height boxes in every grid row */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem;align-items:stretch}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;align-items:stretch}
+  .cols32{display:grid;grid-template-columns:3fr 2fr;gap:1rem 1.4rem;align-items:stretch}
+  .cols23{display:grid;grid-template-columns:2fr 3fr;gap:1rem 1.4rem;align-items:stretch}
+
+  table.tbl{width:100%;border-collapse:collapse;font-size:clamp(.78rem,1.95vh,.98rem);margin:.4rem 0}
+  table.tbl th{background:var(--navy);color:#fff;text-align:left;padding:.42rem .6rem;font-weight:700}
+  @media (prefers-color-scheme: dark){table.tbl th{background:#1b4468}}
+  table.tbl td{border-bottom:1px solid var(--line);padding:.42rem .6rem;vertical-align:top}
+  table.tbl tr.hl td{background:var(--good-bg);font-weight:600}
+
+  .ref{border-bottom:1px solid var(--line);padding:.5rem 0}
+  .ref:last-child{border-bottom:0}
+  .ref-t{margin:0;font-weight:700;font-size:clamp(.95rem,2.2vh,1.12rem);line-height:1.35}
+  .ref-t a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.ref-t a{color:var(--teal-bright)}}
+  .ref-n{margin:.12rem 0 .1rem;color:var(--ink-soft);font-size:clamp(.85rem,1.95vh,1rem);line-height:1.4}
+  .ref-u{margin:.05rem 0;font-size:.85rem;line-height:1.4}
+  .ref-u a{color:var(--mustard-dark);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+  .ref-u a:hover{text-decoration:underline}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem}
+  .card h3{margin-top:0}
+  .tag{display:inline-block;background:var(--mustard);color:#231a00;font-weight:800;font-size:.72rem;border-radius:.35rem;padding:.08rem .45rem;vertical-align:middle}
+
+  .btn{
+    background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.1rem;
+    font-weight:700;cursor:pointer;
+  }
+  .btn.alt{background:var(--navy)}
+  .btn.ghostb{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0;align-items:center}
+  .feedback{border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--good-bg)}
+  .feedback.no{background:var(--bad-bg)}
+
+  /* process flow: equal boxes joined by arrows, wraps on phones */
+  .flow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:stretch;margin:.6rem 0}
+  .flow .step{
+    flex:1 1 8.5rem;background:var(--card);border:1.5px solid var(--line);border-radius:.7rem;
+    padding:.6rem .7rem;text-align:center;
+  }
+  .flow .step b{display:block;font-size:1rem;margin-bottom:.15rem}
+  .flow .step span{font-size:.85rem;color:var(--ink-soft);line-height:1.3;display:block}
+  .flow .arr{align-self:center;font-weight:800;color:var(--mustard-dark);font-size:1.15rem;flex:none}
+  .flow .step.on{border-color:var(--teal);background:var(--good-bg)}
+
+  /* commit timeline (interactive) */
+  .commits{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;margin:.6rem 0}
+  .commitbtn{
+    flex:1 1 9rem;text-align:left;background:var(--card);border:2px solid var(--line);
+    border-radius:.7rem;padding:.6rem .75rem;cursor:pointer;color:var(--ink);
+  }
+  .commitbtn .dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--teal);margin-right:.4rem;vertical-align:-.08rem}
+  .commitbtn b{font-size:.95rem}
+  .commitbtn span{display:block;font-size:.82rem;color:var(--ink-soft);line-height:1.3;margin-top:.15rem}
+  .commitbtn[aria-pressed="true"]{border-color:var(--mustard);background:var(--good-bg)}
+  .statebox{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.7rem 1rem;min-height:6.2rem}
+  .statebox h3{margin-top:0}
+  .statebox ul{margin-bottom:0}
+
+  /* diagrams */
+  .diagram{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;margin:.4rem 0}
+  .diagram svg{width:100%;height:auto;display:block}
+  .diagram text{font-family:inherit}
+
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.6rem 0;align-items:stretch}
+  .tl{background:var(--card);border-top:.35rem solid var(--teal);border-radius:.5rem;padding:.55rem .6rem}
+  .tl:nth-child(even){border-top-color:var(--mustard)}
+  .tl b{display:block;font-size:.9rem}
+  .tl span{font-size:.8rem;color:var(--ink-soft);line-height:1.3;display:block}
+
+  /* quiz */
+  .quizopt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .9rem;margin:.35rem 0;cursor:pointer}
+  .quizopt.right{border-color:var(--teal);background:var(--good-bg)}
+  .quizopt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .quiz-scroll{
+    padding:.2rem .7rem 1rem .15rem;
+    border:1px solid var(--line);border-radius:.8rem;background:var(--slide);
+  }
+  .quiz-scroll .quiz:first-child h3{margin-top:.15rem}
+  body.browse .quiz-scroll{border:0;border-radius:0;padding:0;background:transparent}
+
+  /* overlays: menu + overview */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(4,18,32,.72);display:none;
+    padding:4.2rem 1rem 5rem;overflow-y:auto;
+  }
+  .overlay.open{display:block}
+  .panel{background:var(--slide);color:var(--ink);border-radius:1rem;max-width:900px;margin:0 auto;padding:1.1rem 1.3rem}
+  .panel h2{margin-top:0}
+  .sectbtn{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.6rem .9rem;margin:.35rem 0;cursor:pointer;font-weight:600}
+  .ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55rem}
+  .ovcell{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .6rem;cursor:pointer;text-align:left;font-size:.82rem;line-height:1.3}
+  .ovcell.cur{border-color:var(--mustard);box-shadow:0 0 0 2px var(--mustard)}
+  .ovcell .n{font-weight:800;color:var(--teal)}
+
+  /* interactive screens: compact so controls and results share one screen */
+  .slide[data-slug="snapshots"],
+  .slide[data-slug="merge"],
+  .slide[data-slug="daily-process"],
+  .slide[data-slug="conflicts"]{padding-top:3.35rem;padding-bottom:4.3rem}
+  .slide[data-slug="snapshots"] .slide-inner,
+  .slide[data-slug="merge"] .slide-inner,
+  .slide[data-slug="daily-process"] .slide-inner,
+  .slide[data-slug="conflicts"] .slide-inner{justify-content:flex-start}
+  .slide[data-slug="snapshots"] h2,
+  .slide[data-slug="merge"] h2,
+  .slide[data-slug="daily-process"] h2,
+  .slide[data-slug="conflicts"] h2{margin-bottom:.35rem}
+
+  @media (max-width:760px){
+    .cols2,.cols3,.cols32,.cols23{grid-template-columns:1fr}
+    .timeline{grid-template-columns:1fr 1fr}
+    body:not(.browse) .slide{overflow-y:auto}
+    .slide-inner{justify-content:flex-start}
+    .slide{padding-top:3.9rem;padding-left:.8rem;padding-right:.8rem}
+    p,li{font-size:.92rem;line-height:1.4}
+    .lead{font-size:1.02rem;line-height:1.35}
+    .card{padding:.6rem .8rem}
+    .card p{font-size:.9rem}
+    h3{font-size:1rem}
+    table.tbl{font-size:.8rem}
+    h1{font-size:clamp(1.7rem,5vh,2.4rem)}
+    h2{font-size:clamp(1.3rem,3.6vh,1.8rem)}
+    #sectlabel{display:none}
+    .nbtn{min-width:0;padding:.55rem .8rem}
+    #topbar{gap:.35rem;padding:.35rem .45rem}
+    #topbar .brand{display:none}
+    .tbtn{padding:.3rem .5rem;font-size:.78rem;min-height:2.2rem;white-space:nowrap}
+    .flow .arr{transform:rotate(90deg)}
+    .flow .step{flex:1 1 100%}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header id="topbar">
+  <div class="brand">Git and GitHub <span>Overview</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="menuBtn" aria-haspopup="true">Sections</button>
+  <button class="tbtn" id="ovBtn">Overview</button>
+  <button class="tbtn" id="browseBtn" aria-pressed="false">Browse mode</button>
+  <button class="tbtn" id="fsBtn">Fullscreen</button>
+</header>
+
+<main id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" data-slug="title" data-section="Start">
+  <div class="slide-inner">
+    <h1>Version Control:<br>Git and GitHub Overview</h1>
+    <p class="lead">What version control is, why individuals and teams rely on it, and how Git and GitHub differ — the ideas and the process, without the technical detail.</p>
+    <div class="cols3" style="margin-top:1rem">
+      <div class="card"><h3>The short version</h3><p><strong>Git</strong> records the history of a project as a series of commits. <strong>GitHub</strong> is a website that hosts those histories so people can share and review each other's work.</p></div>
+      <div class="card"><h3>How to use this deck</h3><p>Arrow keys, space, or the buttons below move screen by screen. <strong>Sections</strong> jumps to a topic, <strong>Overview</strong> (Esc or O) shows every screen, and each screen has its own link — for example <strong>#git-vs-github</strong>.</p></div>
+      <div class="card"><h3>Where to find the detail</h3><p>This overview explains the <em>why</em> and the <em>process</em>. For commands and step-by-step use, see the companion <a href="../primers/ixds-754-git-github-primer.pdf"><strong>Git and GitHub Primer</strong> (PDF)</a>, referred to throughout.</p></div>
+    </div>
+    <p class="deck-links"><a href="../index.html">← 10-Week Playbook</a></p>
+  </div>
+</section>
+
+<!-- 2 CONTENTS -->
+<section class="slide" data-slug="contents" data-section="Start">
+  <div class="slide-inner">
+    <h2>What This Overview Covers</h2>
+    <div class="cols2">
+      <div>
+        <h3>1 · The problem</h3><p>Problems with tracking changes manually, and how recorded project states solve them.</p>
+        <h3>2 · Why people use it</h3><p>What version control does for one person working alone, and for a team working together.</p>
+        <h3>3 · Git and GitHub</h3><p>Two different things with similar names: the tool, and the service built around it.</p>
+        <h3>4 · The core ideas</h3><p>Repository, commit, branch, merge, and pull request — as concepts, in plain words.</p>
+      </div>
+      <div>
+        <h3>5 · The process</h3><p>The daily workflow for an individual, the team workflow, review, and handling conflicts.</p>
+        <h3>6 · History and recovery</h3><p>Reading the past, finding when something changed, and undoing safely.</p>
+        <h3>7 · GitHub tools beyond the repository</h3><p>Issues, Projects, and Actions on GitHub, and why version control matters more with AI agents.</p>
+        <h3>8 · Practices, quiz, glossary</h3><p>Recommended practices, common pitfalls, a short quiz, and references for going further.</p>
+      </div>
+    </div>
+    <div class="note"><p><strong>Compiled December 2026.</strong> Standards and tools change, so features and product details may differ in later versions. For the latest information, check the official sources linked in <a href="#references">References</a> — the Git documentation at git-scm.com and GitHub Docs. If they disagree with this overview, use the current documentation.</p></div>
+  </div>
+</section>
+
+<!-- 3 THE PROBLEM -->
+<section class="slide" data-slug="problem" data-section="The problem">
+  <div class="slide-inner">
+    <h2>Keeping Track by Hand</h2>
+    <p>Every project changes. Without a system, change is tracked by copying files and remembering — and both cause common problems:</p>
+    <div class="cols3">
+      <div class="card"><h3>Which copy is latest?</h3><p>Folders fill with <em>report</em>, <em>report-v2</em>, <em>report-final</em>, <em>report-final-really</em>. Nobody is sure which one contains the newest work, or what changed between them.</p></div>
+      <div class="card"><h3>Work overwrites work</h3><p>Two people edit the same file and save. The second save replaces the first person's changes without warning. The loss may be discovered later, or not at all.</p></div>
+      <div class="card"><h3>Earlier version lost</h3><p>A change breaks something that used to work. The earlier, working version was overwritten days ago. Recreating it requires redoing the work from memory.</p></div>
+    </div>
+    <div class="rule"><p><strong>Version control</strong> is a system that records every change to a project over time, so any earlier state can be recalled, compared, or restored — and several people can change the same project without overwriting each other.</p></div>
+  </div>
+</section>
+
+<!-- 4 SNAPSHOTS (interactive) -->
+<section class="slide" data-slug="snapshots" data-section="The problem">
+  <div class="slide-inner">
+    <h2>History as recorded states <span class="tag">Try it</span></h2>
+    <p>Git thinks of a project's history as a chain of <strong>snapshots</strong>: complete pictures of the project at chosen moments, each one linked to the one before it. Select a snapshot to see the project exactly as it was then.</p>
+    <div class="commits" role="group" aria-label="Snapshots in a small project history">
+      <button class="commitbtn" data-snap="0" aria-pressed="true"><span class="dot"></span><b>Start the site</b><span>Monday · Ana</span></button>
+      <button class="commitbtn" data-snap="1" aria-pressed="false"><span class="dot"></span><b>Add a menu page</b><span>Tuesday · Ana</span></button>
+      <button class="commitbtn" data-snap="2" aria-pressed="false"><span class="dot"></span><b>Fix opening hours</b><span>Wednesday · Ben</span></button>
+      <button class="commitbtn" data-snap="3" aria-pressed="false"><span class="dot"></span><b>Add online booking</b><span>Friday · Ana</span></button>
+    </div>
+    <div class="statebox" id="snapState" aria-live="polite"></div>
+    <p class="small">Earlier commits are not overwritten: each remains in the history, so the project can be viewed or restored at any point. Unchanged files are shared between commits rather than copied, so the history uses less storage.</p>
+  </div>
+</section>
+
+<!-- 5 HISTORY -->
+<section class="slide" data-slug="history" data-section="The problem">
+  <div class="slide-inner">
+    <h2>A Brief History</h2>
+    <p>Version control is older than the web. Each type of system removed a limitation of earlier systems:</p>
+    <div class="timeline">
+      <div class="tl"><b>1970s–80s</b><span>Early systems (SCCS, RCS) track one file at a time, on one machine.</span></div>
+      <div class="tl"><b>1990s–2000s</b><span>Centralised systems (CVS, Subversion) keep one shared history on a server. Everyone needs the server to work.</span></div>
+      <div class="tl"><b>2005</b><span>Git is created by Linus Torvalds for the Linux kernel. Every copy holds the full history — no central server required.</span></div>
+      <div class="tl"><b>2008</b><span>GitHub launches, hosting Git repositories on the web with review and discussion features.</span></div>
+      <div class="tl"><b>Today</b><span>Git is the standard tool; GitHub and similar services host many software projects, open and commercial.</span></div>
+    </div>
+    <p>The 2005 step is the important one. Because <strong>every copy contains the complete history</strong>, work can continue offline, creating a branch requires little storage, and failure of one server does not delete the history. That design is called <strong>distributed</strong> version control.</p>
+  </div>
+</section>
+
+<!-- 6 INDIVIDUALS -->
+<section class="slide" data-slug="individuals" data-section="Why people use it">
+  <div class="slide-inner">
+    <h2>Working Alone</h2>
+    <p>Version control is useful even for one person. It provides a record, a way to recover earlier work, and a way to experiment safely:</p>
+    <div class="cols3">
+      <div class="card"><h3>A reliable record</h3><p>Every snapshot carries a short message explaining <em>why</em> the change was made. Months later, the history answers "when did this change, and what was I thinking?" — no guessing.</p></div>
+      <div class="card"><h3>Recovery of earlier work</h3><p>If you delete a file or break something that worked, the earlier commit still contains it and can be restored.</p></div>
+      <div class="card"><h3>Freedom to experiment</h3><p>Try a new idea on a separate branch. Keep it if it works; discard it if not. The main branch is unchanged, so experiments are low-risk.</p></div>
+    </div>
+    <p>A copy hosted on GitHub also remains available if your computer is lost or fails, and can be cloned to another machine.</p>
+  </div>
+</section>
+
+<!-- 7 TEAMS -->
+<section class="slide" data-slug="teams" data-section="Why people use it">
+  <div class="slide-inner">
+    <h2>Working as a Team</h2>
+    <p>For a team, version control provides the shared history the team coordinates through, not only storage:</p>
+    <div class="cols3">
+      <div class="card"><h3>Parallel work</h3><p>Each person works in their own copy on their own branch, at the same time, without waiting for another person to finish editing a file. Changes are combined deliberately, not by overwriting.</p></div>
+      <div class="card"><h3>Visible work</h3><p>Everyone can see what changed, who changed it, and why. New members can read the history to see how the project reached its current state.</p></div>
+      <div class="card"><h3>Reviewed work</h3><p>Changes are proposed, discussed, and checked before they are merged into main. Errors can be found while the change is still small.</p></div>
+    </div>
+    <div class="rule"><p>Because every change is recorded and reversible, the team can make changes knowing that an incorrect change can be identified and corrected.</p></div>
+  </div>
+</section>
+
+<!-- 8 GIT VS GITHUB -->
+<section class="slide" data-slug="git-vs-github" data-section="Git and GitHub">
+  <div class="slide-inner">
+    <h2>Git Is Not GitHub</h2>
+    <p>The names are similar, but they are different tools. <strong>Git</strong> is a tool that runs on your own computer. <strong>GitHub</strong> is a service on the web, run by Microsoft, that hosts Git histories and adds collaboration features.</p>
+    <table class="tbl">
+      <tr><th></th><th>Git</th><th>GitHub</th></tr>
+      <tr><td><strong>What it is</strong></td><td>Free, open-source software you install</td><td>A commercial website and service</td></tr>
+      <tr><td><strong>Where it is stored</strong></td><td>On your computer, inside the project folder</td><td>On GitHub's servers, reached through a browser</td></tr>
+      <tr><td><strong>What it does</strong></td><td>Records commits, branches, and merges: the history itself</td><td>Stores a shared copy and adds review, discussion, planning, and automation</td></tr>
+      <tr><td><strong>Needs the internet?</strong></td><td>No — the full history is local</td><td>Yes — it is a web service</td></tr>
+      <tr><td><strong>Alternatives</strong></td><td>Other tools exist, but Git is the standard</td><td>GitLab, Bitbucket, Codeberg, or your own server</td></tr>
+    </table>
+    <p class="small">Git can be used without GitHub. GitHub hosts Git repositories, so it requires Git histories to host.</p>
+  </div>
+</section>
+
+<!-- 9 REPOSITORY AND COMMIT -->
+<section class="slide" data-slug="repository-commit" data-section="The core ideas">
+  <div class="slide-inner">
+    <h2>Repository and Commit</h2>
+    <div class="cols2">
+      <div class="card">
+        <h3>The repository</h3>
+        <p>A <strong>repository</strong> — usually shortened to <em>repo</em> — is a project folder plus its entire recorded history. The files you see are the current state; Git manages the recorded history in the same folder.</p>
+        <p>Copying a repository copies all files, commits, and branches, so each team member's copy contains the complete history.</p>
+      </div>
+      <div class="card">
+        <h3>The commit</h3>
+        <p>A <strong>commit</strong> is one snapshot in the history, recorded deliberately when a piece of work is ready. Each commit carries:</p>
+        <ul>
+          <li>the state of the project at that moment</li>
+          <li>a short message explaining the change and its reason</li>
+          <li>who made it, and when</li>
+          <li>a link to the commit before it</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rule"><p>Small, well-described commits make the history easy to read, review, and undo. One large commit containing a week of unrelated work makes all three difficult.</p></div>
+    <div class="primer"><p><strong>In the Primer:</strong> how to start a repository, record commits, and write good commit messages, step by step.</p></div>
+  </div>
+</section>
+
+<!-- 10 BRANCH -->
+<section class="slide" data-slug="branch" data-section="The core ideas">
+  <div class="slide-inner">
+    <h2>Branches</h2>
+    <p>A <strong>branch</strong> is a separate line of work that splits off from the main line. Changes on a branch do not affect the main line until the branch is merged into it. The main line is conventionally called <strong>main</strong>, and it is kept in a working, releasable state.</p>
+    <div class="diagram" role="img" aria-label="Diagram: a main line of commits, with a branch splitting off for a new feature and later rejoining">
+      <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg">
+        <line x1="60" y1="60" x2="840" y2="60" stroke="#0e7c7b" stroke-width="4"/>
+        <path d="M 300 60 C 360 60, 380 140, 450 140 L 600 140 C 670 140, 690 60, 750 60" fill="none" stroke="#d9a21b" stroke-width="4"/>
+        <g fill="#0e7c7b">
+          <circle cx="90" cy="60" r="13"/><circle cx="200" cy="60" r="13"/><circle cx="300" cy="60" r="13"/>
+          <circle cx="560" cy="60" r="13"/><circle cx="750" cy="60" r="13"/><circle cx="840" cy="60" r="13"/>
+        </g>
+        <g fill="#d9a21b">
+          <circle cx="450" cy="140" r="13"/><circle cx="600" cy="140" r="13"/>
+        </g>
+        <text x="60" y="30" font-size="20" font-weight="700" fill="currentColor">main — always working</text>
+        <text x="430" y="178" font-size="20" font-weight="700" fill="currentColor">feature branch — work in progress</text>
+      </svg>
+    </div>
+    <div class="cols3">
+      <div class="card"><h3>One branch per task</h3><p>A new feature, a fix, an experiment — each gets its own branch, so unrelated work remains separate.</p></div>
+      <div class="card"><h3>Low storage cost</h3><p>Creating a branch uses very little storage, so teams create branches as needed and delete them after merging.</p></div>
+      <div class="card"><h3>Can be deleted</h3><p>An unsuccessful experiment can be deleted without changing main.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 MERGE (interactive) -->
+<section class="slide" data-slug="merge" data-section="The core ideas">
+  <div class="slide-inner">
+    <h2>Merging <span class="tag">Try it</span></h2>
+    <p><strong>Merging</strong> brings a branch's work back into the main line. Step through a small example:</p>
+    <div class="btnrow" role="group" aria-label="Merge steps">
+      <button class="btn merge-step" data-step="0">1 · Create branch</button>
+      <button class="btn ghostb merge-step" data-step="1">2 · Work in parallel</button>
+      <button class="btn ghostb merge-step" data-step="2">3 · Merge</button>
+    </div>
+    <div class="diagram" role="img" aria-label="Diagram showing a branch splitting from main, both lines advancing, then merging">
+      <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg">
+        <line x1="60" y1="55" x2="840" y2="55" stroke="#0e7c7b" stroke-width="4"/>
+        <path id="mergeBranchLine" d="M 280 55 C 340 55, 360 145, 430 145 L 580 145 C 650 145, 670 55, 740 55" fill="none" stroke="#d9a21b" stroke-width="4" opacity="0.25"/>
+        <g fill="#0e7c7b">
+          <circle cx="90" cy="55" r="13"/><circle cx="190" cy="55" r="13"/><circle cx="280" cy="55" r="13"/>
+          <circle id="mergeMainNew" cx="520" cy="55" r="13" opacity="0.25"/>
+          <circle id="mergeJoin" cx="740" cy="55" r="15" opacity="0.25"/>
+          <circle id="mergeAfter" cx="840" cy="55" r="13" opacity="0.25"/>
+        </g>
+        <g fill="#d9a21b">
+          <circle id="mergeFeat1" cx="430" cy="145" r="13" opacity="0.25"/>
+          <circle id="mergeFeat2" cx="580" cy="145" r="13" opacity="0.25"/>
+        </g>
+        <text x="60" y="28" font-size="20" font-weight="700" fill="currentColor">main</text>
+        <text x="400" y="188" font-size="20" font-weight="700" fill="currentColor">booking feature</text>
+      </svg>
+    </div>
+    <div class="statebox" id="mergeState" aria-live="polite" style="min-height:4.6rem"></div>
+  </div>
+</section>
+
+<!-- 12 PULL REQUEST -->
+<section class="slide" data-slug="pull-request" data-section="The core ideas">
+  <div class="slide-inner">
+    <h2>Pull Requests</h2>
+    <p>A <strong>pull request</strong> is GitHub's way of proposing a merge. Instead of pushing changes straight into main, you open a request that says: <em>here is a branch, here is what it changes, please review it and merge it when it is ready.</em> The name is historical — you are asking the project to <em>pull</em> your changes in.</p>
+    <div class="flow">
+      <div class="step"><b>Propose</b><span>The branch and its changes are presented with a description of the goal</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Discuss</b><span>Reviewers comment on specific lines; questions are answered in the discussion</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Check</b><span>Automated tests run and report pass or fail on the proposal</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Merge</b><span>Once approved, the branch is merged into main and the request closes</span></div>
+    </div>
+    <p>The pull request records the review decision and discussion with the change.</p>
+    <div class="primer"><p><strong>In the Primer:</strong> opening, reviewing, and merging pull requests on GitHub, with the exact screens and steps.</p></div>
+  </div>
+</section>
+
+<!-- 13 DAILY PROCESS (interactive) -->
+<section class="slide" data-slug="daily-process" data-section="The process">
+  <div class="slide-inner">
+    <h2>The Daily Workflow <span class="tag">Try it</span></h2>
+    <p>Daily work follows a short sequence. Select each stage to see what happens:</p>
+    <div class="flow" id="dailyFlow">
+      <button class="step daily-step on" data-stage="0"><b>Start from latest</b><span>Bring your copy up to date</span></button>
+      <div class="arr" aria-hidden="true">→</div>
+      <button class="step daily-step" data-stage="1"><b>Branch</b><span>Create a branch for the task</span></button>
+      <div class="arr" aria-hidden="true">→</div>
+      <button class="step daily-step" data-stage="2"><b>Work and commit</b><span>Small commits, clear messages</span></button>
+      <div class="arr" aria-hidden="true">→</div>
+      <button class="step daily-step" data-stage="3"><b>Share</b><span>Send the branch to GitHub</span></button>
+      <div class="arr" aria-hidden="true">→</div>
+      <button class="step daily-step" data-stage="4"><b>Propose</b><span>Open a pull request for review</span></button>
+    </div>
+    <div class="statebox" id="dailyState" aria-live="polite" style="min-height:5.4rem"></div>
+    <p class="small">Sending commits to the shared copy is called <strong>pushing</strong>; bringing new commits from it is <strong>pulling</strong>. Both are explicit commands; Git does not synchronize automatically in the background.</p>
+  </div>
+</section>
+
+<!-- 14 TEAM PROCESS -->
+<section class="slide" data-slug="team-process" data-section="The process">
+  <div class="slide-inner">
+    <h2>The Team Workflow</h2>
+    <p>Team work proceeds from issue to release through the repository. Each stage creates a record used by the next stage:</p>
+    <div class="flow">
+      <div class="step"><b>Issue</b><span>The task or bug is described and discussed</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Branch</b><span>One person works on it on a separate branch</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Pull request</b><span>The change is proposed with its reasoning</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Review + tests</b><span>People and automation check the change</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Merge</b><span>The work is merged into main; the issue closes</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Release</b><span>Main is published or deployed to users</span></div>
+    </div>
+    <div class="cols2">
+      <div class="card"><h3>Main remains releasable</h3><p>Because work happens on branches and is checked before merging, main is kept in a state that could be released at any time. Releases can be made regularly.</p></div>
+      <div class="card"><h3>Changes are traceable</h3><p>A released change can be traced to its pull request, discussion, and issue, which record why it was made.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 REVIEW -->
+<section class="slide" data-slug="review" data-section="The process">
+  <div class="slide-inner">
+    <h2>Code Review</h2>
+    <p><strong>Code review</strong> is the practice of having another person read a proposed change before it merges. It happens inside the pull request, line by line, with comments attached to the exact spot they concern.</p>
+    <div class="cols3">
+      <div class="card"><h3>Finds defects</h3><p>A second reader can find missed cases, unclear names, and incorrect assumptions before merging.</p></div>
+      <div class="card"><h3>Shares knowledge</h3><p>Review helps more team members understand the project, so knowledge is not limited to one person.</p></div>
+      <div class="card"><h3>Sets the standard</h3><p>Consistent review applies the same quality and style standards to every change, including changes written by AI tools.</p></div>
+    </div>
+    <div class="rule"><p>Review comments should address the change, not the author: be specific, ask questions before reaching conclusions, and approve when the criteria are met.</p></div>
+  </div>
+</section>
+
+<!-- 16 CONFLICTS (interactive) -->
+<section class="slide" data-slug="conflicts" data-section="The process">
+  <div class="slide-inner">
+    <h2>When Changes Conflict <span class="tag">Try it</span></h2>
+    <p>Most merges combine automatically, because people usually change different parts of a project. A <strong>conflict</strong> arises only when two branches change the <em>same lines</em> in different ways — Git cannot determine which version is correct, so a person must decide.</p>
+    <div class="cols2">
+      <div class="card"><h3>Ana's branch</h3><p>"Open Monday to Saturday, <strong>9am–5pm</strong>."</p><p class="small">Ana shortened Saturday hours after a staffing change.</p></div>
+      <div class="card"><h3>Ben's branch</h3><p>"Open Monday to Saturday, <strong>8am–6pm</strong>."</p><p class="small">Ben extended hours for the summer season.</p></div>
+    </div>
+    <div class="btnrow" role="group" aria-label="Resolve the conflict">
+      <button class="btn ghostb conflict-btn" data-choice="ana">Keep Ana's version</button>
+      <button class="btn ghostb conflict-btn" data-choice="ben">Keep Ben's version</button>
+      <button class="btn ghostb conflict-btn" data-choice="both">Combine both intents</button>
+    </div>
+    <div class="statebox" id="conflictState" aria-live="polite" style="min-height:4.4rem">
+      <p style="margin:0">Choose a resolution. The correct answer can depend on information outside the files, which is why Git stops and requires a person to decide.</p>
+    </div>
+    <p class="small">Conflicts are expected in parallel work. Small, frequently merged branches produce smaller conflicts; branches kept open longer produce larger ones. The Primer shows how conflicts are presented and resolved in practice.</p>
+  </div>
+</section>
+
+<!-- 17 HISTORY AND RECOVERY -->
+<section class="slide" data-slug="recovery" data-section="History and recovery">
+  <div class="slide-inner">
+    <h2>Reading and Correcting History</h2>
+    <p>Because the history is complete and permanent, it can be searched and earlier states can be restored:</p>
+    <div class="cols3">
+      <div class="card"><h3>What changed, and why</h3><p>Any two snapshots can be compared line by line. The difference — the <strong>diff</strong> — plus the commit messages explain how the project evolved and what each change intended.</p></div>
+      <div class="card"><h3>When did it break?</h3><p>If something worked last month and fails now, the history can be searched systematically, testing commits between the working and broken states, to identify the commit that introduced the problem.</p></div>
+      <div class="card"><h3>Undoing safely</h3><p>A bad change is undone by adding a new commit that reverses it, leaving the original commit in history, so the team can see both the change and its correction.</p></div>
+    </div>
+    <div class="rule"><p><strong>Do not rewrite shared history.</strong> Correct it by adding a new commit, so the team can see both the original change and its correction.</p></div>
+    <div class="primer"><p><strong>In the Primer:</strong> viewing history, comparing versions, and the safe ways to undo work at each stage.</p></div>
+  </div>
+</section>
+
+<!-- 18 GITHUB EXTRAS -->
+<section class="slide" data-slug="github-extras" data-section="GitHub tools beyond the repository">
+  <div class="slide-inner">
+    <h2>GitHub Tools Beyond the Repository</h2>
+    <p>GitHub provides tools for planning and checking work in addition to hosting the repository. Three are commonly used:</p>
+    <div class="cols3">
+      <div class="card"><h3>Issues</h3><p>A shared list of tasks, bugs, and ideas, each with its own discussion. Issues are where work is described and agreed before anyone starts, and they close automatically when the change that fixes the issue is merged.</p></div>
+      <div class="card"><h3>Projects</h3><p>Planning boards that arrange issues and pull requests into columns — to do, in progress, done — so the state of the work can be checked without a status meeting.</p></div>
+      <div class="card"><h3>Actions</h3><p>Automation that runs when an event occurs: tests on every pull request, a build on every merge, a deployment on every release. The same checks run each time, without relying on someone remembering to run them.</p></div>
+    </div>
+    <p>Together, they let the team plan, discuss, check, and release the project from the repository.</p>
+  </div>
+</section>
+
+<!-- 19 AI AGENTS -->
+<section class="slide" data-slug="ai-agents" data-section="GitHub tools beyond the repository">
+  <div class="slide-inner">
+    <h2>Version Control and AI Agents</h2>
+    <p>AI coding tools and agents now write a growing share of code, often making large changes quickly. Version control is therefore important for reviewing and reversing those changes:</p>
+    <div class="cols3">
+      <div class="card"><h3>Every change is inspectable</h3><p>An agent's work is submitted as commits on a branch. The diff shows exactly which lines changed.</p></div>
+      <div class="card"><h3>Review still applies</h3><p>Agent-written changes go through the same pull request, the same tests, and the same human review as anyone else's. The same process applies regardless of who or what wrote the code.</p></div>
+      <div class="card"><h3>Changes can be reversed</h3><p>If an agent's change turns out wrong, it is undone like any other commit. Experiments can be reversed because earlier commits remain in the history.</p></div>
+    </div>
+    <div class="rule"><p>The repository records proposed, checked, and merged work by people and agents in the same way.</p></div>
+  </div>
+</section>
+
+<!-- 20 PRACTICES -->
+<section class="slide" data-slug="habits" data-section="Practices and pitfalls">
+  <div class="slide-inner">
+    <h2>Recommended Practices</h2>
+    <div class="cols2">
+      <div class="card"><h3>Commit small, describe why</h3><p>One logical change per commit, with a message that explains the reason, not just the action. This helps future readers, including you, understand the history.</p></div>
+      <div class="card"><h3>Branch for every task</h3><p>Keep main releasable. Work on a branch, however small the task, and merge through review.</p></div>
+      <div class="card"><h3>Share early and often</h3><p>Push branches to GitHub regularly. Shared work is backed up, visible, and ready for feedback before it becomes large.</p></div>
+      <div class="card"><h3>Merge small changes frequently</h3><p>Short-term branches produce smaller merges and fewer conflicts. Branches kept open longer accumulate more differences.</p></div>
+    </div>
+    <p class="small">These practices also communicate information: the history records the work for the team and for future readers.</p>
+  </div>
+</section>
+
+<!-- 21 PITFALLS -->
+<section class="slide" data-slug="pitfalls" data-section="Practices and pitfalls">
+  <div class="slide-inner">
+    <h2>Common Pitfalls</h2>
+    <table class="tbl">
+      <tr><th>Pitfall</th><th>What goes wrong</th><th>Recommended practice</th></tr>
+      <tr><td><strong>One large commit</strong></td><td>A week of unrelated changes is submitted together; review and undo are difficult</td><td>Commit each logical change as it is finished</td></tr>
+      <tr><td><strong>Vague messages</strong></td><td>"Fix stuff" does not explain the reason for the change</td><td>Say what changed and why, in one clear line</td></tr>
+      <tr><td><strong>Working directly on main</strong></td><td>Unfinished work is shared with everyone; main may no longer be releasable</td><td>Branch first, merge through a pull request</td></tr>
+      <tr><td><strong>Never pushing</strong></td><td>Work exists on one laptop only, with no shared copy</td><td>Push the branch at least daily</td></tr>
+      <tr><td><strong>Storing secrets</strong></td><td>Passwords or keys committed to history stay there, even after deletion</td><td>Do not commit secrets to the repository</td></tr>
+      <tr><td><strong>Rewriting shared history</strong></td><td>Teammates' copies no longer match, making later merges difficult</td><td>Correct it with a new commit</td></tr>
+    </table>
+    <div class="primer"><p><strong>In the Primer:</strong> how each of these is avoided in practice, including keeping secrets and large files out of the repository.</p></div>
+  </div>
+</section>
+
+<!-- 22 QUIZ -->
+<section class="slide" data-slug="quiz" data-section="Quiz and glossary">
+  <div class="slide-inner top">
+    <h2>Check Your Understanding</h2>
+    <div class="quiz-scroll">
+      <div class="quiz" data-quiz>
+        <h3>1. What is the difference between Git and GitHub?</h3>
+        <button class="quizopt">Git is the website; GitHub is the tool installed on your computer</button>
+        <button class="quizopt" data-correct>Git is the version-control tool on your computer; GitHub is a web service that hosts Git repositories and adds collaboration features</button>
+        <button class="quizopt">They are two names for the same product</button>
+        <div class="feedback quizfb" aria-live="polite"></div>
+      </div>
+      <div class="quiz" data-quiz>
+        <h3>2. What does a commit record?</h3>
+        <button class="quizopt">Only the lines that changed, with no other information</button>
+        <button class="quizopt">A backup copy of the whole computer</button>
+        <button class="quizopt" data-correct>The project state at that time, with a message, author, time, and a link to the previous commit</button>
+        <div class="feedback quizfb" aria-live="polite"></div>
+      </div>
+      <div class="quiz" data-quiz>
+        <h3>3. Why work on a branch instead of directly on main?</h3>
+        <button class="quizopt" data-correct>Main stays working and releasable while the task is developed, reviewed, and merged deliberately</button>
+        <button class="quizopt">Branches are required before Git will record any commits</button>
+        <button class="quizopt">Main can only be changed once a month</button>
+        <div class="feedback quizfb" aria-live="polite"></div>
+      </div>
+      <div class="quiz" data-quiz>
+        <h3>4. What is a pull request for?</h3>
+        <button class="quizopt">Downloading the latest copy of the project</button>
+        <button class="quizopt" data-correct>Proposing a merge so the change can be discussed, checked by tests, and approved before it is merged into main</button>
+        <button class="quizopt">Requesting more storage space on GitHub</button>
+        <div class="feedback quizfb" aria-live="polite"></div>
+      </div>
+      <div class="quiz" data-quiz>
+        <h3>5. A merge conflict means…</h3>
+        <button class="quizopt">The repository is corrupted and must be recreated</button>
+        <button class="quizopt">One of the two people made a mistake</button>
+        <button class="quizopt" data-correct>Two branches changed the same lines differently, and a person must decide the correct result</button>
+        <div class="feedback quizfb" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 GLOSSARY -->
+<section class="slide" data-slug="glossary" data-section="Quiz and glossary">
+  <div class="slide-inner top">
+    <h2>Glossary</h2>
+    <table class="tbl">
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td><strong>Version control</strong></td><td>A system that records every change to a project over time, so earlier states can be recalled or restored.</td></tr>
+      <tr><td><strong>Repository (repo)</strong></td><td>A project folder together with its complete recorded history.</td></tr>
+      <tr><td><strong>Commit</strong></td><td>A recorded project state, with a message, author, and time.</td></tr>
+      <tr><td><strong>Branch</strong></td><td>A separate sequence of commits diverging from main.</td></tr>
+      <tr><td><strong>Main</strong></td><td>The principal branch, kept working and releasable.</td></tr>
+      <tr><td><strong>Merge</strong></td><td>Combining a branch's changes into another branch, usually main.</td></tr>
+      <tr><td><strong>Conflict</strong></td><td>Two branches changed the same lines differently; a person must decide the result.</td></tr>
+      <tr><td><strong>Pull request</strong></td><td>GitHub's proposal to merge a branch, with discussion, review, and automated checks.</td></tr>
+      <tr><td><strong>Push / pull</strong></td><td>Sending commits to the shared copy on GitHub / downloading new commits from it.</td></tr>
+      <tr><td><strong>Diff</strong></td><td>The line-by-line difference between two commits.</td></tr>
+      <tr><td><strong>Issue</strong></td><td>A tracked task, bug, or idea with its own discussion on GitHub.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 24 REFERENCES -->
+<section class="slide" data-slug="references" data-section="Quiz and glossary">
+  <div class="slide-inner top">
+    <h2>References</h2>
+    <p>This overview covers the ideas and the process. For commands and step-by-step use, start with the companion primer, then the official sources:</p>
+    <div class="ref">
+      <p class="ref-t"><a href="../primers/ixds-754-git-github-primer.pdf">Git and GitHub Primer (PDF)</a></p>
+      <p class="ref-n">The companion document to this overview: installation, everyday commands, branching and merging in practice, pull requests, and recovery — with worked examples.</p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://git-scm.com/doc" target="_blank" rel="noopener">Git Documentation</a></p>
+      <p class="ref-n">The official documentation for Git itself — reference material, tutorials, and videos from the Git project.</p>
+      <p class="ref-u"><a href="https://git-scm.com/doc" target="_blank" rel="noopener">https://git-scm.com/doc</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://git-scm.com/book" target="_blank" rel="noopener">Pro Git</a></p>
+      <p class="ref-n">The standard book on Git by Scott Chacon and Ben Straub, free to read online. The early chapters cover the concepts in this overview in greater depth.</p>
+      <p class="ref-u"><a href="https://git-scm.com/book" target="_blank" rel="noopener">https://git-scm.com/book</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://docs.github.com/en" target="_blank" rel="noopener">GitHub Docs</a></p>
+      <p class="ref-n">GitHub's official documentation: pull requests, issues, Projects, Actions, and every other feature of the service, kept current as GitHub changes.</p>
+      <p class="ref-u"><a href="https://docs.github.com/en" target="_blank" rel="noopener">https://docs.github.com/en</a></p>
+    </div>
+    <div class="note"><p><strong>Compiled December 2026.</strong> Standards and tools change; for the latest information, use the official sources above.</p></div>
+  </div>
+</section>
+
+</main>
+
+<!-- section menu -->
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="panel">
+    <h2>Sections</h2>
+    <div id="menuList"></div>
+    <div class="btnrow"><button class="btn ghostb" id="menuClose">Close (Esc)</button></div>
+  </div>
+</div>
+
+<!-- overview -->
+<div class="overlay" id="ovOverlay" role="dialog" aria-modal="true" aria-label="All screens">
+  <div class="panel" style="max-width:1100px">
+    <h2>All screens</h2>
+    <div class="ovgrid" id="ovGrid"></div>
+    <div class="btnrow"><button class="btn ghostb" id="ovClose">Close (Esc)</button></div>
+  </div>
+</div>
+
+<div id="scrollTrack" aria-hidden="true"><div id="scrollThumb"></div></div>
+
+<nav id="navbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn">← Prev</button>
+  <span id="counter">1 / 24</span>
+  <span id="sectlabel"></span>
+  <span style="flex:1"></span>
+  <button class="nbtn" id="nextBtn">Next →</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var sectlabel = document.getElementById("sectlabel");
+  var progress = document.getElementById("progress");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var cur = 0;
+
+  function slugIndex(s){
+    for (var i=0;i<slides.length;i++){ if (slides[i].getAttribute("data-slug")===s) return i; }
+    return -1;
+  }
+  function fromHash(){
+    var h = location.hash.replace(/^#\/?/, "");
+    if (!h) return 0;
+    if (/^\d+$/.test(h)) { var n = parseInt(h,10)-1; return (n>=0 && n<total) ? n : 0; }
+    var idx = slugIndex(h);
+    return idx>=0 ? idx : 0;
+  }
+  function show(i, push){
+    cur = Math.max(0, Math.min(total-1, i));
+    slides.forEach(function(s,j){ s.classList.toggle("active", j===cur); });
+    counter.textContent = (cur+1) + " / " + total;
+    sectlabel.textContent = slides[cur].getAttribute("data-section") || "";
+    progress.style.width = ((cur+1)/total*100) + "%";
+    prevBtn.disabled = cur===0;
+    nextBtn.disabled = cur===total-1;
+    if (push !== false){
+      try { history.replaceState(null, "", "#/" + (cur+1)); } catch(e){}
+    }
+    if (!document.body.classList.contains("browse")){
+      window.scrollTo(0,0);
+      slides[cur].scrollTop = 0;
+    } else {
+      slides[cur].scrollIntoView({block:"start"});
+    }
+    if (window.requestAnimationFrame){
+      window.requestAnimationFrame(function(){ updateAllSlideScrolls(); });
+    } else {
+      updateAllSlideScrolls();
+    }
+  }
+
+  /* ---------- internal slide scrolling (lecture mode) ---------- */
+  var scrollTrack = document.getElementById("scrollTrack");
+  var scrollThumb = document.getElementById("scrollThumb");
+  function updateSlideScroll(s){
+    if (!s) return;
+    if (document.body.classList.contains("browse")){
+      s.classList.remove("has-scroll","is-at-bottom");
+      if (scrollTrack) scrollTrack.classList.remove("show");
+      return;
+    }
+    if (s.clientHeight === 0) return;
+    var hasScroll = s.scrollHeight > s.clientHeight + 2;
+    var atBottom = !hasScroll || (s.scrollTop + s.clientHeight >= s.scrollHeight - 8);
+    s.classList.toggle("has-scroll", hasScroll);
+    s.classList.toggle("is-at-bottom", atBottom);
+    if (s.classList.contains("active")){
+      if (scrollTrack && scrollThumb){
+        scrollTrack.classList.toggle("show", hasScroll);
+        if (hasScroll){
+          var trackH = scrollTrack.clientHeight;
+          var thumbH = Math.max(28, Math.round(trackH * s.clientHeight / s.scrollHeight));
+          var maxTop = Math.max(0, trackH - thumbH);
+          var frac = (s.scrollHeight - s.clientHeight) > 0 ? s.scrollTop / (s.scrollHeight - s.clientHeight) : 0;
+          scrollThumb.style.height = thumbH + "px";
+          scrollThumb.style.top = Math.round(frac * maxTop) + "px";
+        }
+      }
+    }
+  }
+  if (scrollTrack && scrollThumb){
+    var dragState = null;
+    scrollTrack.addEventListener("pointerdown", function(e){
+      var s = slides[cur];
+      if (!s || document.body.classList.contains("browse")) return;
+      var trackRect = scrollTrack.getBoundingClientRect();
+      var thumbRect = scrollThumb.getBoundingClientRect();
+      if (e.clientY < thumbRect.top || e.clientY > thumbRect.bottom){
+        var dir = e.clientY < thumbRect.top ? -1 : 1;
+        s.scrollTop += dir * Math.round(s.clientHeight * 0.9);
+        e.preventDefault();
+        return;
+      }
+      dragState = { startY: e.clientY, startTop: s.scrollTop, trackH: trackRect.height, thumbH: thumbRect.height };
+      if (scrollTrack.setPointerCapture) { try { scrollTrack.setPointerCapture(e.pointerId); } catch(err){} }
+      e.preventDefault();
+    });
+    scrollTrack.addEventListener("pointermove", function(e){
+      if (!dragState) return;
+      var s = slides[cur];
+      if (!s) return;
+      var range = Math.max(1, dragState.trackH - dragState.thumbH);
+      var scrollRange = Math.max(0, s.scrollHeight - s.clientHeight);
+      s.scrollTop = dragState.startTop + (e.clientY - dragState.startY) / range * scrollRange;
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      scrollTrack.addEventListener(ev, function(){ dragState = null; });
+    });
+  }
+  function updateAllSlideScrolls(){
+    slides.forEach(function(s){ updateSlideScroll(s); });
+    if (slides[cur]) updateSlideScroll(slides[cur]);
+  }
+  slides.forEach(function(s){
+    s.setAttribute("tabindex","0");
+    s.addEventListener("scroll", function(){ updateSlideScroll(s); }, {passive:true});
+  });
+  document.addEventListener("click", function(){
+    if (window.requestAnimationFrame){ window.requestAnimationFrame(function(){ updateAllSlideScrolls(); }); }
+  });
+  function next(){ show(cur+1); }
+  function prev(){ show(cur-1); }
+  nextBtn.addEventListener("click", next);
+  prevBtn.addEventListener("click", prev);
+
+  /* overlays */
+  var menuOverlay = document.getElementById("menuOverlay");
+  var ovOverlay = document.getElementById("ovOverlay");
+  function closeOverlays(){ menuOverlay.classList.remove("open"); ovOverlay.classList.remove("open"); }
+  document.getElementById("menuBtn").addEventListener("click", function(){ ovOverlay.classList.remove("open"); menuOverlay.classList.toggle("open"); });
+  document.getElementById("ovBtn").addEventListener("click", function(){ menuOverlay.classList.remove("open"); buildOverview(); ovOverlay.classList.toggle("open"); });
+  document.getElementById("menuClose").addEventListener("click", closeOverlays);
+  document.getElementById("ovClose").addEventListener("click", closeOverlays);
+  [menuOverlay, ovOverlay].forEach(function(o){ o.addEventListener("click", function(e){ if (e.target===o) closeOverlays(); }); });
+
+  /* section menu */
+  var menuList = document.getElementById("menuList");
+  var seen = {};
+  slides.forEach(function(s, i){
+    var sec = s.getAttribute("data-section");
+    if (sec && !seen[sec]){
+      seen[sec] = true;
+      var b = document.createElement("button");
+      b.className = "sectbtn"; b.textContent = sec + "  —  screen " + (i+1);
+      b.addEventListener("click", function(){ closeOverlays(); show(i); });
+      menuList.appendChild(b);
+    }
+  });
+  function buildOverview(){
+    var grid = document.getElementById("ovGrid");
+    grid.innerHTML = "";
+    slides.forEach(function(s, i){
+      var h = s.querySelector("h1,h2");
+      var b = document.createElement("button");
+      b.className = "ovcell" + (i===cur ? " cur" : "");
+      b.innerHTML = '<span class="n">' + (i+1) + '.</span> ' + (h ? h.textContent : s.getAttribute("data-slug"));
+      b.addEventListener("click", function(){ closeOverlays(); show(i); });
+      grid.appendChild(b);
+    });
+  }
+
+  /* browse toggle */
+  var browseBtn = document.getElementById("browseBtn");
+  browseBtn.addEventListener("click", function(){
+    var on = document.body.classList.toggle("browse");
+    browseBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    browseBtn.textContent = on ? "Lecture mode" : "Browse mode";
+    if (!on) show(cur, false); else { slides[cur].scrollIntoView({block:"start"}); if (scrollTrack) scrollTrack.classList.remove("show"); }
+  });
+
+  /* fullscreen */
+  document.getElementById("fsBtn").addEventListener("click", function(){
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  });
+
+  /* keyboard */
+  document.addEventListener("keydown", function(e){
+    if (e.target && (e.target.tagName==="INPUT" || e.target.tagName==="SELECT" || e.target.tagName==="TEXTAREA")) return;
+    if (e.key==="Escape"){ closeOverlays(); return; }
+    var targetSlide = (e.target && e.target.classList && e.target.classList.contains("slide")) ? e.target : null;
+    if (targetSlide && !document.body.classList.contains("browse")){
+      var canDown = targetSlide.scrollTop + targetSlide.clientHeight < targetSlide.scrollHeight - 2;
+      var canUp = targetSlide.scrollTop > 2;
+      if ((e.key==="PageDown" || e.key===" ") && canDown) return;
+      if (e.key==="PageUp" && canUp) return;
+      if (e.key==="Home" && canUp) return;
+      if (e.key==="End" && canDown) return;
+    }
+    if (menuOverlay.classList.contains("open") || ovOverlay.classList.contains("open")) return;
+    if (document.body.classList.contains("browse")) return;
+    switch(e.key){
+      case "ArrowRight": case "PageDown": next(); e.preventDefault(); break;
+      case " ": next(); e.preventDefault(); break;
+      case "ArrowLeft": case "PageUp": prev(); e.preventDefault(); break;
+      case "Home": show(0); e.preventDefault(); break;
+      case "End": show(total-1); e.preventDefault(); break;
+      case "o": case "O": buildOverview(); ovOverlay.classList.add("open"); break;
+    }
+  });
+  window.addEventListener("hashchange", function(){ show(fromHash(), false); });
+
+  /* ---------- Snapshot explorer ---------- */
+  var snapData = [
+    { title:"Monday — “Start the site” (Ana)",
+      items:["Home page with the café name and a welcome message","Opening hours listed as 9am–5pm","No menu page yet, no booking"],
+      note:"The first snapshot. Later commits are based on this state, and it can be viewed again exactly as it was." },
+    { title:"Tuesday — “Add a menu page” (Ana)",
+      items:["Home page, now linking to the menu","New menu page with drinks and prices","Opening hours still 9am–5pm"],
+      note:"Only the menu work was added. The home page from Monday remains unchanged except for the new link." },
+    { title:"Wednesday — “Fix opening hours” (Ben)",
+      items:["Home page and menu page as before","Opening hours corrected to 8am–6pm","Ben's first contribution is added to the same history"],
+      note:"A second person contributes to the same chain. The earlier 9am–5pm version is not deleted — it remains in Monday's and Tuesday's snapshots." },
+    { title:"Friday — “Add online booking” (Ana)",
+      items:["Home page, menu page, corrected hours","New booking page linked from the home page","The site as visitors see it today"],
+      note:"Four snapshots, four deliberate steps. Any of them can be viewed, compared, or restored." }
+  ];
+  var snapState = document.getElementById("snapState");
+  function showSnap(i){
+    var d = snapData[i];
+    snapState.innerHTML = "<h3>" + d.title + "</h3><ul>" +
+      d.items.map(function(t){ return "<li>" + t + "</li>"; }).join("") +
+      "</ul><p class='small' style='margin-bottom:0'>" + d.note + "</p>";
+    document.querySelectorAll("[data-snap]").forEach(function(b){
+      b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-snap"),10)===i ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-snap]").forEach(function(b){
+    b.addEventListener("click", function(){ showSnap(parseInt(b.getAttribute("data-snap"),10)); });
+  });
+  showSnap(0);
+
+  /* ---------- Merge stepper ---------- */
+  var mergeData = [
+    { show:["mergeBranchLine"],
+      text:"<h3>1 · Create branch</h3><p style='margin:0'>Ana starts a <strong>booking feature</strong> branch from the current state of main. From here, commits can be added to her branch and to main separately.</p>" },
+    { show:["mergeBranchLine","mergeFeat1","mergeFeat2","mergeMainNew"],
+      text:"<h3>2 · Work in parallel</h3><p style='margin:0'>Ana adds two commits on her branch. Meanwhile Ben merges a small fix into main. Neither person has to wait for the other, and main remains releasable throughout.</p>" },
+    { show:["mergeBranchLine","mergeFeat1","mergeFeat2","mergeMainNew","mergeJoin","mergeAfter"],
+      text:"<h3>3 · Merge</h3><p style='margin:0'>The feature is reviewed and merged. Main now contains Ben's fix <em>and</em> Ana's booking work, and the history shows both lines and where they joined. The branch can then be deleted; its commits remain in main.</p>" }
+  ];
+  var mergeState = document.getElementById("mergeState");
+  var mergeIds = ["mergeBranchLine","mergeFeat1","mergeFeat2","mergeMainNew","mergeJoin","mergeAfter"];
+  function showMerge(i){
+    mergeIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.setAttribute("opacity", mergeData[i].show.indexOf(id)>=0 ? "1" : "0.25");
+    });
+    mergeState.innerHTML = mergeData[i].text;
+    document.querySelectorAll(".merge-step").forEach(function(b){
+      var on = parseInt(b.getAttribute("data-step"),10)===i;
+      b.className = "btn merge-step" + (on ? "" : " ghostb");
+    });
+  }
+  document.querySelectorAll(".merge-step").forEach(function(b){
+    b.addEventListener("click", function(){ showMerge(parseInt(b.getAttribute("data-step"),10)); });
+  });
+  showMerge(0);
+
+  /* ---------- Daily workflow ---------- */
+  var dailyData = [
+    "<h3>Start from latest</h3><p style='margin:0'>Begin by bringing your copy up to date with the shared one on GitHub, so new work is based on everyone's latest changes rather than on an outdated state.</p>",
+    "<h3>Branch</h3><p style='margin:0'>Open a branch named for the task. Everything for this task happens there; main remains untouched and releasable.</p>",
+    "<h3>Work and commit</h3><p style='margin:0'>Work in small steps, committing each logical change with a message that says why. Frequent commits provide more earlier states that can be restored if needed.</p>",
+    "<h3>Share</h3><p style='margin:0'>Push the branch to GitHub. A copy now exists on GitHub as well as on your computer, and the team can view the work before it is finished.</p>",
+    "<h3>Propose</h3><p style='margin:0'>Open a pull request. Tests run, teammates review, discussion is recorded with the change. When it is approved, it is merged into main.</p>"
+  ];
+  var dailyState = document.getElementById("dailyState");
+  function showDaily(i){
+    dailyState.innerHTML = dailyData[i];
+    document.querySelectorAll(".daily-step").forEach(function(b){
+      b.classList.toggle("on", parseInt(b.getAttribute("data-stage"),10)===i);
+    });
+  }
+  document.querySelectorAll(".daily-step").forEach(function(b){
+    b.addEventListener("click", function(){ showDaily(parseInt(b.getAttribute("data-stage"),10)); });
+  });
+  showDaily(0);
+
+  /* ---------- Conflict resolver ---------- */
+  var conflictData = {
+    ana:"<h3>Keeping Ana's version</h3><p style='margin:0'>The site shows <strong>9am–5pm</strong>. Ben's summer extension is discarded — correct only if the staffing change overrides the seasonal plan. The decision, and who made it, is recorded in the merge.</p>",
+    ben:"<h3>Keeping Ben's version</h3><p style='margin:0'>The site shows <strong>8am–6pm</strong>. Ana's staffing concern is overridden — correct only if extra staff were found. Either way, the version not selected remains in the branch history if the decision is changed later.</p>",
+    both:"<h3>Combining both intents</h3><p style='margin:0'>Ana and Ben discuss the two changes and agree: summer hours <strong>8am–6pm</strong> on weekdays, <strong>9am–5pm</strong> on Saturdays. The merged text records both schedules. Many conflicts require this discussion because the two branches contain different decisions.</p>"
+  };
+  var conflictState = document.getElementById("conflictState");
+  document.querySelectorAll(".conflict-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      conflictState.innerHTML = conflictData[b.getAttribute("data-choice")];
+      document.querySelectorAll(".conflict-btn").forEach(function(x){
+        x.className = "btn conflict-btn" + (x===b ? "" : " ghostb");
+      });
+    });
+  });
+
+  /* ---------- Quizzes ---------- */
+  document.querySelectorAll("[data-quiz]").forEach(function(q){
+    var fb = q.querySelector(".quizfb");
+    q.querySelectorAll(".quizopt").forEach(function(opt){
+      opt.addEventListener("click", function(){
+        var right = opt.hasAttribute("data-correct");
+        q.querySelectorAll(".quizopt").forEach(function(o){ o.classList.remove("right","wrong"); });
+        opt.classList.add(right ? "right" : "wrong");
+        if (right){
+          fb.innerHTML = "<strong>Correct.</strong> " + opt.textContent;
+          fb.className = "feedback quizfb show ok";
+        } else {
+          fb.innerHTML = "<strong>Not quite.</strong> Try another answer — the explanation appears with the correct one.";
+          fb.className = "feedback quizfb show no";
+        }
+      });
+    });
+  });
+
+  show(fromHash(), false);
+})();
+</script>
+</body>
+</html>

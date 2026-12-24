@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>IDEO Human-Centered Design</title>
+<style>
+:root{
+  --navy:#12304d;--navy-deep:#0b2238;--teal:#0e7c7b;--teal-bright:#12a3a0;
+  --mustard:#d9a21b;--mustard-dark:#8a6100;--coral:#c4502e;
+  --bg:#e9eff3;--slide:#ffffff;--ink:#152a3e;--ink-soft:#3d556c;
+  --line:#c9d6df;--card:#f2f6f8;--good:#0e7c7b;--bad:#b3372c;
+  --bad-bg:#fbeae8;--good-bg:#e2f2f1;--focus:#d9a21b;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#06182a;--slide:#0d2742;--ink:#edf4f8;--ink-soft:#b9cdd9;--line:#2b4a63;--card:#12334f;--bad-bg:#4a2320;--good-bg:#0d3a39;--mustard-dark:#e8b93e}
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit}button{min-height:2.75rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#progress{position:fixed;top:0;left:0;height:5px;background:var(--mustard);width:0;z-index:60;transition:width .25s ease}
+#topbar{position:fixed;top:5px;left:0;right:0;z-index:50;display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;background:var(--navy-deep);color:#eaf3f8}
+#topbar .brand{font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .brand span{color:var(--mustard)}#topbar .spacer{flex:1}
+.tbtn{background:transparent;color:#eaf3f8;border:1px solid #3d5a74;border-radius:.5rem;padding:.3rem .7rem;min-height:2.4rem;font-size:.85rem}
+.tbtn:hover{background:#173c5c}
+#navbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem calc(.55rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--navy-deep);color:#eaf3f8}
+.nbtn{background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.2rem;font-weight:700;min-width:6.5rem}
+.nbtn:disabled{opacity:.35;cursor:default}.nbtn.ghost{background:transparent;border:1px solid #3d5a74}
+#counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+#sectlabel{font-size:.85rem;color:#b9cdd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.browse) #deck{height:100dvh;overflow:hidden}
+body:not(.browse) .slide{display:none}
+body:not(.browse) .slide.active{display:flex}
+.slide{flex-direction:column;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--slide);padding:3.6rem clamp(.9rem,3.5vw,3rem) 4.8rem}
+body.browse .slide{display:flex;height:auto;min-height:100dvh;max-height:none;overflow:visible;margin:0 auto 1.2rem;max-width:1200px}
+.slide-inner{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto}
+.slide-inner.top{justify-content:flex-start}
+h1{font-size:clamp(2rem,6.2vh,3.4rem);line-height:1.08;margin:.2rem 0 .6rem}
+h2{font-size:clamp(1.45rem,4.2vh,2.3rem);line-height:1.15;margin:0 0 .7rem}
+h3{font-size:clamp(1rem,2.4vh,1.25rem);margin:.4rem 0 .35rem}
+p,li{font-size:clamp(.92rem,2.15vh,1.12rem);line-height:1.45}
+p{margin:.35rem 0}ul,ol{margin:.3rem 0 .3rem 1.2rem;padding:0}li{margin:.22rem 0}
+.lead{font-size:clamp(1.05rem,2.8vh,1.45rem);line-height:1.4;color:var(--ink-soft)}
+.small{font-size:clamp(.8rem,1.85vh,.95rem);color:var(--ink-soft)}
+.kicker{font-size:.8rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--teal);margin:0 0 .35rem}
+@media (prefers-color-scheme:dark){.kicker{color:var(--teal-bright)}}
+.rule{background:var(--card);padding:.65rem .95rem;border-radius:.6rem;margin:.5rem 0;border-top:.3rem solid var(--mustard)}
+.rule p{margin:0}
+.note{background:var(--good-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}.note p{margin:0}
+.note a,.ref-t a,.decklinks a{color:var(--teal);font-weight:700;text-underline-offset:2px}
+@media (prefers-color-scheme:dark){.note a,.ref-t a,.decklinks a{color:var(--teal-bright)}}
+.decklinks{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.7rem}
+.warn{background:var(--bad-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}.warn p{margin:0}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem;align-items:stretch}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;align-items:stretch}
+.cols32{display:grid;grid-template-columns:3fr 2fr;gap:1rem 1.4rem;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem}
+.card h3{margin-top:0}
+.tag{display:inline-block;background:var(--mustard);color:#231a00;font-weight:800;font-size:.72rem;border-radius:.35rem;padding:.08rem .45rem;vertical-align:middle}
+table.tbl{width:100%;border-collapse:collapse;font-size:clamp(.78rem,1.95vh,.98rem);margin:.4rem 0}
+table.tbl th{background:var(--navy);color:#fff;text-align:left;padding:.42rem .6rem}
+@media (prefers-color-scheme:dark){table.tbl th{background:#1b4468}}
+table.tbl td{border-bottom:1px solid var(--line);padding:.42rem .6rem;vertical-align:top}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.1rem;font-weight:700}
+.btn.alt{background:var(--navy)}.btn.ghostb{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0;align-items:center}
+.feedback{border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0;display:none}
+.feedback.show{display:block}.feedback.ok{background:var(--good-bg)}.feedback.no{background:var(--bad-bg)}
+.flow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:stretch;margin:.6rem 0}
+.flow .step{flex:1 1 8.5rem;background:var(--card);border:1.5px solid var(--line);border-radius:.7rem;padding:.6rem .7rem;text-align:center}
+.flow .step b{display:block;font-size:1rem;margin-bottom:.15rem}
+.flow .step span{font-size:.85rem;color:var(--ink-soft);line-height:1.3;display:block}
+.flow .arr{align-self:center;font-weight:800;color:var(--mustard-dark);font-size:1.15rem;flex:none}
+.pick{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .9rem;margin:.35rem 0}
+.pick[aria-pressed="true"]{border-color:var(--mustard);background:var(--good-bg)}
+.pick.right{border-color:var(--teal);background:var(--good-bg)}
+.pick.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.sortrow{display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.55rem .8rem;margin:.4rem 0}
+.sortrow p{margin:0;font-size:.95rem}
+.sortbtn{background:var(--slide);color:var(--ink);border:1.5px solid var(--line);border-radius:.55rem;padding:.4rem .8rem;font-weight:700;min-width:6.2rem}
+.sortbtn.sel-ev{border-color:var(--teal);background:var(--good-bg)}
+.sortbtn.sel-as{border-color:var(--coral);background:var(--bad-bg)}
+.checklist{list-style:none;margin:.4rem 0;padding:0}
+.checklist li{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .85rem;margin:.35rem 0}
+.checklist li::before{content:"◆ ";color:var(--mustard-dark);font-weight:800}
+.ref{border-bottom:1px solid var(--line);padding:.5rem 0}.ref:last-child{border-bottom:0}
+.ref-t{margin:0;font-weight:700;font-size:clamp(.95rem,2.2vh,1.12rem);line-height:1.35}
+.ref-n{margin:.12rem 0 .1rem;color:var(--ink-soft);font-size:clamp(.85rem,1.95vh,1rem);line-height:1.4}
+.ref-u{margin:.05rem 0;font-size:.85rem;overflow-wrap:anywhere}
+.ref-u a{color:var(--mustard-dark);font-weight:600;text-decoration:none}
+.ref-u a:hover{text-decoration:underline}
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(4,18,32,.72);display:none;padding:4.2rem 1rem 5rem;overflow-y:auto}
+.overlay.open{display:block}
+.panel{background:var(--slide);color:var(--ink);border-radius:1rem;max-width:900px;margin:0 auto;padding:1.1rem 1.3rem}
+.panel h2{margin-top:0}
+.sectbtn{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.6rem .9rem;margin:.35rem 0;font-weight:600}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55rem}
+.ovcell{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .6rem;text-align:left;font-size:.82rem;line-height:1.3}
+.ovcell.cur{border-color:var(--mustard);box-shadow:0 0 0 2px var(--mustard)}
+.ovcell .n{font-weight:800;color:var(--teal)}
+@media (max-width:760px){
+  .cols2,.cols3,.cols32{grid-template-columns:1fr}
+  .sortrow{grid-template-columns:1fr 1fr}
+  .sortrow p{grid-column:1/-1}
+  .nbtn{min-width:5.2rem;padding:.55rem .7rem}
+  #sectlabel{display:none}
+  table.tbl{font-size:.82rem}
+  .slide{padding-top:3.8rem}
+  #topbar .brand span{display:none}
+  .flow .arr{display:none}
+}
+@media (prefers-reduced-motion:reduce){#progress{transition:none}}
+@media print{
+  #topbar,#navbar,#progress{display:none!important}
+  body:not(.browse) #deck{height:auto;overflow:visible}
+  body:not(.browse) .slide{display:flex;height:auto;max-height:none;overflow:visible;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header id="topbar">
+  <div class="brand">IDEO <span>Human-Centered Design</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="contentsBtn" type="button">Contents</button>
+  <button class="tbtn" id="overviewBtn" type="button">Overview</button>
+  <button class="tbtn" id="browseBtn" type="button" aria-pressed="false">Browse all</button>
+</header>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-section="Opening" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker">Concept overview · Lecture</p>
+    <h1>IDEO Human-Centered Design</h1>
+    <p class="lead">Not how to draw a persona or a journey — you can already do that. This is the <strong>standard your work is judged against</strong>: what counts as evidence, what a prototype is for, and how to tell a human insight from an unsupported assumption.</p>
+    <div class="flow" aria-label="Three overlapping spaces">
+      <div class="step"><b>Inspiration</b><span>Learn from the people you are designing for</span></div>
+      <div class="arr" aria-hidden="true">⇄</div>
+      <div class="step"><b>Ideation</b><span>Make sense, generate, prototype, test</span></div>
+      <div class="arr" aria-hidden="true">⇄</div>
+      <div class="step"><b>Implementation</b><span>Release it for real use — and keep learning</span></div>
+    </div>
+    <div class="rule"><p><strong>The one-sentence version:</strong> start with people, make ideas tangible early, and let observed behaviour — not team opinion — decide what is kept.</p></div>
+    <p class="small">Use ← → arrow keys, the buttons below, Contents, or Browse all to read it as one page.</p>
+    <p class="small decklinks"><a href="../index.html">← 10-Week Playbook</a><a href="../primers/ideo-quality-bar-handout.pdf">IDEO Quality-Bar Handout (PDF)</a></p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-section="Opening" data-title="Contents">
+  <div class="slide-inner top">
+    <h2>Contents</h2>
+    <div class="cols2">
+      <div class="card"><h3>The standard</h3><ol>
+        <li>What this lecture assumes — and what it adds</li>
+        <li>IDEO, IDEO.org, and the Design Kit</li>
+        <li>Three overlapping phases</li>
+        <li>Desirability · Feasibility · Viability</li>
+        <li>The seven mindsets</li>
+      </ol></div>
+      <div class="card"><h3>The practice</h3><ol start="6">
+        <li>Evidence versus assumption</li>
+        <li>Synthesis and “How might we…?”</li>
+        <li>Prototyping to learn; testing with people</li>
+        <li>Shortcuts that fail the standard</li>
+        <li>Mapping to sprints; critique language</li>
+        <li>Quality-bar checklist · Quiz · Glossary · References</li>
+      </ol></div>
+    </div>
+    <div class="note"><p><strong>Compiled December 2026.</strong> IDEO's own descriptions of its methodology evolve — its current site also expands the work into a seven-phase language. For the latest information, check <a href="https://www.ideo.com/methodology/design-thinking" target="_blank" rel="noopener">IDEO's Design Thinking page</a> and <a href="https://www.designkit.org/human-centered-design.html" target="_blank" rel="noopener">IDEO.org's Design Kit</a> before relying on any detail here.</p></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-section="Opening" data-title="What this adds">
+  <div class="slide-inner">
+    <p class="kicker">The premise</p>
+    <h2>You know the artifacts. Now the standard they must meet.</h2>
+    <div class="cols2">
+      <div class="card"><h3>Assumed, not retaught</h3><ul>
+        <li>Building websites and working in HTML</li>
+        <li>Personas, user journeys, scenarios</li>
+        <li>Wireframes, mockups, clickable prototypes</li>
+        <li>Basic interviewing and usability vocabulary</li>
+      </ul></div>
+      <div class="card"><h3>What IDEO adds</h3><ul>
+        <li>A test for whether an artifact is <em>supported by evidence</em> or invented</li>
+        <li>A reason to prototype before you feel ready</li>
+        <li>Language for critique that points at evidence, not taste</li>
+        <li>A way to keep involving people after launch, not only before it</li>
+      </ul></div>
+    </div>
+    <div class="rule"><p>A persona that changes no decision serves no purpose. A journey with no observed behaviour behind it is unsupported. The artifact is not the objective — <strong>the decision it improves</strong> is.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-section="The standard" data-title="IDEO vs IDEO.org">
+  <div class="slide-inner top">
+    <p class="kicker">Names matter</p>
+    <h2>IDEO, IDEO.org, and the Design Kit</h2>
+    <div class="cols3">
+      <div class="card"><h3>IDEO</h3><p>The design and innovation consultancy. Its current methodology pages describe <strong>design thinking</strong> as balancing human needs, technical feasibility, and economic viability — non-linear and iterative, beginning with observation of real behaviour.</p></div>
+      <div class="card"><h3>IDEO.org</h3><p>The separate nonprofit, founded to apply the same human-centered approach with social-sector partners — health, agriculture, water, financial services, gender equity — where ability to pay should not decide who gets good design.</p></div>
+      <div class="card"><h3>Design Kit</h3><p>IDEO.org's open teaching resource: the <em>Field Guide to Human-Centered Design</em> (2015), its methods, and its seven mindsets. When someone cites “IDEO methods,” this is usually the source they mean.</p></div>
+    </div>
+    <div class="note"><p><strong>Why distinguish them?</strong> The three phases and seven mindsets come to most classrooms through IDEO.org's Design Kit. IDEO's own site now also presents a seven-phase expansion (frame, gather inspiration, synthesize, generate, make tangible, test/refine, share the story). Same origin, different documents — cite the one you actually used.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-section="The standard" data-title="Three overlapping phases">
+  <div class="slide-inner top">
+    <p class="kicker">The shape of the work</p>
+    <h2>Three overlapping phases, not a fixed sequence</h2>
+    <p>Tap a phase. Teams move back and forth: a difficult finding in implementation sends you back to inspiration. Returning to an earlier phase is the method working as intended, not a failure.</p>
+    <div class="btnrow" role="group" aria-label="Choose a phase">
+      <button class="btn" type="button" data-space="insp">Inspiration</button>
+      <button class="btn alt" type="button" data-space="idea">Ideation</button>
+      <button class="btn ghostb" type="button" data-space="impl">Implementation</button>
+    </div>
+    <div class="card" id="spaceBox" aria-live="polite">
+      <h3 id="spaceTitle">Inspiration</h3>
+      <p id="spaceText">Learn directly from the people you are designing for: observe, interview, and spend time in their context until you understand needs they may not state outright. The output is not a solution — it is understanding based on evidence.</p>
+      <p class="small" id="spaceFail"><strong>Failing the standard:</strong> researching only people like yourselves, or treating a survey of opinions as observation of behaviour.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-section="The standard" data-title="Inspiration standard">
+  <div class="slide-inner">
+    <p class="kicker">Phase 1 · Inspiration</p>
+    <h2>Empathy is a research discipline, not a feeling</h2>
+    <div class="cols2">
+      <div>
+        <ul>
+          <li><strong>Go to the context.</strong> Interview and observe where the behaviour happens; setting reveals workarounds people forget to mention.</li>
+          <li><strong>Watch for say / do differences.</strong> What people report and what they do are both data — the difference between them often identifies the insight.</li>
+          <li><strong>Include extremes.</strong> People whose behaviour differs most from the typical pattern reveal needs that typical users do not show; design that works for them often helps everyone.</li>
+          <li><strong>Seek analogous inspiration.</strong> A different domain that solved a similar human problem can suggest ideas your own field has not produced.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>The standard, in one question</h3>
+        <p>“Show me the moment — a person, a place, a behaviour — that this design decision comes from.”</p>
+        <p class="small">If the team can point to observed moments, inspiration happened. If it can only point to its own preferences, it did not — however visually refined the persona looks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-section="The standard" data-title="Ideation standard">
+  <div class="slide-inner">
+    <p class="kicker">Phase 2 · Ideation</p>
+    <h2>Make sense first, then make many, then make tangible</h2>
+    <div class="flow">
+      <div class="step"><b>Synthesize</b><span>Group learnings into themes and insight statements</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Diverge</b><span>Generate many ideas; defer judgement</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Converge</b><span>Bundle, choose what to prototype</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Prototype</b><span>Make it tangible enough to react to</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Get feedback</b><span>Integrate it and iterate</span></div>
+    </div>
+    <p>Ideation is not a brainstorm added after research without connection to it. Synthesis decides <em>what the ideas must answer</em>; prototyping decides <em>whether they do</em>. Skipping synthesis produces creative answers to the wrong problem. Skipping prototypes produces confident answers nobody has tested.</p>
+    <div class="rule"><p><strong>Quantity before quality, briefly.</strong> Diverging prevents unusual ideas from being rejected in the first five minutes. Selecting then requires testing those ideas — not voting on them.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-section="The standard" data-title="Implementation standard">
+  <div class="slide-inner">
+    <p class="kicker">Phase 3 · Implementation</p>
+    <h2>Shipping is the real test</h2>
+    <div class="cols2">
+      <div><ul>
+        <li><strong>Live prototyping and pilots:</strong> release to a real, bounded audience and watch what actually happens.</li>
+        <li><strong>Define success before launch:</strong> the human outcome, not only downloads, clicks, or compliments.</li>
+        <li><strong>Roadmap, resources, partners:</strong> who sustains this, with what, and what happens when the team leaves?</li>
+        <li><strong>Monitor and keep getting feedback:</strong> implementation generates new inspiration; the process does not end at release.</li>
+      </ul></div>
+      <div class="card"><h3>What this means for your project</h3>
+        <p>“We shipped it” is not the end — it is the first test under real conditions. In class, testers often keep going because they know your team, want to be helpful, or understand it is an assignment. Real users have no such obligation: if the app is confusing, slow, or not useful, they simply leave.</p>
+        <p><strong>So decide before you ship:</strong></p>
+        <ul>
+          <li><strong>What will you watch?</strong> Where people stop, fail, or need help.</li>
+          <li><strong>What would make you revise the design?</strong> For example, most people cannot finish the main task.</li>
+          <li><strong>How fast could you respond?</strong> Can you fix the problem and redeploy quickly, or is the team unable to update it?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-section="The standard" data-title="Three criteria">
+  <div class="slide-inner top">
+    <p class="kicker">The three criteria</p>
+    <h2>Desirable, feasible, viable — all three, or it is not a solution yet</h2>
+    <p>Toggle each criterion for a hypothetical campus food-pickup app. Watch the verdict change.</p>
+    <div class="cols3">
+      <button class="pick" type="button" id="lensD" aria-pressed="true"><strong>Desirability</strong><br>Do people actually want this, in their real routine?<br><span class="small">Evidence: observed queues, workarounds, repeat use.</span></button>
+      <button class="pick" type="button" id="lensF" aria-pressed="true"><strong>Feasibility</strong><br>Can we build and run it with available technology and skill?<br><span class="small">Evidence: a working version, real data, real constraints.</span></button>
+      <button class="pick" type="button" id="lensV" aria-pressed="false"><strong>Viability</strong><br>Can it sustain itself — money, staffing, partnerships, policy?<br><span class="small">Evidence: who pays, who maintains, which requirement fails first.</span></button>
+    </div>
+    <div class="feedback show ok" id="lensVerdict" aria-live="polite"></div>
+    <p class="small">IDEO's framing starts with desirability — human needs first — then assesses feasibility and viability as equal criteria, not afterthoughts. A criterion you have not examined is a risk you have not assessed.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-section="The standard" data-title="Seven mindsets">
+  <div class="slide-inner top">
+    <p class="kicker">IDEO.org Design Kit</p>
+    <h2>The seven mindsets</h2>
+    <p>Mindsets describe how the work is approached, not slogans. Each one should be visible in what a team actually did.</p>
+    <div class="cols2">
+      <ul>
+        <li><strong>Empathy</strong> — understand people's lives directly, not only from a brief.</li>
+        <li><strong>Optimism</strong> — believe a better answer exists and is findable.</li>
+        <li><strong>Iteration</strong> — refine through cycles of feedback; first tries are drafts.</li>
+        <li><strong>Creative confidence</strong> — trust that you can generate and act on ideas.</li>
+      </ul>
+      <ul>
+        <li><strong>Making</strong> — think by building tangible things, early and in simple form.</li>
+        <li><strong>Embracing ambiguity</strong> — keep several possibilities open while evidence is limited.</li>
+        <li><strong>Learning from failure</strong> — treat a failed test as information obtained at low cost.</li>
+      </ul>
+    </div>
+    <div class="rule"><p>In critique, name the mindset a team is avoiding. “You are protecting this design from failure” is more useful than “test more” — it identifies <em>why</em> the testing keeps being delayed.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-section="The practice" data-title="Evidence vs assumption">
+  <div class="slide-inner">
+    <p class="kicker">The core distinction</p>
+    <h2>Evidence versus an unsupported assumption</h2>
+    <div class="cols2">
+      <div class="card"><h3>Evidence</h3><ul>
+        <li>Observed behaviour, in context, with a source you can name</li>
+        <li>What people did with a prototype, not what they said about it</li>
+        <li>Counts, timings, failures, workarounds — things that can surprise you</li>
+        <li>Stronger when it repeats across people or settings</li>
+      </ul></div>
+      <div class="card"><h3>Assumption</h3><ul>
+        <li>“Users will love…”, “Everyone wants…”, “It's intuitive”</li>
+        <li>A persona trait invented to fill a template</li>
+        <li>Team preference stated as if it were user evidence</li>
+        <li>Not a fault in itself — <em>untested</em>. The error is presenting it as knowledge</li>
+      </ul></div>
+    </div>
+    <div class="rule"><p>Keep an <strong>assumption log</strong>: each belief the design depends on, how much risk it carries, and the lowest-cost test that could prove it wrong. The highest-risk assumption is tested first — not the easiest feature.</p></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-section="The practice" data-title="Evidence sorter">
+  <div class="slide-inner top">
+    <p class="kicker">Try it · Interactive</p>
+    <h2>Sort: evidence or assumption?</h2>
+    <p>Classify each statement from a fictional study-spaces app project — an app that helps students find a free, quiet seat in the library, based on seat reports from other students.</p>
+    <div id="sorter"></div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="sortCheck">Check my sorting</button>
+      <button class="btn ghostb" type="button" id="sortReset">Reset</button>
+      <span class="small" id="sortScore" aria-live="polite"></span>
+    </div>
+    <div class="feedback" id="sortFeedback" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-section="The practice" data-title="Synthesis and HMW">
+  <div class="slide-inner top">
+    <p class="kicker">Synthesis</p>
+    <h2>From observations to “How might we…?”</h2>
+    <div class="flow">
+      <div class="step"><b>Observations</b><span>Quotes, behaviours, moments — raw and sourced</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Themes</b><span>Patterns across people and settings</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>Insight statements</b><span>Why the pattern matters, for whom</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="step"><b>How might we…?</b><span>A question general enough for ideas, specific enough to act on</span></div>
+    </div>
+    <div class="cols3">
+      <div class="card"><h3>Too general</h3><p>“How might we improve student life?”</p><p class="small">Any idea fits, so no idea can be judged.</p></div>
+      <div class="card"><h3>Too specific — a solution already selected</h3><p>“How might we add a map pin for every free seat?”</p><p class="small">The answer is already chosen; ideation then serves no purpose.</p></div>
+      <div class="card"><h3>Workable</h3><p>“How might we help students find a quiet seat without walking the whole library?”</p><p class="small">Names people, need, and constraint — leaves the solution open.</p></div>
+    </div>
+    <p class="small">Synthesis must be completed before ideation. If your insight could have been written before the research, the research did not change anything — state that directly and repeat the research.</p>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-section="The practice" data-title="Divergent convergent">
+  <div class="slide-inner">
+    <p class="kicker">The process</p>
+    <h2>Creating choices, then making choices</h2>
+    <div class="cols2">
+      <div class="card"><h3>Diverge — create choices</h3><ul>
+        <li>Many ideas, including impractical ones</li>
+        <li>Build on others' ideas; defer judgement</li>
+        <li>Success = range, not visual refinement</li>
+      </ul></div>
+      <div class="card"><h3>Converge — make choices</h3><ul>
+        <li>Bundle, compare against insights and the three criteria</li>
+        <li>Choose what to prototype and what to park — explicitly</li>
+        <li>Success = a decision you can defend with evidence</li>
+      </ul></div>
+    </div>
+    <p>This process repeats at every scale: framing the challenge, choosing concepts, refining a flow. Teams stall in two ways — selecting the first idea because it is familiar, or continuing to generate ideas indefinitely to avoid choosing. State which mode you are in, aloud, and when it ends.</p>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-section="The practice" data-title="Prototyping to learn">
+  <div class="slide-inner">
+    <p class="kicker">Making</p>
+    <h2>Prototype to learn, not to impress</h2>
+    <div class="cols2">
+      <div><ul>
+        <li><strong>Start from a question.</strong> “Will people trust a stranger's seat report?” decides what to build — and what to leave as a placeholder.</li>
+        <li><strong>Match fidelity to the question.</strong> Paper for flow, clickable for navigation, live slice for trust and timing. Refinement beyond the question wastes time and invites compliments instead of observed behaviour.</li>
+        <li><strong>Prototype the highest-risk part first.</strong> The successful path is the least informative thing you can test.</li>
+        <li><strong>Keep the cost of failure low.</strong> A simple prototype that fails in a day provides more information than a visually refined one that fails in a month.</li>
+      </ul></div>
+      <div class="card"><h3>Storyboard, role-play, rapid prototype</h3>
+        <p>Not every prototype is a screen. A storyboard tests sequence and story; role-playing a service tests the human moments; a simple physical or digital mockup tests interaction. Choose the form that tests the assumption.</p>
+        <p class="small">If nobody can fail with your prototype, it cannot teach you anything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-section="The practice" data-title="Prototype purpose">
+  <div class="slide-inner top">
+    <p class="kicker">Try it · Interactive</p>
+    <h2>Match the prototype to the question</h2>
+    <p id="protoQ"><strong>Question 1 of 3.</strong> Your highest-risk assumption: students will report a seat as free for strangers. Lowest-cost test that answers it?</p>
+    <div id="protoOpts"></div>
+    <div class="feedback" id="protoFeedback" aria-live="polite"></div>
+    <div class="btnrow"><button class="btn" type="button" id="protoNext" disabled>Next question</button><span class="small" id="protoScore" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-section="The practice" data-title="Testing with people">
+  <div class="slide-inner">
+    <p class="kicker">Feedback</p>
+    <h2>Testing with the people you designed for</h2>
+    <div class="cols2">
+      <div><ul>
+        <li><strong>Give tasks, not demonstrations.</strong> “Find somewhere quiet to work for an hour” reveals more than “Do you like this screen?”</li>
+        <li><strong>Watch behaviour; do not treat praise as evidence.</strong> Politeness is not desirability. Hesitation, backtracking, and abandonment are data.</li>
+        <li><strong>Recruit beyond your friends.</strong> People like the team confirm the team's assumptions. People at the extremes and sceptics provide useful evidence sooner.</li>
+        <li><strong>Integrate, then iterate.</strong> Feedback that changes nothing served no purpose. Show the before, the evidence, and the after.</li>
+      </ul></div>
+      <div class="card"><h3>What “tested” means at this standard</h3>
+        <p>Named participants who resemble the intended audience, real tasks, observed outcomes, and at least one design change traceable to what happened — or a reasoned decision not to change.</p>
+        <p class="small">“Five friends said it looks clean” is a compliment, not a test.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-section="The practice" data-title="Shortcuts">
+  <div class="slide-inner top">
+    <p class="kicker">Anti-patterns</p>
+    <h2>Common shortcuts that fail the standard</h2>
+    <table class="tbl">
+      <thead><tr><th>Shortcut</th><th>Why it fails</th><th>Do this instead</th></tr></thead>
+      <tbody>
+        <tr><td>Persona with invented detail</td><td>Invented traits; no decision depends on it</td><td>Trace each trait to a source; delete what changes nothing</td></tr>
+        <tr><td>Journey without evidence</td><td>Presents unobserved behaviour as established</td><td>Mark observed, reported, and assumed steps differently</td></tr>
+        <tr><td>Successful-path-only prototype</td><td>Tests only what already works</td><td>Prototype the highest-risk step, including failure and recovery</td></tr>
+        <tr><td>Solution-first framing</td><td>“How might we build our app?”</td><td>Frame the human need; let solutions compete</td></tr>
+        <tr><td>Feedback from friends only</td><td>Confirms assumptions, adds praise</td><td>Recruit the actual audience, including sceptics and extremes</td></tr>
+        <tr><td>Visual refinement as progress</td><td>Refinement can conceal untested assumptions</td><td>Use simple prototypes early; refine after observed behaviour shows it works</td></tr>
+        <tr><td>Viability never examined</td><td>Desirable and feasible, but use or maintenance stops within a semester</td><td>Name who sustains it and which requirement fails first</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-section="In your sprints" data-title="Mapping to sprints">
+  <div class="slide-inner top">
+    <p class="kicker">Working in sprints</p>
+    <h2>How IDEO maps onto sprints — without becoming Scrum</h2>
+    <p>Scrum organises <em>delivery</em>: backlog, sprint, review, retrospective. Human-centered design organises <em>learning</em>: what do we believe, how will we test it, what changed? They work together; neither replaces the other.</p>
+    <table class="tbl">
+      <thead><tr><th>Sprint moment</th><th>Human-centered question to ask</th></tr></thead>
+      <tbody>
+        <tr><td>Backlog refinement</td><td>Which items test a risky assumption, and which merely add features?</td></tr>
+        <tr><td>Sprint planning</td><td>What will we learn this sprint, from whom, and what would change our minds?</td></tr>
+        <tr><td>Daily work</td><td>Are we building the highest-risk part, or the most familiar part?</td></tr>
+        <tr><td>Sprint review</td><td>Show evidence from real people — not only a demo to stakeholders.</td></tr>
+        <tr><td>Retrospective</td><td>Which assumption was disproved, which was supported, and what enters the log next?</td></tr>
+      </tbody>
+    </table>
+    <div class="rule"><p>A sprint that ships features but tests nothing has delivered output without learning. A design cycle that learns but never ships has insight without impact. Hold both standards at once.</p></div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-section="In your sprints" data-title="Critique language">
+  <div class="slide-inner top">
+    <p class="kicker">Try it · Interactive</p>
+    <h2>Critique that points at evidence, not taste</h2>
+    <p>A team presents a visually refined app. Which critique meets the IDEO standard?</p>
+    <div id="critiqueOpts">
+      <button class="pick" type="button" data-crit="0">“I don't like the colour scheme — it feels a bit dated.”</button>
+      <button class="pick" type="button" data-crit="1">“Your persona says students study in groups, but your three interviews were all solo studiers. Which behaviour is the design actually for, and what test would settle it?”</button>
+      <button class="pick" type="button" data-crit="2">“Add social features — every app needs a community tab.”</button>
+      <button class="pick" type="button" data-crit="3">“It looks professional. I'd ship it.”</button>
+    </div>
+    <div class="feedback" id="critiqueFeedback" aria-live="polite"></div>
+    <div class="cols2">
+      <div class="card"><h3>Useful sentence starters</h3><ul>
+        <li>“What evidence sits behind…?”</li>
+        <li>“What would change your mind about…?”</li>
+        <li>“Where did a real person surprise you?”</li>
+      </ul></div>
+      <div class="card"><h3>Do not use these</h3><ul>
+        <li>“Users will probably…” (untested, stated as fact)</li>
+        <li>“It's intuitive” (for whom, observed where?)</li>
+        <li>“We didn't have time to test” (then test a smaller prototype, earlier)</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-section="In your sprints" data-title="Quality bar checklist">
+  <div class="slide-inner top">
+    <p class="kicker">The quality bar</p>
+    <h2>Before you call it human-centered, check</h2>
+    <ul class="checklist">
+      <li>We can name the people, contexts, and observed moments behind our key decisions</li>
+      <li>Our framing question names a human need, not our chosen solution</li>
+      <li>Desirability, feasibility, and viability have each been examined — with evidence, not hope</li>
+      <li>Our highest-risk assumption is written down, and we tested it before visual refinement</li>
+      <li>Prototypes were matched to questions and could visibly fail</li>
+      <li>Real members of the intended audience used it, doing real tasks</li>
+      <li>At least one decision changed because of what we observed — and we can show the trace</li>
+      <li>We know who sustains this after launch, and what we will watch to keep learning</li>
+    </ul>
+    <p class="small">Not meeting an item is acceptable if it is identified; concealing the gap is not. State what is untested and what you would test next — identifying it directly is itself part of the standard.</p>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide" data-section="Check yourself" data-title="Quiz">
+  <div class="slide-inner top">
+    <p class="kicker">Check yourself</p>
+    <h2>Quiz</h2>
+    <div id="quiz"></div>
+    <p class="small" id="quizScore" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 23 -->
+<section class="slide" data-section="Check yourself" data-title="Glossary">
+  <div class="slide-inner top">
+    <p class="kicker">Reference</p>
+    <h2>Glossary</h2>
+    <table class="tbl">
+      <tbody>
+        <tr><td><strong>Human-centered design</strong></td><td>Problem solving that starts with the people being designed for and keeps them involved through prototyping, testing, and implementation.</td></tr>
+        <tr><td><strong>Design thinking</strong></td><td>IDEO's practical process applying that mindset: balancing desirability, feasibility, and viability through iterative cycles.</td></tr>
+        <tr><td><strong>Synthesis</strong></td><td>Making sense of research — grouping observations into themes and insight statements that guide ideation.</td></tr>
+        <tr><td><strong>Insight statement</strong></td><td>A concise claim about why a pattern matters, for whom, based on observed evidence.</td></tr>
+        <tr><td><strong>How might we…?</strong></td><td>Framing question that allows multiple solutions while naming people, need, and constraint.</td></tr>
+        <tr><td><strong>Assumption log</strong></td><td>Written list of beliefs the design depends on, their risk, and the lowest-cost test for each.</td></tr>
+        <tr><td><strong>Fidelity</strong></td><td>How finished a prototype looks and behaves; matched to the question being tested, not to appearance.</td></tr>
+        <tr><td><strong>Live prototyping / pilot</strong></td><td>Releasing to a real, bounded audience to learn from actual use before wider launch.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide" data-section="Check yourself" data-title="References">
+  <div class="slide-inner top">
+    <p class="kicker">Reference</p>
+    <h2>References and where to check for updates</h2>
+    <p class="small">Compiled December 2026. Methodology descriptions change; the official pages below are the latest-information source.</p>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.ideo.com/methodology/design-thinking" target="_blank" rel="noopener">Design Thinking at IDEO</a></p>
+      <p class="ref-n">IDEO's current account: human needs, technical feasibility, economic viability; non-linear, iterative; also presents its seven-phase expansion.</p>
+      <p class="ref-u"><a href="https://www.ideo.com/methodology/design-thinking" target="_blank" rel="noopener">https://www.ideo.com/methodology/design-thinking</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.ideo.com/methodologies" target="_blank" rel="noopener">IDEO Design Methodologies</a></p>
+      <p class="ref-n">How IDEO relates human-centered design (mindset), design thinking (process), and its current frameworks.</p>
+      <p class="ref-u"><a href="https://www.ideo.com/methodologies" target="_blank" rel="noopener">https://www.ideo.com/methodologies</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.designkit.org/human-centered-design.html" target="_blank" rel="noopener">What Is Human-Centered Design? — Design Kit (IDEO.org)</a></p>
+      <p class="ref-n">The three phases — Inspiration, Ideation, Implementation — as taught by IDEO.org.</p>
+      <p class="ref-u"><a href="https://www.designkit.org/human-centered-design.html" target="_blank" rel="noopener">https://www.designkit.org/human-centered-design.html</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.designkit.org/" target="_blank" rel="noopener">Design Kit — IDEO.org</a></p>
+      <p class="ref-n">Home of the Field Guide, methods, and mindsets. Start here for method-level detail.</p>
+      <p class="ref-u"><a href="https://www.designkit.org/" target="_blank" rel="noopener">https://www.designkit.org/</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t">IDEO.org, <em>The Field Guide to Human-Centered Design</em> (1st edition, 2015)</p>
+      <p class="ref-n">Source of the seven mindsets and the method set used across this lecture; available through the Design Kit.</p>
+    </div>
+    <div class="rule"><p><strong>Takeaway:</strong> producing artifacts is easy; making decisions supported by evidence is the main work. Present evidence, prototype the highest-risk assumption, and base the final decision on observed use by the intended users.</p></div>
+  </div>
+</section>
+
+</main>
+
+<nav id="navbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn" type="button">← Back</button>
+  <span id="counter">1 / 24</span>
+  <span id="sectlabel"></span>
+  <div style="flex:1"></div>
+  <button class="nbtn" id="nextBtn" type="button">Next →</button>
+</nav>
+
+<div class="overlay" id="contentsOverlay" role="dialog" aria-modal="true" aria-label="Contents">
+  <div class="panel"><h2>Contents</h2><div id="contentsList"></div>
+  <div class="btnrow"><button class="btn ghostb" type="button" data-close>Close</button></div></div>
+</div>
+<div class="overlay" id="overviewOverlay" role="dialog" aria-modal="true" aria-label="Overview">
+  <div class="panel"><h2>All screens</h2><div class="ovgrid" id="overviewGrid"></div>
+  <div class="btnrow"><button class="btn ghostb" type="button" data-close>Close</button></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var cur=0;
+var counter=document.getElementById("counter"),sect=document.getElementById("sectlabel"),
+prev=document.getElementById("prevBtn"),next=document.getElementById("nextBtn"),
+progress=document.getElementById("progress");
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,j){s.classList.toggle("active",j===cur);});
+  counter.textContent=(cur+1)+" / "+slides.length;
+  sect.textContent=slides[cur].getAttribute("data-section")+" · "+slides[cur].getAttribute("data-title");
+  prev.disabled=cur===0; next.disabled=cur===slides.length-1;
+  progress.style.width=((cur+1)/slides.length*100)+"%";
+  slides[cur].scrollTop=0;
+  var cells=document.querySelectorAll(".ovcell");
+  cells.forEach(function(c,j){c.classList.toggle("cur",j===cur);});
+}
+prev.addEventListener("click",function(){show(cur-1);});
+next.addEventListener("click",function(){show(cur+1);});
+document.addEventListener("keydown",function(e){
+  if(document.body.classList.contains("browse"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){show(cur+1);}
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){show(cur-1);}
+  if(e.key==="Escape"){closeOverlays();}
+});
+/* contents + overview */
+var cl=document.getElementById("contentsList"),og=document.getElementById("overviewGrid");
+var lastSection="";
+slides.forEach(function(s,i){
+  var sec=s.getAttribute("data-section");
+  if(sec!==lastSection){var h=document.createElement("h3");h.textContent=sec;cl.appendChild(h);lastSection=sec;}
+  var b=document.createElement("button");b.type="button";b.className="sectbtn";
+  b.textContent=(i+1)+". "+s.getAttribute("data-title");
+  b.addEventListener("click",function(){document.body.classList.remove("browse");document.getElementById("browseBtn").setAttribute("aria-pressed","false");closeOverlays();show(i);});
+  cl.appendChild(b);
+  var c=document.createElement("button");c.type="button";c.className="ovcell";
+  c.innerHTML='<span class="n">'+(i+1)+'</span> '+s.getAttribute("data-title");
+  c.addEventListener("click",function(){document.body.classList.remove("browse");document.getElementById("browseBtn").setAttribute("aria-pressed","false");closeOverlays();show(i);});
+  og.appendChild(c);
+});
+function closeOverlays(){document.querySelectorAll(".overlay").forEach(function(o){o.classList.remove("open");});}
+document.getElementById("contentsBtn").addEventListener("click",function(){closeOverlays();document.getElementById("contentsOverlay").classList.add("open");});
+document.getElementById("overviewBtn").addEventListener("click",function(){closeOverlays();document.getElementById("overviewOverlay").classList.add("open");});
+document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",closeOverlays);});
+document.querySelectorAll(".overlay").forEach(function(o){o.addEventListener("click",function(e){if(e.target===o)closeOverlays();});});
+var browseBtn=document.getElementById("browseBtn");
+browseBtn.addEventListener("click",function(){
+  var on=document.body.classList.toggle("browse");
+  browseBtn.setAttribute("aria-pressed",on?"true":"false");
+  browseBtn.textContent=on?"Present":"Browse all";
+  if(!on)show(cur);
+});
+
+/* spaces */
+var spaces={
+  insp:{t:"Inspiration",x:"Learn directly from the people you are designing for: observe, interview, and spend time in their context until you understand needs they may not state outright. The output is not a solution — it is understanding based on evidence.",f:"Failing the standard: researching only people like yourselves, or treating a survey of opinions as observation of behaviour."},
+  idea:{t:"Ideation",x:"Make sense of what you learned, identify opportunities, generate many ideas, and prototype possible solutions to test with people. Synthesis and prototyping both live here.",f:"Failing the standard: brainstorming before synthesis, or choosing a concept by vote instead of by test."},
+  impl:{t:"Implementation",x:"Release the solution for use in people's routines — pilot, launch, sustain — while continuing to gather feedback and iterate.",f:"Failing the standard: treating launch as the end, with no plan to watch real use or sustain the service."}
+};
+document.querySelectorAll("[data-space]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var s=spaces[b.getAttribute("data-space")];
+    document.getElementById("spaceTitle").textContent=s.t;
+    document.getElementById("spaceText").textContent=s.x;
+    document.getElementById("spaceFail").innerHTML="<strong>"+s.f.split(":")[0]+":</strong>"+s.f.slice(s.f.indexOf(":")+1);
+  });
+});
+
+/* lenses */
+var lens={D:true,F:true,V:false};
+var verdict=document.getElementById("lensVerdict");
+function lensUpdate(){
+  var missing=[];
+  if(!lens.D)missing.push("desirability — nobody may want it");
+  if(!lens.F)missing.push("feasibility — it may not be buildable or runnable");
+  if(!lens.V)missing.push("viability — it may not sustain itself");
+  if(missing.length===0){verdict.className="feedback show ok";verdict.innerHTML="<strong>All three criteria examined.</strong> That is the IDEO standard: wanted by people, buildable in reality, sustainable over time. Now keep testing — criteria are re-examined as evidence arrives.";}
+  else{verdict.className="feedback show no";verdict.innerHTML="<strong>Not yet a solution.</strong> Unexamined: "+missing.join("; ")+". An unexamined criterion is an unassessed risk.";}
+  [["lensD","D"],["lensF","F"],["lensV","V"]].forEach(function(p){
+    document.getElementById(p[0]).setAttribute("aria-pressed",lens[p[1]]?"true":"false");
+  });
+}
+[["lensD","D"],["lensF","F"],["lensV","V"]].forEach(function(p){
+  document.getElementById(p[0]).addEventListener("click",function(){lens[p[1]]=!lens[p[1]];lensUpdate();});
+});
+lensUpdate();
+
+/* evidence sorter */
+var sortItems=[
+  {t:"“In 9 of 12 observed sessions, students circled the floor twice before sitting.”",a:"ev",why:"Counted, observed behaviour with a source."},
+  {t:"“Students want a social feed in the app.”",a:"as",why:"A want asserted without observation or test."},
+  {t:"“Four of five testers tapped ‘Reserve’ expecting it to hold the seat; it only bookmarked it.”",a:"ev",why:"Observed prototype behaviour — and an unexpected result to design for."},
+  {t:"“Our persona, Maya, is a busy extrovert who loves group study.”",a:"as",why:"Invented traits; no source, no decision traced to them."},
+  {t:"“Interviewees said they plan study spots ahead, but diaries showed same-day, in-person searching.”",a:"ev",why:"A say/do gap found in real data — a typical inspiration finding."},
+  {t:"“It's intuitive, so onboarding isn't needed.”",a:"as",why:"‘Intuitive’ for whom, observed where? Untested."}
+];
+var sortState=sortItems.map(function(){return null;});
+var sorter=document.getElementById("sorter");
+sortItems.forEach(function(item,i){
+  var row=document.createElement("div");row.className="sortrow";
+  var p=document.createElement("p");p.textContent=item.t;row.appendChild(p);
+  ["ev","as"].forEach(function(kind){
+    var b=document.createElement("button");b.type="button";b.className="sortbtn";
+    b.textContent=kind==="ev"?"Evidence":"Assumption";
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      sortState[i]=kind;
+      row.querySelectorAll(".sortbtn").forEach(function(x){x.classList.remove("sel-ev","sel-as");x.setAttribute("aria-pressed","false");});
+      b.classList.add(kind==="ev"?"sel-ev":"sel-as");b.setAttribute("aria-pressed","true");
+    });
+    row.appendChild(b);
+  });
+  sorter.appendChild(row);
+});
+document.getElementById("sortCheck").addEventListener("click",function(){
+  var fb=document.getElementById("sortFeedback"),score=0,lines=[];
+  sortItems.forEach(function(item,i){
+    if(sortState[i]===item.a){score++;}
+    else{lines.push("Item "+(i+1)+": "+item.why);}
+  });
+  document.getElementById("sortScore").textContent=score+" / "+sortItems.length+" correct";
+  fb.className="feedback show "+(score===sortItems.length?"ok":"no");
+  fb.innerHTML=score===sortItems.length
+    ?"<strong>All correct.</strong> Notice the pattern: evidence names people, counts, and behaviour; assumptions name wants and traits with no source."
+    :"<strong>"+score+" of "+sortItems.length+".</strong> "+lines.join(" ");
+});
+document.getElementById("sortReset").addEventListener("click",function(){
+  sortState=sortItems.map(function(){return null;});
+  sorter.querySelectorAll(".sortbtn").forEach(function(x){x.classList.remove("sel-ev","sel-as");x.setAttribute("aria-pressed","false");});
+  document.getElementById("sortScore").textContent="";
+  var fb=document.getElementById("sortFeedback");fb.className="feedback";fb.innerHTML="";
+});
+
+/* prototype purpose */
+var proto=[
+  {q:"Your highest-risk assumption: students will report a seat as free for strangers. Lowest-cost test that answers it?",
+   opts:["Build the full app with accounts, maps, and notifications, then launch",
+         "A one-screen live version: real seat reports, real students, one library floor, one afternoon",
+         "A visually refined pitch video showing how reporting would feel"],
+   a:1,why:"Trust is a behaviour, not a look. A small live version tests it within hours; the full build spends weeks before any learning, and the video tests only audience reaction."},
+  {q:"You are unsure whether the booking flow's sequence makes sense. Lowest-cost test that answers it?",
+   opts:["Paper screens or a clickable mockup, five task-based sessions",
+         "A production database with real-time sync",
+         "A brand refresh so the flow feels trustworthy"],
+   a:0,why:"Sequence questions need low fidelity. Paper and clickable mockups let people fail visibly and at low cost."},
+  {q:"Stakeholders doubt the service can be staffed after launch. What prototype answers that?",
+   opts:["A higher-fidelity visual design",
+         "More persona posters",
+         "A pilot rota and cost sketch run for two real weeks, with the actual partner team"],
+   a:2,why:"Viability is tested by operating, not by rendering. A small real pilot reveals staffing and cost information that no screen can show."}
+];
+var pi=0,pscore=0,panswered=false;
+var protoQ=document.getElementById("protoQ"),protoOpts=document.getElementById("protoOpts"),
+protoFb=document.getElementById("protoFeedback"),protoNext=document.getElementById("protoNext"),
+protoScore=document.getElementById("protoScore");
+function protoRender(){
+  panswered=false;protoNext.disabled=true;protoFb.className="feedback";protoFb.innerHTML="";
+  protoQ.innerHTML="<strong>Question "+(pi+1)+" of "+proto.length+".</strong> "+proto[pi].q;
+  protoOpts.innerHTML="";
+  proto[pi].opts.forEach(function(opt,j){
+    var b=document.createElement("button");b.type="button";b.className="pick";b.textContent=opt;
+    b.addEventListener("click",function(){
+      if(panswered)return;panswered=true;
+      var right=j===proto[pi].a;if(right)pscore++;
+      protoOpts.querySelectorAll(".pick").forEach(function(x,k){
+        if(k===proto[pi].a)x.classList.add("right");
+        else if(k===j)x.classList.add("wrong");
+      });
+      protoFb.className="feedback show "+(right?"ok":"no");
+      protoFb.innerHTML="<strong>"+(right?"Right.":"Not quite.")+"</strong> "+proto[pi].why;
+      protoNext.disabled=false;
+      protoNext.textContent=pi===proto.length-1?"See score":"Next question";
+    });
+    protoOpts.appendChild(b);
+  });
+}
+protoNext.addEventListener("click",function(){
+  if(pi<proto.length-1){pi++;protoRender();}
+  else{protoScore.textContent="Score: "+pscore+" / "+proto.length+" — match fidelity and form to the question, every time.";protoNext.disabled=true;}
+});
+protoRender();
+
+/* critique */
+var critWhy=[
+  "Taste, not evidence. It gives the team nothing to test and no decision to improve.",
+  "Right. It names a contradiction between artifact and evidence, asks which behaviour the design serves, and demands a test. That is critique at the IDEO standard.",
+  "A feature asserted from current trends, not from observed user need. Where is the observed need?",
+  "Praise for visual refinement. Releasing based on appearance is exactly the shortcut this lecture warns against."
+];
+document.querySelectorAll("[data-crit]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var j=parseInt(b.getAttribute("data-crit"),10);
+    document.querySelectorAll("[data-crit]").forEach(function(x,k){
+      x.classList.remove("right","wrong");
+      if(k===1)x.classList.add("right");else if(k===j)x.classList.add("wrong");
+    });
+    var fb=document.getElementById("critiqueFeedback");
+    fb.className="feedback show "+(j===1?"ok":"no");
+    fb.innerHTML="<strong>"+(j===1?"Right.":"Not quite.")+"</strong> "+critWhy[j];
+  });
+});
+
+/* quiz */
+var quiz=[
+  {q:"Inspiration, Ideation, and Implementation are best described as…",
+   opts:["A fixed sequence completed once, in order","Overlapping spaces teams move between as evidence arrives","Three separate teams' responsibilities"],a:1,
+   why:"Overlap is the point: implementation findings legitimately send a team back to inspiration."},
+  {q:"A design is desirable and feasible but nobody has examined viability. At the IDEO standard it is…",
+   opts:["Finished — viability is a business detail","Not yet a solution; an unexamined criterion is an unassessed risk","Better, because constraints prevent creativity"],a:1,
+   why:"All three criteria must be examined. Who sustains it is a design question."},
+  {q:"Which statement is evidence?",
+   opts:["“Users will love real-time seat maps.”","“Our persona is a busy extrovert.”","“Seven of ten testers stopped at the sign-in step.”"],a:2,
+   why:"Counted, observed behaviour. The others assert wants and traits without sources."},
+  {q:"The best first prototype is usually…",
+   opts:["The most visually refined version the team can manage","The lowest-cost prototype that can test the highest-risk assumption","The complete successful path, end to end"],a:1,
+   why:"Prototype to learn: match fidelity to the question and test the highest-risk assumption first."},
+  {q:"How do sprints and human-centered design relate?",
+   opts:["Scrum replaces design thinking once building starts","Design thinking replaces sprint planning","Scrum organises delivery; human-centered design organises learning — they work together"],a:2,
+   why:"Release in sprints, but make each sprint test something with real people."}
+];
+var quizBox=document.getElementById("quiz"),qscore=0,qdone=0;
+quiz.forEach(function(item,i){
+  var h=document.createElement("h3");h.textContent=(i+1)+". "+item.q;quizBox.appendChild(h);
+  var fb=document.createElement("div");fb.className="feedback";fb.setAttribute("aria-live","polite");
+  var wrap=document.createElement("div");quizBox.appendChild(wrap);
+  item.opts.forEach(function(opt,j){
+    var b=document.createElement("button");b.type="button";b.className="pick";b.textContent=opt;
+    b.addEventListener("click",function(){
+      if(b.parentNode.getAttribute("data-done"))return;
+      b.parentNode.setAttribute("data-done","1");
+      var right=j===item.a;if(right)qscore++;qdone++;
+      var sibs=b.parentNode.querySelectorAll(".pick");
+      sibs.forEach(function(x,k){if(k===item.a)x.classList.add("right");else if(k===j)x.classList.add("wrong");});
+      fb.className="feedback show "+(right?"ok":"no");
+      fb.innerHTML="<strong>"+(right?"Right.":"Not quite.")+"</strong> "+item.why;
+      document.getElementById("quizScore").textContent="Answered "+qdone+" of "+quiz.length+" · Score "+qscore+" / "+quiz.length;
+    });
+    wrap.appendChild(b);
+  });
+  quizBox.appendChild(fb);
+});
+
+show(0);
+})();
+</script>
+</body>
+</html>

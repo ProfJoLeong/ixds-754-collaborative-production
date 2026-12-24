@@ -1,0 +1,2546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Relational Databases Primer</title>
+<style>
+  :root{
+    --navy:#12304d; --navy-deep:#0b2238; --teal:#0e7c7b; --teal-bright:#12a3a0;
+    --mustard:#d9a21b; --mustard-dark:#8a6100;
+    --bg:#e9eff3; --slide:#ffffff; --ink:#152a3e; --ink-soft:#3d556c;
+    --line:#c9d6df; --card:#f2f6f8; --code-bg:#0b2238; --code-ink:#d9f2ee;
+    --good:#0e7c7b; --bad:#b3372c; --bad-bg:#fbeae8; --good-bg:#e2f2f1;
+    --focus:#d9a21b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#06182a; --slide:#0d2742; --ink:#edf4f8; --ink-soft:#b9cdd9;
+      --line:#2b4a63; --card:#12334f; --code-bg:#06182a; --code-ink:#d9f2ee;
+      --bad-bg:#4a2320; --good-bg:#0d3a39; --mustard-dark:#e8b93e;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,input{font:inherit}
+  button{min-height:2.75rem}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+
+  /* ---------- chrome ---------- */
+  #progress{position:fixed;top:0;left:0;height:5px;background:var(--mustard);width:0;z-index:60;transition:width .25s ease}
+  #topbar{
+    position:fixed;top:5px;left:0;right:0;z-index:50;display:flex;align-items:center;gap:.5rem;
+    padding:.4rem .7rem;background:var(--navy-deep);color:#eaf3f8;
+  }
+  #topbar .brand{font-weight:700;font-size:.85rem;letter-spacing:.02em;white-space:nowrap}
+  #topbar .brand span{color:var(--mustard)}
+  #topbar .spacer{flex:1}
+  .tbtn{
+    background:transparent;color:#eaf3f8;border:1px solid #3d5a74;border-radius:.5rem;
+    padding:.3rem .7rem;min-height:2.4rem;cursor:pointer;font-size:.85rem;
+  }
+  .tbtn:hover{background:#173c5c}
+  #navbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:.6rem;
+    padding:.55rem .8rem calc(.55rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--navy-deep);color:#eaf3f8;
+  }
+  .nbtn{
+    background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.2rem;
+    font-weight:700;cursor:pointer;min-width:6.5rem;
+  }
+  .nbtn:disabled{opacity:.35;cursor:default}
+  .nbtn.ghost{background:transparent;border:1px solid #3d5a74}
+  #counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+  #sectlabel{font-size:.85rem;color:#b9cdd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- deck / slides ---------- */
+  #deck{padding-top:3.4rem}
+  body:not(.browse) #deck{height:100dvh;overflow:hidden;padding-top:0}
+  body:not(.browse) .slide{display:none}
+  body:not(.browse) .slide.active{display:flex}
+  .slide{
+    flex-direction:column;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    background:var(--slide);padding:3.6rem clamp(.9rem,3.5vw,3rem) 4.6rem;
+  }
+  /* The native scrollbar is replaced by the always-visible #scrollTrack bar below,
+     because overlay scrollbars (touch devices, some browsers) hide when idle even
+     though the screen overflows. The bar only appears when a lecture slide overflows. */
+  body:not(.browse) .slide{scrollbar-width:none}
+  body:not(.browse) .slide::-webkit-scrollbar{width:0;height:0}
+  #scrollTrack{
+    position:fixed;right:3px;width:10px;z-index:56;display:none;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);touch-action:none;cursor:pointer;
+    top:calc(3.9rem + 5px);
+    bottom:calc(4.3rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #scrollTrack.show{display:block}
+  body.browse #scrollTrack{display:none}
+  #scrollThumb{
+    position:absolute;left:1px;right:1px;top:0;height:40px;border-radius:999px;
+    background:var(--teal);cursor:grab;
+  }
+  #scrollThumb:active{cursor:grabbing;background:var(--navy)}
+  body:not(.browse) .slide:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+  /* extra room at the end of a scrolling slide so its last line clears the fixed nav bar */
+  body:not(.browse) .slide.has-scroll .slide-inner{padding-bottom:3.2rem}
+  body.browse .slide{display:flex;height:auto;min-height:100dvh;max-height:none;overflow:visible;margin:0 auto 1.2rem;max-width:1200px;border-radius:0 0 1rem 1rem}
+  body.browse #navbar{position:fixed}
+  /* flex-shrink:0 + basis:auto lets the inner grow past the viewport when content is taller,
+     so the slide (not the window) scrolls; when content fits it stretches and centres as before */
+  .slide-inner{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto}
+  .slide-inner.top{justify-content:flex-start}
+
+  h1{font-size:clamp(2rem,6.2vh,3.4rem);line-height:1.08;margin:.2rem 0 .6rem;color:var(--ink)}
+  h2{font-size:clamp(1.45rem,4.2vh,2.3rem);line-height:1.15;margin:0 0 .7rem;color:var(--ink)}
+  h3{font-size:clamp(1rem,2.4vh,1.25rem);margin:.4rem 0 .35rem;color:var(--ink)}
+  p,li{font-size:clamp(.92rem,2.15vh,1.12rem);line-height:1.45}
+  p{margin:.35rem 0}
+  ul,ol{margin:.3rem 0 .3rem 1.2rem;padding:0}
+  li{margin:.22rem 0}
+  .lead{font-size:clamp(1.05rem,2.8vh,1.45rem);line-height:1.4;color:var(--ink-soft)}
+  .small{font-size:clamp(.8rem,1.85vh,.95rem);color:var(--ink-soft)}
+  strong{color:inherit}
+  .rule{border-left:.35rem solid var(--mustard);background:var(--card);padding:.6rem .9rem;border-radius:0 .6rem .6rem 0;margin:.5rem 0}
+  .rule p{margin:0}
+  .note{background:var(--good-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}
+  .note a{color:var(--teal);font-weight:700;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.note a{color:var(--teal-bright)}}
+  .repo-links{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;margin:0 0 .8rem;font-size:.9rem}
+  .repo-links a{color:var(--teal);font-weight:700;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.repo-links a{color:var(--teal-bright)}}
+  .repo-links span{color:var(--ink-soft)}
+  .warn{background:var(--bad-bg);border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0}
+
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem;align-items:start}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;align-items:start}
+  .cols32{display:grid;grid-template-columns:3fr 2fr;gap:1rem 1.4rem;align-items:start}
+  .cols23{display:grid;grid-template-columns:2fr 3fr;gap:1rem 1.4rem;align-items:start}
+
+  table.tbl{width:100%;border-collapse:collapse;font-size:clamp(.78rem,1.95vh,.98rem);margin:.4rem 0}
+  table.tbl th{background:var(--navy);color:#fff;text-align:left;padding:.42rem .6rem;font-weight:700}
+  @media (prefers-color-scheme: dark){table.tbl th{background:#1b4468}}
+  table.tbl td{border-bottom:1px solid var(--line);padding:.42rem .6rem;vertical-align:top}
+  table.tbl tr.hl td{background:var(--good-bg);font-weight:600}
+  table.tbl tr.stale td{background:var(--bad-bg)}
+  .pk{color:var(--teal);font-weight:800}
+  @media (prefers-color-scheme: dark){.pk{color:var(--teal-bright)}}
+  .fk{color:var(--mustard-dark);font-weight:800}
+  .tag{display:inline-block;background:var(--mustard);color:#231a00;font-weight:800;font-size:.72rem;border-radius:.35rem;padding:.08rem .45rem;vertical-align:middle}
+  .tag.free{background:var(--teal);color:#fff}
+
+  /* references */
+  .ref{border-bottom:1px solid var(--line);padding:.5rem 0}
+  .ref:last-child{border-bottom:0}
+  .ref-t{margin:0;font-weight:700;font-size:clamp(.95rem,2.2vh,1.12rem);line-height:1.35}
+  .ref-t a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+  @media (prefers-color-scheme: dark){.ref-t a{color:var(--teal-bright)}}
+  .ref-n{margin:.12rem 0 .1rem;color:var(--ink-soft);font-size:clamp(.85rem,1.95vh,1rem);line-height:1.4}
+  .ref-u{margin:.05rem 0;font-size:.85rem;line-height:1.4}
+  .ref-u a{color:var(--mustard-dark);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+  .ref-u a:hover{text-decoration:underline}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem}
+  .card h3{margin-top:0}
+  pre.code, .codebox{
+    background:var(--code-bg);color:var(--code-ink);border-radius:.7rem;padding:.8rem 1rem;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:clamp(.74rem,1.8vh,.92rem);line-height:1.5;white-space:pre-wrap;word-break:break-word;margin:.4rem 0;
+  }
+  .scrollbox{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--teal) var(--card)}
+  .scrollbox::-webkit-scrollbar{width:10px}
+  .scrollbox::-webkit-scrollbar-track{background:var(--card);border-radius:999px}
+  .scrollbox::-webkit-scrollbar-thumb{background:var(--teal);border-radius:999px;border:2px solid var(--card)}
+  pre.code.scrollbox{max-height:52vh}
+  .kw{color:#7fd8d2;font-weight:700}
+  .cm{color:#8fb0c4}
+
+  .btn{
+    background:var(--teal);color:#fff;border:0;border-radius:.6rem;padding:.55rem 1.1rem;
+    font-weight:700;cursor:pointer;
+  }
+  .btn.alt{background:var(--navy)}
+  .btn.ghostb{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+  .feedback{border-radius:.6rem;padding:.6rem .9rem;margin:.5rem 0;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--good-bg)}
+  .feedback.no{background:var(--bad-bg)}
+
+  /* ER explorer */
+  .ergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+  .ertable{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.7rem .8rem;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+  .ertable h3{margin:0 0 .3rem;font-size:1.05rem}
+  .ertable ul{margin:0 0 0 1rem;font-size:.88rem}
+  .ertable.sel{border-color:var(--teal);box-shadow:0 0 0 3px var(--good-bg)}
+  .ertable.linked{border-color:var(--mustard)}
+  #erExplain{min-height:3.2rem}
+
+  /* tabs (shape switcher) */
+  .tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0}
+  .tab{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:2rem;padding:.4rem 1rem;cursor:pointer;font-weight:600}
+  .tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  /* quiz */
+  .quizopt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .9rem;margin:.35rem 0;cursor:pointer}
+  .quizopt.right{border-color:var(--teal);background:var(--good-bg)}
+  .quizopt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+
+  /* quiz slides — the question list flows in the slide; the slide itself scrolls
+     in lecture mode when the questions exceed the screen (see .slide rules above),
+     so there is one scrollbar per screen, provided by the slide */
+  .quiz-scroll-wrap{position:relative;display:flex;flex-direction:column;flex:none;margin-top:.15rem}
+  .quiz-scroll{
+    flex:none;overflow:visible;
+    padding:.2rem .7rem 1rem .15rem;
+    border:1px solid var(--line);border-radius:.8rem;background:var(--slide);
+  }
+  .quiz-scroll:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .quiz-scroll .quiz:first-child h3{margin-top:.15rem}
+  .quiz-fade{display:none}
+  body.browse .quiz-scroll-wrap{flex:none}
+  body.browse .quiz-scroll{overflow:visible;flex:none;border:0;border-radius:0;padding:0;background:transparent}
+
+  /* meter */
+  .meterwrap{background:var(--card);border-radius:2rem;height:1.4rem;overflow:hidden;border:1px solid var(--line)}
+  #meterFill{height:100%;width:0;background:var(--teal);transition:width .3s ease}
+  label.chk{display:flex;gap:.6rem;align-items:flex-start;padding:.42rem .2rem;cursor:pointer;font-size:clamp(.88rem,2vh,1.05rem);line-height:1.35}
+  label.chk input{width:1.25rem;height:1.25rem;margin-top:.1rem;flex:none;accent-color:var(--teal)}
+
+  select.inp,input.inp{padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--slide);color:var(--ink);min-height:2.75rem}
+
+  /* overlays: menu + overview */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(4,18,32,.72);display:none;
+    padding:4.2rem 1rem 5rem;overflow-y:auto;
+  }
+  .overlay.open{display:block}
+  .panel{background:var(--slide);color:var(--ink);border-radius:1rem;max-width:900px;margin:0 auto;padding:1.1rem 1.3rem}
+  .panel h2{margin-top:0}
+  .sectbtn{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.6rem .9rem;margin:.35rem 0;cursor:pointer;font-weight:600}
+  .ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55rem}
+  .ovcell{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:.6rem;padding:.55rem .6rem;cursor:pointer;text-align:left;font-size:.82rem;line-height:1.3}
+  .ovcell.cur{border-color:var(--mustard);box-shadow:0 0 0 2px var(--mustard)}
+  .ovcell .n{font-weight:800;color:var(--teal)}
+
+  .timeline{display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem;margin:.6rem 0}
+  .tl{background:var(--card);border-top:.35rem solid var(--teal);border-radius:.5rem;padding:.55rem .6rem}
+  .tl:nth-child(even){border-top-color:var(--mustard)}
+  .tl b{display:block;font-size:.9rem}
+  .tl span{font-size:.8rem;color:var(--ink-soft);line-height:1.3;display:block}
+
+  .anatomy{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+  .bigstat{font-size:clamp(1.6rem,4.5vh,2.4rem);font-weight:800;color:var(--teal)}
+  @media (prefers-color-scheme: dark){.bigstat{color:var(--teal-bright)}}
+
+  @media (max-width:760px){
+    .cols2,.cols3,.cols32,.cols23,.anatomy{grid-template-columns:1fr}
+    .ergrid{grid-template-columns:1fr 1fr}
+    .timeline{grid-template-columns:1fr 1fr}
+    body:not(.browse) .slide{overflow-y:auto}
+    .slide-inner{justify-content:flex-start}
+    .slide{padding-top:3.9rem;padding-left:.8rem;padding-right:.8rem}
+    p,li{font-size:.92rem;line-height:1.4}
+    .lead{font-size:1.02rem;line-height:1.35}
+    .card{padding:.6rem .8rem}
+    .card p{font-size:.9rem}
+    h3{font-size:1rem}
+    table.tbl{font-size:.8rem}
+    pre.code,.codebox{font-size:.78rem}
+    h1{font-size:clamp(1.7rem,5vh,2.4rem)}
+    h2{font-size:clamp(1.3rem,3.6vh,1.8rem)}
+    #sectlabel{display:none}
+    .nbtn{min-width:0;padding:.55rem .8rem}
+    #topbar{gap:.35rem;padding:.35rem .45rem}
+    #topbar .brand{display:none}
+    .tbtn{padding:.3rem .5rem;font-size:.78rem;min-height:2.2rem;white-space:nowrap}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+
+  .er-diagram{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;margin:.4rem 0}
+  .er-diagram svg{width:100%;height:auto;display:block}
+  .er-mini{display:flex;align-items:center;gap:.35rem;margin-top:.55rem;font-size:.75rem;line-height:1.25}
+  .er-mini>span{border:1.5px solid var(--teal);border-radius:.5rem;padding:.35rem .45rem;background:var(--slide);text-align:center;font-weight:700;flex:none}
+  .er-mini>span small{font-weight:400;color:var(--ink-soft)}
+  .er-mini>i{font-style:normal;text-align:center;color:var(--ink-soft);flex:1}
+  .acid-letter{color:var(--teal);font-weight:800}
+  @media (prefers-color-scheme: dark){.acid-letter{color:var(--teal-bright)}}
+
+  /* ---------- Batch 3: segmented Before/After control ---------- */
+  .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:.6rem;overflow:hidden;vertical-align:middle}
+  .seg button{background:transparent;color:var(--ink);border:0;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;min-height:2.75rem}
+  .seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+  .seg button[aria-pressed="false"]:hover{background:var(--card)}
+  .nf-caption{font-weight:800;font-size:clamp(.95rem,2.2vh,1.1rem);margin:.45rem 0 .2rem;padding:.45rem .7rem;border-radius:.5rem}
+  .nf-caption.before{background:var(--bad-bg);color:var(--ink)}
+  .nf-caption.after{background:var(--good-bg);color:var(--ink)}
+
+  /* ---------- Batch 3 item 7: interactive screens fit one screen ----------
+     Compact layout for Try-it screens so controls and results are visible
+     together at a typical laptop height. Type sizes are kept readable;
+     compaction comes from padding, row height and side-by-side layout.
+     On narrow phones the grids stack and the slide may scroll. */
+  .slide[data-slug="structure-er"],
+  .slide[data-slug="normalization-anomalies"],
+  .slide[data-slug="normalization-stepper"],
+  .slide[data-slug="platforms-chooser"],
+  .slide[data-slug="nonrel-shapes"],
+  .slide[data-slug="sql-playground"],
+  .slide[data-slug="prompting-builder"]{padding-top:3.35rem;padding-bottom:4.3rem}
+  .slide[data-slug="structure-er"] .slide-inner,
+  .slide[data-slug="normalization-anomalies"] .slide-inner,
+  .slide[data-slug="normalization-stepper"] .slide-inner,
+  .slide[data-slug="platforms-chooser"] .slide-inner,
+  .slide[data-slug="nonrel-shapes"] .slide-inner,
+  .slide[data-slug="sql-playground"] .slide-inner,
+  .slide[data-slug="prompting-builder"] .slide-inner{justify-content:flex-start}
+  .slide[data-slug="structure-er"] h2,
+  .slide[data-slug="normalization-anomalies"] h2,
+  .slide[data-slug="normalization-stepper"] h2,
+  .slide[data-slug="platforms-chooser"] h2,
+  .slide[data-slug="nonrel-shapes"] h2,
+  .slide[data-slug="sql-playground"] h2,
+  .slide[data-slug="prompting-builder"] h2{margin-bottom:.35rem}
+  .slide[data-slug="structure-er"] table.tbl th,.slide[data-slug="structure-er"] table.tbl td,
+  .slide[data-slug="normalization-anomalies"] table.tbl th,.slide[data-slug="normalization-anomalies"] table.tbl td,
+  .slide[data-slug="normalization-stepper"] table.tbl th,.slide[data-slug="normalization-stepper"] table.tbl td,
+  .slide[data-slug="sql-playground"] table.tbl th,.slide[data-slug="sql-playground"] table.tbl td{padding:.26rem .5rem}
+  .slide[data-slug="structure-er"] .er-diagram{padding:.35rem .5rem;margin:.25rem 0}
+  .slide[data-slug="structure-er"] .ergrid{gap:.55rem}
+  .slide[data-slug="structure-er"] .ertable{padding:.5rem .6rem}
+  .slide[data-slug="structure-er"] #erExplain{min-height:0;padding:.5rem .8rem}
+  .slide[data-slug="structure-er"] p,.slide[data-slug="structure-er"] li{line-height:1.35}
+  .slide[data-slug="normalization-stepper"] .btnrow{margin:.3rem 0;align-items:center}
+  .slide[data-slug="normalization-stepper"] #nfTables{overflow:visible}
+  .slide[data-slug="normalization-stepper"] .feedback{margin:.35rem 0}
+  .slide[data-slug="platforms-chooser"] .card{padding:.55rem .75rem}
+  .slide[data-slug="platforms-chooser"] .btnrow{margin:.3rem 0}
+  .slide[data-slug="nonrel-shapes"] pre.code{padding:.55rem .8rem;margin:.25rem 0}
+  .slide[data-slug="prompting-builder"] label.chk{padding:.26rem .2rem}
+  /* SQL playground: query text and result side by side */
+  .sql-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start;margin-top:.35rem}
+  .sql-grid pre.code{margin:0}
+  .sql-grid #sqlResult{max-height:38vh}
+  .sqlpreset.activeq{background:var(--navy)}
+  .slide[data-slug="sql-playground"] .btnrow{margin:.3rem 0}
+  .slide[data-slug="sql-playground"] select.inp{min-height:2.5rem;padding:.35rem .5rem}
+  @media (max-width:760px){
+    .sql-grid{grid-template-columns:1fr}
+    .sql-grid #sqlResult{max-height:none}
+  }
+
+  /* ---------- Stepper: all controls on one row, whole slide fits ----------
+     One nowrap row (form buttons | Before/After | Check), a one-line
+     instruction, tighter vertical rhythm, and the After-state tables laid
+     side by side so title + rule + caption + table(s) + explanation +
+     check feedback all fit at ~800px viewport height with no scrolling. */
+  .slide[data-slug="normalization-stepper"]{padding-top:3.3rem;padding-bottom:4.15rem}
+  .slide[data-slug="normalization-stepper"] h2{font-size:clamp(1.35rem,3.4vh,1.9rem);margin-bottom:.15rem}
+  .slide[data-slug="normalization-stepper"] .nf-intro{margin:0 0 .25rem;font-size:.92rem;line-height:1.3;color:var(--ink-soft)}
+  .slide[data-slug="normalization-stepper"] .nf-intro .tag{margin-right:.35rem}
+  .slide[data-slug="normalization-stepper"] .nf-controls{
+    flex-wrap:nowrap;gap:.4rem;margin:.15rem 0 .05rem;align-items:center;
+  }
+  .slide[data-slug="normalization-stepper"] .nf-controls .btn{
+    min-height:2.35rem;padding:.32rem .8rem;font-size:.92rem;white-space:nowrap;flex:none;
+  }
+  .slide[data-slug="normalization-stepper"] .nf-controls .seg{flex:none}
+  .slide[data-slug="normalization-stepper"] .nf-controls .seg button{
+    min-height:2.35rem;padding:.32rem .85rem;font-size:.92rem;white-space:nowrap;
+  }
+  .slide[data-slug="normalization-stepper"] .nf-sep{
+    width:1px;align-self:stretch;background:var(--line);flex:none;margin:.2rem .15rem;
+  }
+  .slide[data-slug="normalization-stepper"] #nfTitle{font-size:1.05rem;margin:.3rem 0 .05rem}
+  .slide[data-slug="normalization-stepper"] #nfRule{font-size:.93rem;line-height:1.3;margin:0}
+  .slide[data-slug="normalization-stepper"] .nf-caption{
+    padding:.3rem .6rem;margin:.3rem 0 .1rem;font-size:.92rem;line-height:1.25;
+  }
+  .slide[data-slug="normalization-stepper"] #nfTables{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:.2rem .7rem;align-items:start;
+  }
+  .slide[data-slug="normalization-stepper"] #nfTables table.tbl{margin:.15rem 0;font-size:.9rem}
+  .slide[data-slug="normalization-stepper"] #nfTables table.tbl th,
+  .slide[data-slug="normalization-stepper"] #nfTables table.tbl td{padding:.2rem .45rem}
+  .slide[data-slug="normalization-stepper"] #nfTables table.tbl:only-of-type{grid-column:1/-1}
+  .slide[data-slug="normalization-stepper"] #nfTables p{grid-column:1/-1;margin:.1rem 0;font-size:.88rem;line-height:1.3}
+  .slide[data-slug="normalization-stepper"] .feedback{
+    padding:.45rem .7rem;margin:.3rem 0 0;font-size:.92rem;line-height:1.35;
+  }
+  .slide[data-slug="normalization-stepper"] .feedback p{font-size:.92rem}
+  @media (max-width:760px){
+    /* Nine controls cannot stay readable on one row at phone width, so the
+       row wraps there; the split tables stack to a single column too. */
+    .slide[data-slug="normalization-stepper"] .nf-controls{flex-wrap:wrap}
+    .slide[data-slug="normalization-stepper"] .nf-sep{display:none}
+    .slide[data-slug="normalization-stepper"] #nfTables{grid-template-columns:1fr}
+    .slide[data-slug="normalization-stepper"] #nfTables table.tbl{grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header id="topbar">
+  <div class="brand">Relational Databases <span>Primer</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="menuBtn" aria-haspopup="true">Sections</button>
+  <button class="tbtn" id="ovBtn">Overview</button>
+  <button class="tbtn" id="browseBtn" aria-pressed="false">Browse mode</button>
+  <button class="tbtn" id="fsBtn">Fullscreen</button>
+</header>
+
+<main id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" data-slug="title" data-section="Start">
+  <div class="slide-inner">
+    <p class="repo-links"><a href="../index.html">← 10-Week Playbook</a><span aria-hidden="true">·</span><a href="../primers/relational-databases-primer.pdf">Relational Databases Primer (PDF)</a></p>
+    <h1>Relational Databases Primer</h1>
+    <p class="lead">How data is stored in tables, how tables link together, and how to design a schema that stays correct as an app changes and adds data.</p>
+    <div class="cols3" style="margin-top:1rem">
+      <div class="card"><h3>The example used throughout</h3><p>EnrolEase, a course enrolment app with four tables — <strong>Students</strong>, <strong>Courses</strong>, <strong>Enrolments</strong> and <strong>Instructors</strong>. Every diagram and SQL example uses these tables, so later sections reuse the same tables.</p></div>
+      <div class="card"><h3>How to use this deck</h3><p>Arrow keys, space, or the buttons below move screen by screen. <strong>Sections</strong> goes directly to a topic, <strong>Overview</strong> (Esc or O) shows every screen, and each screen has its own link — for example <strong>#normalization-3nf</strong>.</p></div>
+      <div class="card"><h3>Try things</h3><p>Screens marked <span class="tag">Try it</span> are interactive: explore the ER diagram, make a table incorrect on purpose, step through normalization, and run SQL on the example data.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 CONTENTS -->
+<section class="slide" data-slug="contents" data-section="Start">
+  <div class="slide-inner">
+    <h2>What this primer covers</h2>
+    <div class="cols2">
+      <div>
+        <h3>1 · History</h3><p>From flat files to Codd's relational model to cloud Postgres.</p>
+        <h3>2 · Structure</h3><p>Tables, rows, columns, keys, constraints and relationships.</p>
+        <h3>3 · Normalization</h3><p>1NF, 2NF, 3NF, BCNF, 4NF and 5NF, with before-and-after tables.</p>
+        <h3>4 · Databases by platform</h3><p>What Antigravity + Firebase, Replit, Lovable and Claude Code provide.</p>
+        <h3>5 · Non-relational data stores</h3><p>Document stores (Firestore) and key-value stores (Replit DB) — the two non-relational types the four platforms use — and when each one is appropriate.</p>
+      </div>
+      <div>
+        <h3>6 · Common SQL commands</h3><p>A short reference for defining, reading and writing data.</p>
+        <h3>7 · Specifying a database in a prompt</h3><p>The specification checklist, the staged workflow, and templates ready to copy.</p>
+        <h3>8 · Checklist</h3><p>Keys, normal forms and platform choice, checked against your user stories.</p>
+        <h3>9 · References</h3><p>Foundations, official documentation, videos and practice sites for further study.</p>
+        <h3>10 · Appendix: Non-Relational Data Stores</h3><p>Six more non-relational store types — cache, columnar, graph, wide-column, search and time-series — introduced by an Appendix divider screen, with a comparison table for choosing between all eight.</p>
+      </div>
+    </div>
+    <div class="note"><p style="margin:0"><strong>Compiled December 2026.</strong> Standards and tools change, so platform features and product details may differ in later versions. For the latest information, check the official documentation linked in <a href="#references">References</a> (section 9) — if it disagrees with this primer, the documentation for the version you are using governs.</p></div>
+  </div>
+</section>
+
+<!-- 3 RUNNING EXAMPLE -->
+<section class="slide" data-slug="example" data-section="Start">
+  <div class="slide-inner">
+    <h2>The EnrolEase example</h2>
+    <p><strong>EnrolEase</strong> is the example used throughout this primer: a course enrolment app that needs students, courses and enrolments. Four tables contain all the data:</p>
+    <div class="cols2">
+      <table class="tbl">
+        <tr><th>Table</th><th>One row is…</th></tr>
+        <tr><td><strong>Students</strong></td><td>one student — Ana Ruiz, Ben Osei, Cleo Park</td></tr>
+        <tr><td><strong>Courses</strong></td><td>one course — Course 754, Course 610</td></tr>
+        <tr><td><strong>Enrolments</strong></td><td>one student in one course, with a date and a grade</td></tr>
+        <tr><td><strong>Instructors</strong></td><td>one instructor — Dr. Young, Dr. Feldman</td></tr>
+      </table>
+      <div class="card">
+        <h3>Why one example?</h3>
+        <p>Each new idea — keys, joins, normal forms, SQL, prompts — is shown on the same four tables. When a rule changes the design, you can see exactly which table changed and why.</p>
+        <p class="small">Students and courses are many-to-many: a student takes many courses, a course has many students. Enrolments is the table that links them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 HISTORY ORIGINS -->
+<section class="slide" data-slug="history-origins" data-section="History">
+  <div class="slide-inner">
+    <h2>Data before tables</h2>
+    <div class="cols3">
+      <div class="card"><h3>Flat files</h3><p>Early programs stored data in one long list of records in a fixed format. Each program kept its own copy, so the same fact was stored in several files and the copies became inconsistent. Changing a record format meant changing every program that read it.</p></div>
+      <div class="card"><h3>Hierarchical databases</h3><p>1960s systems such as IBM IMS organised records as a tree: each child had one parent. That worked for data with a parent–child hierarchy, and failed for other structures. A student enrolled in many courses, taught by many instructors, cannot be represented as a single hierarchy.</p></div>
+      <div class="card"><h3>Network databases</h3><p>A record could link to several parents, but programs had to follow stored pointers record by record. A small change to the structure could break every program that accessed records through those pointers.</p></div>
+    </div>
+    <div class="rule"><p><strong>The sequence:</strong> files, hierarchies, tables, then cloud services; each change separated the data further from the programs that use it.</p></div>
+  </div>
+</section>
+
+<!-- 5 HISTORY TIMELINE -->
+<section class="slide" data-slug="history-timeline" data-section="History">
+  <div class="slide-inner">
+    <h2>A Brief History</h2>
+    <p>E. F. Codd, a researcher at IBM, published <em>“A Relational Model of Data for Large Shared Data Banks”</em> in 1970. Store data in <strong>tables</strong> of rows and columns, link tables by matching <strong>values</strong> rather than stored pointers, and let the system work out how to find the data. Programs describe <em>what</em> they want, not the method used to find it — so the structure could change without rewriting the applications.</p>
+    <div class="timeline">
+      <div class="tl"><b>1950s–60s</b><span>Flat files — each program keeps its own copy of the data.</span></div>
+      <div class="tl"><b>1960s</b><span>Hierarchical and network — trees and pointer networks on mainframes.</span></div>
+      <div class="tl"><b>1970</b><span>Codd's model — tables, keys and value-based links proposed at IBM.</span></div>
+      <div class="tl"><b>1970s</b><span>System R and SQL — IBM's prototype demonstrates the model and introduces SQL.</span></div>
+      <div class="tl"><b>1979–83</b><span>Oracle, then DB2 — first commercial relational products are released.</span></div>
+      <div class="tl"><b>1990s</b><span>Open source — MySQL (1995) and PostgreSQL are developed from earlier research code.</span></div>
+      <div class="tl"><b>2000s–</b><span>Cloud — hosted and serverless services such as Supabase and Neon; SQLite is widely included in other software.</span></div>
+    </div>
+    <p class="small">SQL was standardised in 1986, which is why the same language works, with small differences, across nearly every relational product today. SQLite, released in 2000, stores a full relational database in a single file and is now included in phones, browsers and many apps.</p>
+  </div>
+</section>
+
+<!-- 6 STRUCTURE TERMS -->
+<section class="slide" data-slug="structure-terms" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Database Terms</h2>
+    <p>A <strong>database</strong> is a managed collection of related data. Its <strong>schema</strong> is the design: the tables, columns, data types and rules, defined before data is added.</p>
+    <table class="tbl">
+      <tr><th>Term</th><th>Also called</th><th>Meaning</th></tr>
+      <tr><td><strong>Table</strong></td><td>Relation</td><td>One type of entity — Students, Courses. A table contains data about one subject only.</td></tr>
+      <tr><td><strong>Row</strong></td><td>Tuple, record</td><td>One instance — one student. Rows have no guaranteed order.</td></tr>
+      <tr><td><strong>Column</strong></td><td>Attribute, field</td><td>One attribute of the subject — email. Every row has the same columns.</td></tr>
+      <tr><td><strong>Domain</strong></td><td>Data type</td><td>The allowed values for a column: TEXT, INTEGER, DATE, BOOLEAN, and so on.</td></tr>
+      <tr><td><strong>Cell</strong></td><td>Value</td><td>The value at the intersection of one row and one column. Contains a single value, or NULL when the value is unknown or not applicable.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 ANATOMY -->
+<section class="slide" data-slug="structure-anatomy" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Parts of a table: Students</h2>
+    <table class="tbl">
+      <tr><th>student_id <span class="pk">PK</span></th><th>first_name</th><th>last_name</th><th>email</th><th>enrolled_on</th></tr>
+      <tr><td>101</td><td>Ana</td><td>Ruiz</td><td>ana@example.edu</td><td>2026-09-01</td></tr>
+      <tr><td>102</td><td>Ben</td><td>Osei</td><td>ben@example.edu</td><td>2026-09-01</td></tr>
+      <tr><td>103</td><td>Cleo</td><td>Park</td><td>cleo@example.edu</td><td>2026-09-03</td></tr>
+    </table>
+    <div class="cols3">
+      <div class="card"><h3>Header row</h3><p>Column names and types. This is the schema for the table — defined before any data is added.</p></div>
+      <div class="card"><h3>Each row below</h3><p>One student. Three rows, three students — rows are added below as students are added.</p></div>
+      <div class="card"><h3><span class="pk">PK</span> marks the key</h3><p>The primary key column identifies each row. No two students share a student_id, and it is never empty.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 KEYS -->
+<section class="slide" data-slug="structure-keys" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Keys identify rows and link tables</h2>
+    <div class="cols2">
+      <div>
+        <p><strong>Primary key (PK)</strong> — the column, or set of columns, chosen to identify each row uniquely. It can never be NULL and can never repeat. <em>student_id</em> is a primary key.</p>
+        <p><strong>Candidate key</strong> — any column set that could serve as a primary key. <em>email</em> is a candidate key in Students if every student has a distinct address.</p>
+        <p><strong>Alternate key</strong> — a candidate key that was not chosen as the primary key. Protect it with a UNIQUE constraint.</p>
+        <p><strong>Composite key</strong> — a key made of two or more columns together. Enrolments uses one: (student_id, course_id) — neither column is unique alone; the pair is.</p>
+      </div>
+      <div>
+        <p><strong>Foreign key (FK)</strong> — a column that stores another table's primary key. It is how a row in one table references a row in another, using a value, not a pointer.</p>
+        <p><strong>Surrogate key</strong> — an artificial identifier with no business meaning, such as an auto-generated student_id.</p>
+        <div class="rule"><p><strong>Choosing a primary key:</strong> choose a value that is unique, never NULL, and never changes. Names and email addresses can change; a generated ID cannot. That is why the example tables use generated IDs.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ER EXPLORER -->
+<section class="slide" data-slug="structure-er" data-section="Structure">
+  <div class="slide-inner top">
+    <h2>Entity-relationship diagram — click a table</h2>
+    <p style="margin:0 0 .4rem"><span class="tag">Try it</span></p>
+    <div class="er-diagram" role="img" aria-label="ER diagram showing relationship lines: Students one-to-many Enrolments, Courses one-to-many Enrolments, Instructors one-to-many Courses, linked by foreign keys">
+<svg viewBox="0 0 920 170" xmlns="http://www.w3.org/2000/svg" font-family="inherit">
+  <defs><marker id="cf" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 M8,3 L0,6 M8,3 L2,3" stroke="var(--teal)" fill="none" stroke-width="1.4"/></marker></defs>
+  <g fill="var(--slide)" stroke="var(--teal)" stroke-width="2">
+    <rect x="5" y="55" width="170" height="62" rx="8"/><rect x="255" y="55" width="190" height="62" rx="8"/>
+    <rect x="525" y="55" width="160" height="62" rx="8"/><rect x="755" y="55" width="160" height="62" rx="8"/>
+  </g>
+  <g fill="var(--ink)" font-size="15" font-weight="700" text-anchor="middle">
+    <text x="90" y="82">Students</text><text x="350" y="82">Enrolments</text><text x="605" y="82">Courses</text><text x="835" y="82">Instructors</text>
+  </g>
+  <g fill="var(--ink-soft)" font-size="11.5" text-anchor="middle">
+    <text x="90" y="102">PK student_id</text><text x="350" y="102">PK/FK student_id · course_id</text><text x="605" y="102">PK course_id · FK instructor_id</text><text x="835" y="102">PK instructor_id</text>
+  </g>
+  <g stroke="var(--teal)" stroke-width="2">
+    <line x1="175" y1="86" x2="255" y2="86" marker-end="url(#cf)"/>
+    <line x1="525" y1="86" x2="445" y2="86" marker-end="url(#cf)"/>
+    <line x1="755" y1="86" x2="685" y2="86" marker-end="url(#cf)"/>
+  </g>
+  <g fill="var(--ink)" font-size="12" text-anchor="middle">
+    <text x="215" y="72">1 —&lt; many</text><text x="485" y="72">many &gt;— 1</text><text x="720" y="72">many &gt;— 1</text>
+    <text x="215" y="140" fill="var(--ink-soft)" font-size="11">FK: Enrolments.student_id</text>
+    <text x="485" y="140" fill="var(--ink-soft)" font-size="11">FK: Enrolments.course_id</text>
+    <text x="720" y="140" fill="var(--ink-soft)" font-size="11">FK: Courses.instructor_id</text>
+  </g>
+</svg>
+<p class="small" style="margin:.2rem 0 0">Lines are the relationships: the crow's foot symbol (&lt;) is placed at the “many” end, and each line is labelled with the foreign key that stores the link.</p>
+</div>
+    <div class="ergrid" role="group" aria-label="ER diagram tables">
+      <button class="ertable" data-er="students" aria-pressed="false"><h3>Students</h3><ul><li><span class="pk">PK</span> student_id</li><li>first_name, last_name</li><li>email (unique)</li><li>enrolled_on</li></ul></button>
+      <button class="ertable" data-er="enrolments" aria-pressed="false"><h3>Enrolments</h3><ul><li><span class="pk">PK</span> <span class="fk">FK</span> student_id</li><li><span class="pk">PK</span> <span class="fk">FK</span> course_id</li><li>enrolled_on</li><li>grade</li></ul></button>
+      <button class="ertable" data-er="courses" aria-pressed="false"><h3>Courses</h3><ul><li><span class="pk">PK</span> course_id</li><li>title</li><li><span class="fk">FK</span> instructor_id</li></ul></button>
+      <button class="ertable" data-er="instructors" aria-pressed="false"><h3>Instructors</h3><ul><li><span class="pk">PK</span> instructor_id</li><li>full_name</li><li>email (unique)</li></ul></button>
+    </div>
+    <div class="note" id="erExplain" aria-live="polite"><p style="margin:0"><strong>Relationships are stored as foreign key values.</strong> Students 1 — many Enrolments many — 1 Courses, and Instructors 1 — many Courses. Click any table to see its keys and links.</p></div>
+    <p class="small">Gold outline = tables linked to the selected one by a foreign key.</p>
+  </div>
+</section>
+
+<!-- 10 RELATIONSHIPS -->
+<section class="slide" data-slug="structure-relationships" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Three kinds of relationship</h2>
+    <div class="cols3">
+      <div class="card"><h3>One-to-one (1–1)</h3><p>One row links to at most one row in the other table. Rare; often the two tables could be one. Example: a student and their private login profile.</p><div class="er-mini"><span>Students<br><small>PK student_id</small></span><i>1 ——— 1<br><small>FK student_id</small></i><span>LoginProfiles<br><small>PK / FK student_id</small></span></div></div>
+      <div class="card"><h3>One-to-many (1–many)</h3><p>The common case. One instructor teaches many courses; each course has one instructor. The foreign key is placed in the table on the “many” side: <strong>Courses.instructor_id</strong>.</p><div class="er-mini"><span>Instructors<br><small>PK instructor_id</small></span><i>1 ———&lt; many<br><small>FK instructor_id</small></i><span>Courses<br><small>PK course_id</small></span></div></div>
+      <div class="card"><h3>Many-to-many (many–many)</h3><p>Students take many courses and courses have many students. A relational table cannot store this directly, so it is resolved with a <strong>junction table</strong> — Enrolments — with one row per pairing.</p><div class="er-mini"><span>Students<br><small>PK student_id</small></span><i>1 —&lt; many</i><span>Enrolments<br><small>PK / FK both keys</small></span><i>many &gt;— 1</i><span>Courses<br><small>PK course_id</small></span></div></div>
+    </div>
+    <div class="rule"><p><strong>Facts about the pairing itself are stored in the junction table.</strong> Enrolment date and grade are not facts about the student or the course — they are facts about <em>this student in this course</em>, so they are stored in Enrolments.</p></div>
+  </div>
+</section>
+
+<!-- 11 CONSTRAINTS -->
+<section class="slide" data-slug="structure-constraints" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Constraints, indexes and views</h2>
+    <p><strong>Referential integrity</strong> is the rule that a foreign key value must match an existing primary key, or be NULL. An enrolment cannot name student 999 if no such student exists, and deleting a student who has enrolments is blocked or controlled by a rule you declare — restrict, cascade, or set null.</p>
+    <div class="cols2">
+      <table class="tbl">
+        <tr><th>Constraint</th><th>What it guarantees</th><th>Example</th></tr>
+        <tr><td>PRIMARY KEY</td><td>Unique and never NULL</td><td>student_id PRIMARY KEY</td></tr>
+        <tr><td>FOREIGN KEY</td><td>The referenced row exists</td><td>instructor_id REFERENCES Instructors</td></tr>
+        <tr><td>UNIQUE</td><td>No duplicate values</td><td>email UNIQUE</td></tr>
+        <tr><td>NOT NULL</td><td>Every row supplies a value</td><td>title NOT NULL</td></tr>
+        <tr><td>CHECK</td><td>Values satisfy a condition you write</td><td>CHECK (grade IN ('A','B','C','D','F'))</td></tr>
+        <tr><td>DEFAULT</td><td>A value when none is given</td><td>enrolled_on DEFAULT CURRENT_DATE</td></tr>
+      </table>
+      <div>
+        <h3>Indexes</h3>
+        <p>Separate lookup structures the database maintains so searches remain fast as rows are added. Primary keys and unique columns are indexed automatically; add indexes to foreign keys and to columns you filter or sort by often. Indexes make reads faster and writes slightly slower.</p>
+        <h3>Views</h3>
+        <p>Stored queries presented as read-only tables. A view named <strong>CourseRoster</strong> can join Students, Enrolments and Courses once, so every report uses the same join instead of each writer writing it again.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ACID -->
+<section class="slide" data-slug="structure-acid" data-section="Structure">
+  <div class="slide-inner">
+    <h2>Transactions and ACID, in plain language</h2>
+    <p>A <strong>transaction</strong> groups several changes into one unit: either all of them happen, or none do. Enrolling a student means inserting an enrolment row <em>and</em> updating the course's seat count — never one without the other.</p>
+    <div class="cols2">
+      <div class="card"><h3><span class="acid-letter">A</span>tomicity</h3><p>All changes succeed or none do. A failure during the transaction reverses all its changes.</p></div>
+      <div class="card"><h3><span class="acid-letter">C</span>onsistency</h3><p>A transaction leaves the database obeying every constraint and rule.</p></div>
+      <div class="card"><h3><span class="acid-letter">I</span>solation</h3><p>Transactions running at the same time do not see each other's uncommitted changes.</p></div>
+      <div class="card"><h3><span class="acid-letter">D</span>urability</h3><p>Once a transaction commits, the change remains after a crash or power loss.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 NORMALIZATION WHY -->
+<section class="slide" data-slug="normalization-why" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>Why normalize: one fact, stored once</h2>
+    <p>Normalization organises tables so that <strong>each fact is stored in exactly one place</strong>. Start with a common first design — everything about an enrolment in one table with many columns:</p>
+    <table class="tbl">
+      <tr><th>student</th><th>email</th><th>courses (list)</th><th>instructor</th><th>instructor_email</th></tr>
+      <tr><td>Ana Ruiz</td><td>ana@example.edu</td><td>Course 754, Course 610</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+      <tr><td>Ben Osei</td><td>ben@example.edu</td><td>Course 754</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+    </table>
+    <div class="cols3">
+      <div class="warn"><h3>Update anomaly</h3><p>Dr. Young changes email address. The fact is stored in every enrolment row; if one copy is not updated, the rows disagree.</p></div>
+      <div class="warn"><h3>Insertion anomaly</h3><p>A new course with no students yet cannot be recorded, because the table only has rows for enrolments.</p></div>
+      <div class="warn"><h3>Deletion anomaly</h3><p>Ben leaves and his row is deleted. If he was the only student listed for a course, the course and its instructor are deleted with that row.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ANOMALY SIMULATOR -->
+<section class="slide" data-slug="normalization-anomalies" data-section="Normalization">
+  <div class="slide-inner top">
+    <h2>Anomaly simulator — make this table incorrect</h2>
+    <p style="margin:0 0 .4rem"><span class="tag">Try it</span></p>
+    <p class="small" style="margin-top:0">One table with redundant columns. Dr. Young's email is stored in <strong>every</strong> row. Try updating only one row — a common error.</p>
+    <table class="tbl" id="anomTable">
+      <tr><th>student</th><th>course</th><th>instructor</th><th>instructor_email</th></tr>
+      <tr><td>Ana Ruiz</td><td>Course 754</td><td>Dr. Young</td><td class="young-email">young@example.edu</td></tr>
+      <tr><td>Ben Osei</td><td>Course 754</td><td>Dr. Young</td><td class="young-email">young@example.edu</td></tr>
+      <tr><td>Cleo Park</td><td>Course 754</td><td>Dr. Young</td><td class="young-email">young@example.edu</td></tr>
+      <tr id="anomBenRow"><td>Ben Osei</td><td>Course 610</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr>
+    </table>
+    <div class="btnrow">
+      <button class="btn" id="anomUpdate">Change Dr. Young's email — in row 1 only</button>
+      <button class="btn alt" id="anomInsert">Insert a new course with no students</button>
+      <button class="btn alt" id="anomDelete">Delete Ben's Course 610 row</button>
+      <button class="btn ghostb" id="anomReset">Reset</button>
+    </div>
+    <div class="feedback" id="anomMsg" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 15 1NF -->
+<section class="slide" data-slug="normalization-1nf" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>First Normal Form (1NF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> every cell contains a single, atomic value, and there are no repeating groups or lists in a row.</p></div>
+    <p><strong>Functional dependency, in plain language.</strong> Column B <em>depends on</em> column A when the value of A always determines B. student_id determines the student's email, so email depends on student_id. A course determines its instructor, so instructor depends on the course, not on the student.</p>
+    <p>The <em>courses (list)</em> cell held two values, so it failed 1NF — you cannot reliably search, count or join a list stored in a cell. Split the values: one row per student–course pairing.</p>
+    <table class="tbl">
+      <tr><th>student_id <span class="pk">PK</span></th><th>course_id <span class="pk">PK</span></th><th>student</th><th>email</th><th>instructor</th><th>instructor_email</th></tr>
+      <tr><td>101</td><td>754</td><td>Ana Ruiz</td><td>ana@example.edu</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+      <tr><td>101</td><td>610</td><td>Ana Ruiz</td><td>ana@example.edu</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr>
+      <tr><td>102</td><td>754</td><td>Ben Osei</td><td>ben@example.edu</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+    </table>
+    <p class="small"><strong>Anomaly addressed:</strong> values can now be searched, counted, sorted and joined. Redundancy remains — that is what the next forms remove.</p>
+  </div>
+</section>
+
+<!-- 16 2NF -->
+<section class="slide" data-slug="normalization-2nf" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>Second Normal Form (2NF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> the table is in 1NF, and every non-key column depends on the <em>whole</em> primary key, not on part of it.</p></div>
+    <p>The 1NF table's key is the pair (student_id, course_id). But <em>student</em> and <em>email</em> depend only on student_id — part of the key. That partial dependency is why Ana's email was stored twice. Move student facts into their own table:</p>
+    <div class="cols2">
+      <div><h3>Students</h3>
+      <table class="tbl"><tr><th>student_id <span class="pk">PK</span></th><th>student</th><th>email</th></tr>
+      <tr><td>101</td><td>Ana Ruiz</td><td>ana@example.edu</td></tr>
+      <tr><td>102</td><td>Ben Osei</td><td>ben@example.edu</td></tr></table></div>
+      <div><h3>Enrolments <span class="small">(instructor columns still to be corrected)</span></h3>
+      <table class="tbl"><tr><th>student_id <span class="pk">PK</span></th><th>course_id <span class="pk">PK</span></th><th>instructor</th><th>instructor_email</th></tr>
+      <tr><td>101</td><td>754</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+      <tr><td>101</td><td>610</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr>
+      <tr><td>102</td><td>754</td><td>Dr. Young</td><td>young@example.edu</td></tr></table></div>
+    </div>
+    <p class="small"><strong>Anomaly addressed:</strong> a student's name and email are stored once, so they can be inserted before any enrolment exists and updated in one place.</p>
+  </div>
+</section>
+
+<!-- 17 3NF -->
+<section class="slide" data-slug="normalization-3nf" data-section="Normalization">
+  <div class="slide-inner top">
+    <h2>Third Normal Form (3NF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> the table is in 2NF, and no non-key column depends on another non-key column.</p></div>
+    <p>In Enrolments, instructor_email depended on instructor, which depended on course_id — a <strong>transitive dependency</strong>. Instructor facts are stored with courses and instructors:</p>
+    <div class="cols3">
+      <div><h3>Courses</h3><table class="tbl"><tr><th>course_id <span class="pk">PK</span></th><th>title</th><th>instructor_id <span class="fk">FK</span></th></tr>
+      <tr><td>754</td><td>Interactive Design</td><td>Y1</td></tr>
+      <tr><td>610</td><td>Physical Computing</td><td>F1</td></tr></table></div>
+      <div><h3>Enrolments</h3><table class="tbl"><tr><th>student_id <span class="pk">PK</span></th><th>course_id <span class="pk">PK</span></th><th>grade</th></tr>
+      <tr><td>101</td><td>754</td><td>A</td></tr>
+      <tr><td>101</td><td>610</td><td>B</td></tr>
+      <tr><td>102</td><td>754</td><td>A</td></tr></table>
+      <p class="small">Enrolments now contains only facts about the pairing.</p></div>
+      <div><h3>Instructors</h3><table class="tbl"><tr><th>instructor_id <span class="pk">PK</span></th><th>instructor</th><th>instructor_email</th></tr>
+      <tr><td>Y1</td><td>Dr. Young</td><td>young@example.edu</td></tr>
+      <tr><td>F1</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr></table></div>
+    </div>
+    <p class="small"><strong>Anomaly addressed:</strong> an instructor's email changes in exactly one row; a course can exist before anyone enrols; deleting the last enrolment no longer deletes the course or its instructor. <strong>Summary:</strong> every non-key column must depend on the entire primary key and on no other non-key column.</p>
+  </div>
+</section>
+
+<!-- 18 BCNF -->
+<section class="slide" data-slug="normalization-bcnf" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>Boyce-Codd Normal Form (BCNF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> for every functional dependency, the column on the left — the <strong>determinant</strong>, the column that determines another — is a candidate key. BCNF is a stricter version of 3NF.</p></div>
+    <div class="cols2">
+      <div>
+        <p>Teaching assignments: each instructor teaches one subject.</p>
+        <table class="tbl"><tr><th>student</th><th>subject</th><th>instructor</th></tr>
+        <tr><td>Ana</td><td>Databases</td><td>Dr. Young</td></tr>
+        <tr><td>Ben</td><td>Databases</td><td>Dr. Young</td></tr>
+        <tr><td>Ana</td><td>Typography</td><td>Dr. Park</td></tr></table>
+        <p class="small">Candidate keys: (student, subject) and (student, instructor). But instructor also determines subject — Dr. Young always teaches Databases — and instructor alone is not a candidate key. This passes 3NF, because subject is part of a candidate key. It fails BCNF. “Dr. Young teaches Databases” is stored once per student.</p>
+      </div>
+      <div>
+        <h3>Split the table</h3>
+        <table class="tbl"><tr><th colspan="2">Teaches</th></tr><tr><th>instructor <span class="pk">PK</span></th><th>subject</th></tr>
+        <tr><td>Dr. Young</td><td>Databases</td></tr><tr><td>Dr. Park</td><td>Typography</td></tr></table>
+        <table class="tbl"><tr><th colspan="2">Takes</th></tr><tr><th>student <span class="pk">PK</span></th><th>instructor <span class="pk">PK</span></th></tr>
+        <tr><td>Ana</td><td>Dr. Young</td></tr><tr><td>Ben</td><td>Dr. Young</td></tr><tr><td>Ana</td><td>Dr. Park</td></tr></table>
+        <p class="small"><strong>Anomaly addressed:</strong> each instructor–subject assignment is stored once, and an instructor–subject pairing can exist before any student takes it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 4NF -->
+<section class="slide" data-slug="normalization-4nf" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>Fourth Normal Form (4NF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> the table is in BCNF, and it contains no non-trivial multivalued dependencies — two independent lists about the same key do not share a table.</p></div>
+    <div class="cols2">
+      <div>
+        <p>A course has several textbooks and several meeting rooms, and the two lists are independent of each other. Stored together, every textbook pairs with every room:</p>
+        <table class="tbl"><tr><th colspan="3">Before — CourseOfferings</th></tr><tr><th>course</th><th>textbook</th><th>room</th></tr>
+        <tr><td>Course 754</td><td>About Face</td><td>Studio A</td></tr>
+        <tr><td>Course 754</td><td>About Face</td><td>Studio B</td></tr>
+        <tr><td>Course 754</td><td>Designing Interfaces</td><td>Studio A</td></tr>
+        <tr><td>Course 754</td><td>Designing Interfaces</td><td>Studio B</td></tr>
+        <tr><td>Course 754</td><td>Don't Make Me Think</td><td>Studio A</td></tr>
+        <tr><td>Course 754</td><td>Don't Make Me Think</td><td>Studio B</td></tr></table>
+        <p><strong>3 textbooks × 2 rooms = 6 rows</strong> for one course.</p>
+      </div>
+      <div>
+        <h3>After — store each list in its own table</h3>
+        <table class="tbl"><tr><th colspan="2">CourseTextbooks</th></tr><tr><th>course</th><th>textbook</th></tr>
+        <tr><td>Course 754</td><td>About Face</td></tr><tr><td>Course 754</td><td>Designing Interfaces</td></tr><tr><td>Course 754</td><td>Don't Make Me Think</td></tr></table>
+        <table class="tbl"><tr><th colspan="2">CourseRooms</th></tr><tr><th>course</th><th>room</th></tr>
+        <tr><td>Course 754</td><td>Studio A</td></tr><tr><td>Course 754</td><td>Studio B</td></tr></table>
+        <p class="small"><strong>Anomaly addressed:</strong> adding a room now adds 1 row to CourseRooms, not 3. Each independent list is maintained separately; adding an item to one list does not require rows for items in the other.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 5NF -->
+<section class="slide" data-slug="normalization-5nf" data-section="Normalization">
+  <div class="slide-inner top">
+    <h2>Fifth Normal Form (5NF)</h2>
+    <div class="rule"><p><strong>Rule:</strong> the table is in 4NF, and it cannot be split into smaller tables that join back together losslessly, except where candidate keys force the split.</p></div>
+    <p>5NF concerns a three-way relationship that consists of three separate pairings. Instructors teach subjects, subjects use software, and instructors are certified in software:</p>
+    <div class="cols2">
+      <div><h3>Before — InstructorSubjectSoftware</h3>
+      <table class="tbl"><tr><th>instructor</th><th>subject</th><th>software</th></tr>
+      <tr><td>Dr. Young</td><td>Databases</td><td>PostgreSQL</td></tr>
+      <tr><td>Dr. Young</td><td>Databases</td><td>SQLite</td></tr>
+      <tr><td>Dr. Park</td><td>Typography</td><td>Figma</td></tr>
+      <tr><td>Dr. Park</td><td>Databases</td><td>PostgreSQL</td></tr></table></div>
+      <div><h3>After — three pairing tables</h3>
+      <table class="tbl"><tr><th>Teaches</th><th></th></tr><tr><td>Dr. Young</td><td>Databases</td></tr><tr><td>Dr. Park</td><td>Typography</td></tr><tr><td>Dr. Park</td><td>Databases</td></tr></table>
+      <table class="tbl"><tr><th>SubjectSoftware</th><th></th></tr><tr><td>Databases</td><td>PostgreSQL</td></tr><tr><td>Databases</td><td>SQLite</td></tr><tr><td>Typography</td><td>Figma</td></tr></table>
+      <table class="tbl"><tr><th>CertifiedIn</th><th></th></tr><tr><td>Dr. Young</td><td>PostgreSQL</td></tr><tr><td>Dr. Young</td><td>SQLite</td></tr><tr><td>Dr. Park</td><td>Figma</td></tr><tr><td>Dr. Park</td><td>PostgreSQL</td></tr></table></div>
+    </div>
+    <p class="small">Joining the three pairing tables reconstructs the original exactly — a <strong>lossless join</strong>: it returns the same four rows, with none added and none missing. No Dr. Park / Databases / SQLite row appears: Dr. Park is not certified in SQLite. <strong>Caveat:</strong> if the three-way fact is a single fact about all three values together, it remains in one table, and the table is already in 5NF.</p>
+  </div>
+</section>
+
+<!-- 21 GLANCE -->
+<section class="slide" data-slug="normalization-glance" data-section="Normalization">
+  <div class="slide-inner">
+    <h2>The normal forms summarized</h2>
+    <p>Each form removes one kind of redundancy. Identify the first rule a table violates, then split the table to correct that violation.</p>
+    <table class="tbl">
+      <tr><th>Form</th><th>One-sentence test</th></tr>
+      <tr><td><strong>1NF</strong></td><td>Every cell contains one atomic value; no lists or repeating groups.</td></tr>
+      <tr><td><strong>2NF</strong></td><td>No column depends on only part of a composite key.</td></tr>
+      <tr><td><strong>3NF</strong></td><td>No column depends on another non-key column.</td></tr>
+      <tr><td><strong>BCNF</strong></td><td>Every determinant is a candidate key.</td></tr>
+      <tr><td><strong>4NF</strong></td><td>No two independent lists share a table.</td></tr>
+      <tr><td><strong>5NF</strong></td><td>No lossless split into smaller tables remains, beyond what the keys require.</td></tr>
+    </table>
+    <div class="rule"><p><strong>Recommended target:</strong> most working applications should use <strong>3NF or BCNF</strong>. 4NF and 5NF cases are less common. Sometimes a team deliberately <strong>denormalizes</strong> — stores a fact twice, such as a course title copied onto a printed roster — to make a frequent read faster. Make the decision explicitly, document it, and keep one source of truth from which the copy is updated.</p></div>
+  </div>
+</section>
+
+<!-- 22 NORMALIZATION STEPPER -->
+<section class="slide" data-slug="normalization-stepper" data-section="Normalization">
+  <div class="slide-inner top">
+    <h2>Normalization stepper — 1NF to 5NF</h2>
+    <p class="nf-intro"><span class="tag">Try it</span> Pick a normal form, switch between <strong>Before</strong> (violates the rule) and <strong>After</strong> (corrected), then press <strong>Check this table</strong>.</p>
+    <div class="btnrow nf-controls" role="group" aria-label="Normal form, table state and check controls">
+      <button class="btn ghostb nf-step-btn" data-nf="0">1NF</button>
+      <button class="btn ghostb nf-step-btn" data-nf="1">2NF</button>
+      <button class="btn ghostb nf-step-btn" data-nf="2">3NF</button>
+      <button class="btn ghostb nf-step-btn" data-nf="3">BCNF</button>
+      <button class="btn ghostb nf-step-btn" data-nf="4">4NF</button>
+      <button class="btn ghostb nf-step-btn" data-nf="5">5NF</button>
+      <span class="nf-sep" aria-hidden="true"></span>
+      <span class="seg" role="group" aria-label="Table state: before or after the normal form is applied">
+        <button type="button" id="nfBefore" aria-pressed="true">Before</button>
+        <button type="button" id="nfAfterBtn" aria-pressed="false">After</button>
+      </span>
+      <button class="btn alt" id="nfCheck">Check this table</button>
+    </div>
+    <h3 id="nfTitle" style="margin:.2rem 0"></h3>
+    <p id="nfRule" style="margin:.15rem 0"></p>
+    <p class="nf-caption before" id="nfCaption" aria-live="polite"></p>
+    <div id="nfTables"></div>
+    <div class="feedback" id="nfMsg" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 23 QUICK CHECK 1 -->
+<section class="slide quiz-slide" data-slug="check-structure" data-section="Normalization">
+  <div class="slide-inner top">
+    <h2>Check your understanding</h2>
+    <p class="small">Structure &amp; Normalization</p>
+    <div class="quiz-scroll-wrap">
+      <div class="quiz-scroll" tabindex="0" role="region" aria-label="Check your understanding questions — scroll to see all questions">
+    <div class="quiz" data-quiz>
+      <h3>1. A cell contains “Course 754, Course 610”. Which normal form does the table fail?</h3>
+      <button class="quizopt" data-correct="1">1NF — a cell must contain a single, atomic value</button>
+      <button class="quizopt">2NF — a column depends on part of the key</button>
+      <button class="quizopt">3NF — a column depends on another non-key column</button>
+      <div class="feedback quizfb"></div>
+    </div>
+    <div class="quiz" data-quiz>
+      <h3>2. Students and Courses are many-to-many. How is that stored?</h3>
+      <button class="quizopt">As a list of course IDs inside the Students table</button>
+      <button class="quizopt" data-correct="1">In a junction table — Enrolments — with a foreign key referencing each table</button>
+      <button class="quizopt">By repeating the student row once per course, with all student facts copied</button>
+      <div class="feedback quizfb"></div>
+    </div>
+    <div class="quiz" data-quiz>
+      <h3>3. instructor_email depends on instructor, which depends on course_id. Which form removes this?</h3>
+      <button class="quizopt">2NF</button>
+      <button class="quizopt" data-correct="1">3NF — it is a transitive dependency</button>
+      <button class="quizopt">4NF</button>
+      <div class="feedback quizfb"></div>
+    </div>
+      </div>
+      <div class="quiz-fade" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 PLATFORMS 1 -->
+<section class="slide" data-slug="platforms-1" data-section="Platforms">
+  <div class="slide-inner top">
+    <h2>Platforms (1 of 2)</h2>
+    <p class="small" style="margin-top:0">Platforms differ in whether a database is <strong>built in</strong> or you <strong>connect your own</strong>, and in whether that database is relational. <strong>MCP</strong> (Model Context Protocol) is a standard way for an agent to connect to external tools and data. Plans and prices change — verify current details before choosing.</p>
+    <table class="tbl">
+      <tr><th>Platform</th><th>Built in / default</th><th>Connect your own</th><th>Type</th></tr>
+      <tr><td><strong>Antigravity + Firebase</strong></td><td>No built-in database. Connects through MCP Toolbox and Google Cloud services.</td><td>AlloyDB for PostgreSQL; Cloud SQL (PostgreSQL, MySQL, SQL Server); Spanner; BigQuery; also MariaDB, Oracle, CockroachDB, ClickHouse via MCP. Firestore also available.</td><td>Relational options; Firestore non-relational</td></tr>
+      <tr><td><strong>Replit</strong></td><td>Managed PostgreSQL, with separate development and production databases and automatic migrations — changes that update the database structure. Replit DB — Replit's built-in key-value store — is separate from that managed PostgreSQL database.</td><td>Supabase, Neon or Firebase.</td><td>PostgreSQL relational; Replit DB non-relational</td></tr>
+      <tr><td><strong>Lovable</strong></td><td>Lovable Cloud: a built-in backend using Supabase — PostgreSQL, authentication, storage, realtime, edge functions.</td><td>Or connect your own Supabase project. No other database is documented as a backend option.</td><td>Relational (PostgreSQL)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 25 PLATFORMS 2 -->
+<section class="slide" data-slug="platforms-2" data-section="Platforms">
+  <div class="slide-inner">
+    <h2>Platforms (2 of 2)</h2>
+    <table class="tbl">
+      <tr><th>Platform</th><th>Built in / default</th><th>Connect your own</th><th>Type</th></tr>
+      <tr><td><strong>Claude Code</strong></td><td>Editor and agent tool with no hosting and no built-in database. Connect a database you provide.</td><td>Commonly PostgreSQL (Supabase or Neon), MySQL or SQLite, by connection string or MCP.</td><td>Depends on the database chosen</td></tr>
+    </table>
+    <p class="small">There are many more platforms than these — this primer lists only <strong>four popular ones</strong>: Antigravity + Firebase, Replit, Lovable and Claude Code.</p>
+    <div class="rule"><p><strong>Reading the table.</strong> “Built in” means the platform creates and manages the database. “Connect your own” means it is in an account you control — which matters at handover: a database in your own Supabase, Neon or Google Cloud project remains under the team's control after handover, while a platform-managed one may need to be exported or migrated.</p></div>
+  </div>
+</section>
+
+<!-- 27 POPULAR DBS -->
+<section class="slide" data-slug="platforms-databases" data-section="Platforms">
+  <div class="slide-inner top">
+    <h2>Popular relational databases in their own right</h2>
+    <table class="tbl">
+      <tr><th>Database</th><th>Typical use</th></tr>
+      <tr><td><strong>PostgreSQL</strong></td><td>Open-source, full-featured; commonly selected for new full-stack apps and most hosted platforms.</td></tr>
+      <tr><td><strong>MySQL</strong></td><td>Open-source, long-established in web hosting and content systems.</td></tr>
+      <tr><td><strong>MariaDB</strong></td><td>Open-source fork of MySQL, largely compatible with it.</td></tr>
+      <tr><td><strong>SQLite</strong></td><td>A complete relational database in a single file; included in phones, browsers and small apps.</td></tr>
+      <tr><td><strong>Microsoft SQL Server</strong></td><td>Commercial; common in organisations that use Microsoft products.</td></tr>
+      <tr><td><strong>Oracle Database</strong></td><td>Commercial; long-established in large enterprises.</td></tr>
+      <tr><td><strong>Supabase</strong></td><td>Hosted PostgreSQL with authentication, storage and APIs provided with it.</td></tr>
+      <tr><td><strong>Neon</strong></td><td>Serverless hosted PostgreSQL that scales to zero when idle.</td></tr>
+      <tr><td><strong>Cloud SQL / AlloyDB</strong></td><td>Google Cloud managed databases: Cloud SQL for PostgreSQL, MySQL and SQL Server; AlloyDB for PostgreSQL-compatible workloads.</td></tr>
+      <tr><td><strong>Firebase SQL Connect</strong></td><td>Fully managed PostgreSQL running on Cloud SQL; schema, queries and mutations defined through GraphQL — a query language in which the query specifies exactly the fields to return — and type-safe SDKs; integrates with Firebase Authentication.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 28 PLATFORM CHOOSER -->
+<section class="slide" data-slug="platforms-chooser" data-section="Platforms">
+  <div class="slide-inner top">
+    <h2>Platform Chooser</h2>
+    <p style="margin:0 0 .4rem"><span class="tag">Try it</span></p>
+    <div class="cols3">
+      <div class="card"><h3>1 · Platform</h3>
+        <div class="btnrow" role="group" aria-label="Platform">
+          <button class="btn ghostb ch-opt" data-q="path" data-v="antigravity">Antigravity + Firebase</button>
+          <button class="btn ghostb ch-opt" data-q="path" data-v="replit">Replit</button>
+          <button class="btn ghostb ch-opt" data-q="path" data-v="lovable">Lovable</button>
+          <button class="btn ghostb ch-opt" data-q="path" data-v="claude">Claude Code</button>
+        </div></div>
+      <div class="card"><h3>2 · Does the app need joins, constraints and cross-table reports?</h3>
+        <div class="btnrow" role="group" aria-label="Relational need">
+          <button class="btn ghostb ch-opt" data-q="rel" data-v="yes">Yes — relational</button>
+          <button class="btn ghostb ch-opt" data-q="rel" data-v="no">No — records read whole</button>
+        </div></div>
+      <div class="card"><h3>3 · Built in, or your own account?</h3>
+        <div class="btnrow" role="group" aria-label="Ownership">
+          <button class="btn ghostb ch-opt" data-q="own" data-v="builtin">Built-in is acceptable</button>
+          <button class="btn ghostb ch-opt" data-q="own" data-v="own">My own account — it must remain under the team's control</button>
+        </div></div>
+    </div>
+    <div class="note" id="chooserOut" aria-live="polite"><p style="margin:0">Answer all three questions and the recommended option from the primer appears here.</p></div>
+  </div>
+</section>
+
+<!-- 29 NONREL DOCUMENT -->
+<section class="slide" data-slug="nonrel-document" data-section="Non-relational">
+  <div class="slide-inner">
+    <h2>Document Store — Firestore</h2>
+    <div class="cols2">
+      <div>
+        <p><strong>Platforms also use document stores besides relational databases.</strong> Antigravity + Firebase is the example here: <strong>Firebase</strong> is a backend platform — Authentication, Hosting, Cloud Functions, Storage and databases — and <strong>Firestore</strong> is its document database. Firebase also offers a relational option, <strong>Firebase SQL Connect</strong> (managed PostgreSQL), so the same platform can use either type; choose based on the data requirements, not the platform.</p>
+        <p>Data is stored as <strong>documents</strong>: JSON-like records grouped into <strong>collections</strong>. A document can contain nested fields and lists, and documents in the same collection do not all need the same fields — fields can differ between documents.</p>
+        <p><strong>Access pattern:</strong> fetch a document by its ID, or query documents by a field — for example, all students in one city. Related data is read together with the document, not joined from other tables.</p>
+        <p><strong>Suitable for:</strong> profiles, content and catalogues — data with a nested structure that is usually read as one complete record.</p>
+        <p><strong>Limitation:</strong> no joins and no foreign keys. Relationships are represented by <strong>embedding</strong> (copying data into the document) or <strong>referencing</strong> (storing an ID and fetching that document separately). Embedding duplicates data; referencing requires additional reads. In Firestore, <strong>security rules</strong> decide who may read and write each document.</p>
+      </div>
+      <pre class="code">Collection: students
+
+{ "student_id": 101,
+  "name": "Ana Ruiz",
+  "email": "ana@example.edu",
+  "enrolments": [
+    { "course": "Course 754", "grade": "A" },
+    { "course": "Course 610", "grade": "B" }
+  ] }
+
+Each card is one document,
+fetched by its ID.</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 30 NONREL KEY-VALUE -->
+<section class="slide" data-slug="nonrel-keyvalue" data-section="Non-relational">
+  <div class="slide-inner">
+    <h2>Key-Value Store — Replit DB</h2>
+    <p><strong>Replit DB is Replit's built-in key-value store.</strong> It is built into Replit itself and is <strong>separate from Replit's managed PostgreSQL database</strong>: PostgreSQL contains the app's relational tables, while Replit DB contains simple key-value data. An app on Replit can use either, or both.</p>
+    <p>Each value is stored under one <strong>key</strong>, and the only operation is: provide the key, receive the value.</p>
+    <table class="tbl">
+      <tr><th>Key</th><th>Value</th></tr>
+      <tr><td>theme:101</td><td>“dark” — a student's display setting</td></tr>
+      <tr><td>visits:home</td><td>1042 — a page-view counter</td></tr>
+      <tr><td>session:9f3k</td><td>“student 101, expires 18:00” — a login session</td></tr>
+    </table>
+    <div class="cols2">
+      <p><strong>Access pattern:</strong> get, set or delete by the exact key — nothing else. <strong>Suitable for:</strong> settings, counters, feature flags and simple saved state.</p>
+      <p><strong>Limitation:</strong> there is no querying inside values, no filtering and no relationships. If the app needs to ask “which sessions belong to student 101?”, that data should be stored in tables or documents, not in a key-value store.</p>
+    </div>
+    <div class="note"><p style="margin:0"><strong>Six more store types are in the Appendix</strong>, at the end of the deck: in-memory cache, columnar warehouse, graph, wide-column, search engine and time-series stores — plus a table comparing all eight types and how to choose. <a href="#nonrel-cache">Go to the Appendix</a></p></div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+<!-- 31 SHAPE SWITCHER -->
+<section class="slide" data-slug="nonrel-shapes" data-section="Non-relational">
+  <div class="slide-inner top">
+    <h2>One student in three data structures</h2>
+    <p style="margin:0 0 .4rem"><span class="tag">Try it</span></p>
+    <p style="margin-top:0">The same facts about Ana Ruiz — her name, email and two enrolments — stored three different ways. Switch tabs and compare what each structure supports and what it does not support.</p>
+    <div class="tabs" role="tablist" aria-label="Data structures">
+      <button class="tab" role="tab" aria-selected="true" data-shape="doc">Document (JSON)</button>
+      <button class="tab" role="tab" aria-selected="false" data-shape="kv">Key-value</button>
+      <button class="tab" role="tab" aria-selected="false" data-shape="table">Relational tables</button>
+    </div>
+    <div id="shapeDoc"><pre class="code">students/101
+{
+  "name": "Ana Ruiz",
+  "email": "ana@example.edu",
+  "enrolments": [
+    { "course": "Course 754", "grade": "A" },
+    { "course": "Course 610", "grade": "B" }
+  ]
+}</pre><p class="small">Retrieved complete in one operation. The course titles are copied into the document — if a title changes, every copy must change.</p></div>
+    <div id="shapeKv" hidden><pre class="code">student:101:name   → "Ana Ruiz"
+student:101:email  → "ana@example.edu"
+student:101:courses → "754,610"
+
+Get by exact key only — there is no way to ask
+"which students are in course 754?"</pre><p class="small">Fast for settings and sessions. Queries about relationships or within values are not supported.</p></div>
+    <div id="shapeTable" hidden>
+      <table class="tbl"><tr><th>Students</th><th></th></tr><tr><td>101</td><td>Ana Ruiz · ana@example.edu</td></tr></table>
+      <table class="tbl"><tr><th>Enrolments</th><th></th><th></th></tr><tr><td>101</td><td>754</td><td>A</td></tr><tr><td>101</td><td>610</td><td>B</td></tr></table>
+      <p class="small">Each fact stored once. A JOIN combines rows to return Ana's complete record at query time, and queries can combine data across tables.</p></div>
+  </div>
+</section>
+
+<!-- 32 SQL DEFINE -->
+<section class="slide" data-slug="sql-define" data-section="SQL">
+  <div class="slide-inner">
+    <h2>Define the structure</h2>
+    <p>SQL (Structured Query Language) is how you define tables, and read and write their data. Every example uses the EnrolEase tables.</p>
+    <pre class="code">CREATE TABLE Students (
+  student_id  INTEGER PRIMARY KEY,
+  first_name  TEXT NOT NULL,
+  last_name   TEXT NOT NULL,
+  email       TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE Enrolments (
+  student_id  INTEGER NOT NULL REFERENCES Students(student_id),
+  course_id   INTEGER NOT NULL REFERENCES Courses(course_id),
+  enrolled_on DATE DEFAULT CURRENT_DATE,
+  grade       TEXT CHECK (grade IN ('A','B','C','D','F')),
+  PRIMARY KEY (student_id, course_id)
+);
+
+ALTER TABLE Courses ADD COLUMN room TEXT;  <span class="cm">-- change a table</span>
+DROP TABLE OldEnrolments;                  <span class="cm">-- delete a table and its data</span></pre>
+  </div>
+</section>
+
+<!-- 33 SQL READ -->
+<section class="slide" data-slug="sql-read" data-section="SQL">
+  <div class="slide-inner top">
+    <h2>Read data</h2>
+    <table class="tbl">
+      <tr><th>Command</th><th>Example</th><th>What it does</th></tr>
+      <tr><td>SELECT</td><td>SELECT first_name, last_name FROM Students;</td><td>Read the named columns from a table.</td></tr>
+      <tr><td>WHERE</td><td>SELECT * FROM Courses WHERE instructor_id = 'Y1';</td><td>Keep only rows that satisfy the condition.</td></tr>
+      <tr><td>ORDER BY / LIMIT</td><td>SELECT * FROM Students ORDER BY last_name LIMIT 10;</td><td>Sort the result; keep at most 10 rows.</td></tr>
+      <tr><td>JOIN</td><td>SELECT s.last_name, c.title FROM Enrolments e JOIN Students s ON s.student_id = e.student_id JOIN Courses c ON c.course_id = e.course_id;</td><td>Combine rows from linked tables by matching keys. INNER JOIN returns only matching rows.</td></tr>
+      <tr><td>LEFT JOIN</td><td>SELECT c.title, e.student_id FROM Courses c LEFT JOIN Enrolments e ON e.course_id = c.course_id;</td><td>Keep every course, even one with no enrolments yet (its enrolment columns are returned as NULL).</td></tr>
+      <tr><td>GROUP BY / HAVING</td><td>SELECT course_id, COUNT(*) AS n FROM Enrolments GROUP BY course_id HAVING COUNT(*) &gt;= 10;</td><td>Group rows, calculate per group, then filter the groups.</td></tr>
+      <tr><td>Aggregates</td><td>COUNT(*), SUM(amount), MIN, MAX, AVG(score)</td><td>Calculate one value over many rows.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 34 SQL WRITE -->
+<section class="slide" data-slug="sql-write" data-section="SQL">
+  <div class="slide-inner">
+    <h2>Write data and transactions</h2>
+    <div class="cols2">
+      <pre class="code">INSERT INTO Students
+  (student_id, first_name, last_name, email)
+VALUES (104, 'Dana', 'Kim', 'dana@example.edu');
+
+UPDATE Students
+SET email = 'dana.kim@example.edu'
+WHERE student_id = 104;
+
+DELETE FROM Enrolments
+WHERE student_id = 104 AND course_id = 610;</pre>
+      <pre class="code">BEGIN;
+INSERT INTO Enrolments (student_id, course_id)
+VALUES (104, 754);
+UPDATE Courses
+SET seats_taken = seats_taken + 1
+WHERE course_id = 754;
+COMMIT;   <span class="cm">-- or ROLLBACK; to undo
+          -- everything since BEGIN;</span></pre>
+    </div>
+    <div class="warn"><p style="margin:0"><strong>Two safety rules.</strong> (1) Always use WHERE with UPDATE and DELETE — without it, the command applies to <em>every row in the table</em>. (2) In app code, never build SQL by inserting user input directly into a SQL string. Use parameterized queries — placeholders supplied by your database driver or ORM (the library that maps tables to code objects) — so input is never executed as SQL.</p></div>
+  </div>
+</section>
+
+<!-- 35 SQL PLAYGROUND -->
+<section class="slide" data-slug="sql-playground" data-section="SQL">
+  <div class="slide-inner top">
+    <h2>SQL practice area — simulated, safe</h2>
+    <p style="margin:0 0 .3rem"><span class="tag">Try it</span></p>
+    <p class="small" style="margin:0 0 .3rem">Pick a preset query, adjust the parameters, and the query and its result update side by side below. This is a simulation; it does not access a real database.</p>
+    <div class="btnrow" role="group" aria-label="Preset queries">
+      <button class="btn sqlpreset" data-q="all">All students</button>
+      <button class="btn sqlpreset" data-q="where">Courses by instructor (WHERE)</button>
+      <button class="btn sqlpreset" data-q="join">Course roster (JOIN)</button>
+      <button class="btn sqlpreset" data-q="group">Enrolments per course (GROUP BY)</button>
+    </div>
+    <div class="btnrow" style="align-items:center">
+      <label>Instructor <select class="inp" id="sqlInstructor"><option value="Y1">Y1 — Dr. Young</option><option value="F1">F1 — Dr. Feldman</option></select></label>
+      <label>Course <select class="inp" id="sqlCourse"><option value="754">754 — Interactive Design</option><option value="610">610 — Physical Computing</option></select></label>
+      <label>Grade filter <select class="inp" id="sqlGrade"><option value="">any grade</option><option value="A">A only</option><option value="B">B only</option></select></label>
+    </div>
+    <div class="sql-grid">
+      <pre class="code" id="sqlText" aria-label="SQL query">Press a preset query button.</pre>
+      <div class="scrollbox" id="sqlResult" aria-live="polite"></div>
+    </div>
+    <p class="small" style="margin:.4rem 0 0">The selects above are <strong>parameters</strong>: the page passes their values separately from the SQL text, exactly as a parameterized query does — the value is never inserted into the SQL string.</p>
+  </div>
+</section>
+
+<!-- 36 PROMPTING WHY -->
+<section class="slide" data-slug="prompting-why" data-section="Prompting">
+  <div class="slide-inner">
+    <h2>Why vague prompts produce vague databases</h2>
+    <p>An AI app-building platform builds what a prompt describes and must infer anything the prompt does not specify. A database design involves hundreds of small decisions. Every decision the prompt does not make is made by the platform instead, based on common patterns rather than the app's user stories.</p>
+    <div class="cols2">
+      <div class="warn"><h3>A vague prompt</h3><p>“Add a database for students and courses.”</p><p class="small">Seven words, with almost every design decision unspecified. The result may work in an initial demonstration but fail when another feature is added: no key links a student to a course, an email can be stored twice, and a report the app needs cannot be written as a query.</p></div>
+      <div class="note"><h3>A specific prompt</h3><p>“Create a PostgreSQL schema with Students, Courses, Enrolments and Instructors. Enrolments links students to courses with a composite primary key. Email is UNIQUE and NOT NULL. List the schema as a table and your assumptions before writing code.”</p><p class="small">The platform still writes the code, but the design decisions come from the specification.</p></div>
+    </div>
+    <p><strong>Decisions the platform must infer if they are not specified:</strong> entities, fields and types, keys, relationships, rules, and the queries the app must support.</p>
+  </div>
+</section>
+
+<!-- 37 PROMPTING ANATOMY -->
+<section class="slide" data-slug="prompting-anatomy" data-section="Prompting">
+  <div class="slide-inner">
+    <h2>Parts of a complete database prompt</h2>
+    <p>A complete database specification has nine parts:</p>
+    <div class="anatomy">
+      <div class="card"><h3>1 · Context and users</h3><p>What the app does, and who uses it.</p></div>
+      <div class="card"><h3>2 · Entities</h3><p>Tables, or collections and documents.</p></div>
+      <div class="card"><h3>3 · Fields and types</h3><p>Every column, with its data type.</p></div>
+      <div class="card"><h3>4 · Keys</h3><p>Primary keys and foreign keys.</p></div>
+      <div class="card"><h3>5 · Relationships</h3><p>Cardinality, and the junction table.</p></div>
+      <div class="card"><h3>6 · Constraints</h3><p>Required, unique, allowed values, defaults.</p></div>
+      <div class="card"><h3>7 · Example rows</h3><p>3–5 realistic rows per table.</p></div>
+      <div class="card"><h3>8 · Queries</h3><p>The exact queries the app must support.</p></div>
+      <div class="card"><h3>9 · Access</h3><p>Who may read and write what.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 38 PROMPTING CHECKLIST -->
+<section class="slide" data-slug="prompting-checklist" data-section="Prompting">
+  <div class="slide-inner top">
+    <h2>The specification checklist</h2>
+    <p class="small" style="margin-top:0">Use this list while writing a database prompt. If an item does not apply, say so in the prompt; a stated “not needed” prevents the platform from adding an unspecified item.</p>
+    <div class="cols3">
+      <div><h3>Data</h3><ul>
+        <li>App context and users</li>
+        <li>Entities — every table, or every collection and document type</li>
+        <li>Fields with data types: TEXT, INTEGER, DATE, BOOLEAN, a decimal for money, a timestamp for date-and-time values</li>
+        <li>Primary keys and foreign keys</li>
+        <li>Relationships with cardinality — name the junction table for every many-to-many</li>
+        <li>Naming conventions — plural table names, snake_case columns, an <em>_id</em> suffix on keys</li>
+      </ul></div>
+      <div><h3>Rules</h3><ul>
+        <li>Constraints — NOT NULL, unique, allowed values, defaults, checks such as grade in A–F</li>
+        <li>Example rows — 3–5 realistic rows per table</li>
+        <li>Timestamps, soft delete (marking a row deleted instead of removing it) and audit fields, where needed</li>
+        <li>Indexes — columns used in frequent lookups, filters and sorts</li>
+        <li>Normalization target — 3NF or BCNF; for a document store, state deliberate duplication and name the source of truth</li>
+      </ul></div>
+      <div><h3>Use</h3><ul>
+        <li>The exact queries the app must support — queries, joins, reports, sorting, filtering</li>
+        <li>Who may read and write what — row-level security in PostgreSQL (rules that limit which rows each user can see), security rules in Firestore</li>
+        <li>Seed and demo data</li>
+        <li>What must NOT change — existing tables, data and features</li>
+      </ul>
+      <div class="note"><p style="margin:0"><strong>Example rows serve two purposes:</strong> they show the structure of real data and provide the expected results for verification later.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 39 PROMPTING STAGES -->
+<section class="slide" data-slug="prompting-stages" data-section="Prompting">
+  <div class="slide-inner top">
+    <h2>Work in stages, not one large prompt</h2>
+    <p style="margin-top:0">A schema error found at stage 1 is corrected by changing the specification; the same error found at stage 5 requires a migration.</p>
+    <table class="tbl">
+      <tr><th>Stage</th><th>What happens</th><th>Check before the next stage</th></tr>
+      <tr><td><strong>1 · Plan</strong></td><td>Ask for a schema plan as a table. No code.</td><td>The schema table lists every entity, field, type, key and relationship. The assumptions list states every assumption, for confirmation or correction.</td></tr>
+      <tr><td><strong>2 · Review</strong></td><td>Check the plan against the user stories.</td><td>Every noun in the stories corresponds to a table or a column. Every many-to-many has a junction table. The normal form target is met.</td></tr>
+      <tr><td><strong>3 · Build</strong></td><td>Approve the plan, then ask for the migration or schema files.</td><td>The files match the approved plan — same names, same constraints, no additional items.</td></tr>
+      <tr><td><strong>4 · Seed</strong></td><td>Load the example and demo rows.</td><td>The example rows from the specification are in the tables, unchanged.</td></tr>
+      <tr><td><strong>5 · Verify</strong></td><td>Run named test queries.</td><td>Each named query returns the expected rows. Invalid data is rejected.</td></tr>
+      <tr><td><strong>6 · Secure</strong></td><td>Check access rules with a second user and role.</td><td>A second account with a different role sees only what its role allows, and cannot access the other data.</td></tr>
+    </table>
+    <div class="rule"><p><strong>Two standing instructions, in every database prompt:</strong> (1) “Show me the schema as a table and list your assumptions before writing code.” (2) “Explain any destructive change and wait for approval before applying it.”</p></div>
+  </div>
+</section>
+
+<!-- 40 PROMPTING PLATFORMS + SAFETY -->
+<section class="slide" data-slug="prompting-platforms" data-section="Prompting">
+  <div class="slide-inner top">
+    <h2>What to request from each platform</h2>
+    <table class="tbl">
+      <tr><th>Platform</th><th>Request before changes are applied</th></tr>
+      <tr><td><strong>Antigravity + Firebase</strong></td><td>The Implementation Plan for review before work starts, then the schema, firestore.rules and any migration files.</td></tr>
+      <tr><td><strong>Replit</strong></td><td>The schema diff in shared/schema.ts, in plain language, before it is applied — and the verification queries to run in the Database tool.</td></tr>
+      <tr><td><strong>Lovable</strong></td><td>The migration, shown in chat for approval before it is applied. Read it in full: it contains the tables, constraints and access policies.</td></tr>
+      <tr><td><strong>Claude Code</strong></td><td>The schema files and migration SQL in the project, for review before they are run against any database.</td></tr>
+    </table>
+    <div class="warn"><p style="margin:0"><strong>Safety rules.</strong> Do not enter secrets in a prompt — no passwords, API keys or connection strings; platforms read them from Secrets or environment variables. Do not enter real personal data — example rows use invented names. Use a development database for development and testing. Destructive operations (DROP TABLE, DELETE without WHERE, renaming a column in use) require explicit approval and a rollback plan. Review generated migrations and security rules line by line. Test with a second account.</p></div>
+  </div>
+</section>
+
+<!-- 41 PROMPTING ACCEPTANCE -->
+<section class="slide" data-slug="prompting-acceptance" data-section="Prompting">
+  <div class="slide-inner">
+    <h2>Acceptance checks after generation</h2>
+    <p>Run each check and record the result; an unrun check has not passed.</p>
+    <div class="cols2">
+      <div>
+        <h3>Structure matches the specification</h3>
+        <p>Every table or collection in the specification exists, with the specified names — and no additional tables were created. Primary keys, foreign keys and constraints are present: check them in the database tool or schema file, not in the app code.</p>
+        <h3>Queries return the expected rows</h3>
+        <p>For EnrolEase: Ana Ruiz's courses are Course 754 and Course 610, and the Course 754 roster is Ana Ruiz and Ben Osei, sorted by last name. Seed data loads into an empty database, and the app continues to work after a restart or redeploy.</p>
+      </div>
+      <div>
+        <h3>Invalid data is rejected</h3>
+        <ul>
+          <li>A second student with Ana's email cannot be inserted (UNIQUE).</li>
+          <li>A row with a required field missing is rejected.</li>
+          <li>An enrolment for student 999 fails (foreign key).</li>
+          <li>A grade of 'E' fails the CHECK.</li>
+        </ul>
+        <h3>Access rules are enforced</h3>
+        <p>Signed in as a second student, the first student's enrolments cannot be read or changed. Signed out, nothing can be read or written. A role that may read cannot write.</p>
+      </div>
+    </div>
+    <div class="rule"><p><strong>Use the specification to derive the tests.</strong> The example rows define the expected query results, the constraints define the rejection tests, and the access list defines the sign-in tests.</p></div>
+  </div>
+</section>
+
+<!-- 42 PROMPT BUILDER -->
+<section class="slide" data-slug="prompting-builder" data-section="Prompting">
+  <div class="slide-inner top">
+    <h2>Prompt builder — is your specification complete?</h2>
+    <p style="margin:0 0 .4rem"><span class="tag">Try it</span></p>
+    <p style="margin-top:0">Mark each item your draft prompt covers. An unmarked item is an unspecified decision the platform must infer.</p>
+    <div class="meterwrap" aria-hidden="true"><div id="meterFill"></div></div>
+    <p><strong id="meterText">0 of 12 specified</strong> <span class="small" id="meterHint"></span></p>
+    <div class="cols3" id="builderChecks">
+      <div>
+        <label class="chk"><input type="checkbox" class="bchk"> App context and users named</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Every entity (table or collection) listed</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Fields with data types</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Primary and foreign keys stated</label>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" class="bchk"> Relationships with cardinality, junction tables named</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Constraints: NOT NULL, UNIQUE, allowed values, defaults</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Example rows, 3–5 per table</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Indexes for frequent lookups</label>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" class="bchk"> Normalization target (3NF / BCNF)</label>
+        <label class="chk"><input type="checkbox" class="bchk"> The exact queries the app must support</label>
+        <label class="chk"><input type="checkbox" class="bchk"> Access rules by role</label>
+        <label class="chk"><input type="checkbox" class="bchk"> “Show the schema and your assumptions first” + what must NOT change</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 43 TEMPLATE A -->
+<section class="slide" data-slug="template-a" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Template A — Relational (PostgreSQL)</h2>
+    <p class="small">Template ready to copy: A</p>
+    <p class="small" style="margin-top:0">Replace the parts in [brackets]; keep the structure. Review the schema table first because design errors are easiest to correct there; request code, migrations and seed data only after the table is approved.</p>
+    <pre class="code scrollbox" id="tplA">List your assumptions and show me the schema as a table before writing any code.
+
+Build the database for [EnrolEase], a [course enrolment app] used by [students, instructors, admins].
+Database: PostgreSQL. Normalization target: 3NF.
+Naming: plural table names, snake_case columns.
+
+- Students: student_id PK (generated), first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL, enrolled_on DATE DEFAULT CURRENT_DATE
+- Instructors: instructor_id PK (generated), full_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL
+- Courses: course_id PK (generated), title TEXT NOT NULL, instructor_id FK -> Instructors,
+  seats_taken INTEGER NOT NULL DEFAULT 0 CHECK (seats_taken >= 0)
+- Enrolments: (student_id, course_id) composite PK, student_id FK -> Students,
+  course_id FK -> Courses, enrolled_on DATE DEFAULT CURRENT_DATE,
+  grade TEXT CHECK (grade IN ('A','B','C','D','F'))
+
+Relationships: one instructor teaches many courses. Students and courses are many-to-many,
+resolved by Enrolments; grade and enrolled_on are stored in Enrolments.
+
+Example rows: Students (101, Ana, Ruiz, ana@example.edu), (102, Ben, Osei, ben@example.edu);
+Courses (754, Course 754, taught by Dr. Young); Enrolments (101, 754), (102, 754), (101, 610).
+
+Queries the app must support:
+1. All courses for one student, with instructor names.
+2. The roster of one course, sorted by last name.
+3. Enrolment count per course.
+
+Access: students read only their own enrolments; instructors read their own courses'
+rosters; only admins record grades.
+
+Deliverables, in order: 1) the schema table and your assumptions; 2) after my approval,
+the migration; 3) seed data from the example rows; 4) verification queries with the rows
+each one should return.
+Do not change [any existing tables or features].</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplA">Copy template A</button><span class="small copyfb" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 44 TEMPLATE B -->
+<section class="slide" data-slug="template-b" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Template B — Replit PostgreSQL</h2>
+    <p class="small">Template ready to copy: B</p>
+    <p class="small" style="margin-top:0">Replit provides a built-in managed PostgreSQL database. The schema is defined in code, in shared/schema.ts, using Drizzle, which defines tables in TypeScript code, with Zod schemas validating data before it is inserted. Keep secrets in Secrets; do not enter a connection string in a prompt.</p>
+    <pre class="code scrollbox" id="tplB">List your assumptions and show me the schema as a table before writing any code.
+
+Use the built-in PostgreSQL database. Define the schema in shared/schema.ts with Drizzle,
+using the tables, keys, relationships and constraints from this specification:
+[paste the Template A specification].
+
+Add Zod insert schemas for each table so invalid data is rejected before it reaches
+the database.
+
+Keep the development and production databases separate; I understand schema changes are applied to production only when the app is published.
+DATABASE_URL is read from Secrets. Do not ask me to enter it in this prompt, and do not print it.
+
+Before applying anything, show me the schema diff and explain it. After applying,
+list the verification queries I can run in the Database tool, with the rows each one
+should return.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplB">Copy template B</button><span class="small copyfb" aria-live="polite"></span></div>
+    <p class="small"><strong>Development database:</strong> build and test using the development database; publishing applies schema changes to production, so review the diff before publishing. <strong>Verify the database location:</strong> the Database tool shows the actual tables and rows.</p>
+  </div>
+</section>
+
+<!-- 45 TEMPLATE C -->
+<section class="slide" data-slug="template-c" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Template C — Antigravity with Firestore</h2>
+    <p class="small">Template ready to copy: C</p>
+    <p class="small" style="margin-top:0">Firestore stores documents, so the specification names collections, document structures and access patterns instead of keys and joins. A <strong>composite index</strong> covers several fields together, so a query that filters or sorts by more than one field remains fast.</p>
+    <pre class="code scrollbox" id="tplC">List your assumptions and show me each collection's document structure before writing any code.
+
+Design a Firestore database for [EnrolEase].
+
+Collections and document structure (example documents):
+students/{studentId}
+  { name: "Ana Ruiz", email: "ana@example.edu", enrolledOn: 2026-01-12 }
+courses/{courseId}
+  { title: "Course 754", instructorId: "Y1", instructorName: "Dr. Young" }
+enrolments/{enrolmentId}
+  { studentId: "101", courseId: "754", courseTitle: "Course 754", grade: null }
+
+Embed versus reference: courseTitle and instructorName are copied into documents
+because rosters display them with every row; instructor is referenced by ID because
+instructor records change independently. [State each decision in this form.]
+
+Access patterns:
+1) list one student's enrolments;
+2) list one course's roster sorted by student name;
+3) count enrolments per course. Name the composite indexes these queries need.
+
+Write firestore.rules so a signed-in student reads only enrolments where studentId
+is their own ID, instructors read their own courses' enrolments, and signed-out users cannot read or write. Use Firebase Authentication for identity.
+
+Provide emulator seed data: [3-5] example documents per collection, and the queries
+I can run to verify each access pattern.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplC">Copy template C</button><span class="small copyfb" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 46 TEMPLATE D -->
+<section class="slide" data-slug="template-d" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Template D — Antigravity, Relational</h2>
+    <p class="small">Template ready to copy: D</p>
+    <p class="small" style="margin-top:0"><strong>Firebase SQL Connect</strong> is a managed PostgreSQL database on Cloud SQL, defined through a GraphQL schema. <strong>Cloud SQL direct</strong> is a PostgreSQL or MySQL database the app connects to as a database. Both use the Template A specification; the outputs differ.</p>
+    <pre class="code scrollbox" id="tplD">List your assumptions and show me the schema as a table before writing any code.
+
+[Option 1 — Firebase SQL Connect]
+Define a GraphQL schema for Firebase SQL Connect (managed PostgreSQL) with types for
+Students, Courses, Enrolments and Instructors, using the fields, keys, relationships
+and constraints in this specification: [paste the Template A specification].
+Name the queries and mutations in advance: queries — coursesForStudent, courseRoster,
+enrolmentCounts; mutations — enrolStudent, recordGrade. Enforce the constraints in the
+schema, and use Firebase Authentication roles for access: [students read own
+enrolments; admins record grades].
+
+[Option 2 — Cloud SQL direct]
+Create the tables in Cloud SQL [PostgreSQL / MySQL] exactly as specified: [paste the
+Template A specification]. Deliver the migration file, the seed data, and verification
+queries with expected rows. The connection details are read from environment configuration; do not ask me to enter them.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplD">Copy template D</button><span class="small copyfb" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 47 TEMPLATE E -->
+<section class="slide" data-slug="template-e" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>A change, or migration, prompt</h2>
+    <p class="small">Template ready to copy: E</p>
+    <p class="small" style="margin-top:0">Most database prompts after the first one change an existing schema. To protect existing data, a change prompt states the current schema, the exact change and the backfill rule (how existing rows receive the new value), and requires the migration and rollback steps to be shown before the migration runs.</p>
+    <pre class="code scrollbox" id="tplE">Current schema: [paste the schema table].
+Change: [add a room column to Courses / the exact change, in one sentence].
+Preserve all existing data. Backfill rule: [existing courses get room = 'Studio A' /
+how existing rows get the new value].
+Do not drop or rename anything not named here, and do not change any other table
+or feature.
+Show me the migration before running it, explain what it does to existing rows, and
+give me the rollback steps. Wait for my approval before applying it.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplE">Copy template E</button><span class="small copyfb" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 48 TEMPLATE F -->
+<section class="slide" data-slug="template-f" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Review an existing schema — change nothing</h2>
+    <p class="small">Template ready to copy: F</p>
+    <pre class="code scrollbox" id="tplF">Review the existing schema in [file or database name] and report your findings as a
+table. Do not change anything.
+Check for:
+- tables with no primary key, and foreign keys with no matching primary key;
+- tables that violate a normal form — name the form (1NF, 2NF, 3NF, BCNF) and the dependency that violates it;
+- missing NOT NULL, UNIQUE or CHECK constraints;
+- missing indexes on foreign keys and on columns used in frequent lookups;
+- security-rule gaps: who can read or write each table or collection, and whether any role can access data it should not.
+For each finding: the table, the problem, why it matters, and the recommended correction. End
+by listing what you checked and found correct.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplF">Copy template F</button><span class="small copyfb" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<!-- 49 TEMPLATE G -->
+<section class="slide" data-slug="template-g" data-section="Templates">
+  <div class="slide-inner top">
+    <h2>Debug a database problem</h2>
+    <p class="small">Template ready to copy: G</p>
+    <pre class="code scrollbox" id="tplG">Problem: [the roster page shows no students / the observed problem, in one sentence].
+Exact error: "[paste the full error text]".
+Expected: [the roster lists the 2 enrolled students].
+Actual: [the list is empty; no error is shown].
+Relevant table: Enrolments. Example row: (student_id 101, course_id 754, grade NULL).
+Already checked: [the row exists in the Database tool; the query runs in the console
+and returns 2 rows].
+Identify the cause before changing code. State the cause, then change one thing at a time and state how to verify each change.</pre>
+    <div class="btnrow"><button class="btn copybtn" data-copy="tplG">Copy template G</button><span class="small copyfb" aria-live="polite"></span></div>
+    <p class="small"><strong>Why the example row matters.</strong> Including one actual row makes the problem testable: check whether the row matches the query; the result identifies whether the problem is in the data, query, access rules or code.</p>
+  </div>
+</section>
+
+<!-- 50 CHECKLIST 1 -->
+<section class="slide" data-slug="checklist-design" data-section="Checklist">
+  <div class="slide-inner">
+    <h2>Schema checklist: keys and normal forms</h2>
+    <p class="small">Work through this list when your schema is drafted, and again before the Alpha. A schema is ready when every item can be confirmed with evidence from the design itself. (Printed as a checklist — tick items in the handout.)</p>
+    <div class="cols2">
+      <div><h3>Choosing keys</h3><ul>
+        <li>Every table has a primary key, and it is unique, never NULL and stable.</li>
+        <li>Generated IDs are used where no existing identifier is stable.</li>
+        <li>Candidate keys not chosen as the primary key have a UNIQUE constraint.</li>
+        <li>Many-to-many relationships are represented with a junction table, and facts about the pairing are stored in the junction table.</li>
+        <li>Every foreign key references an existing primary key, and the delete rule (restrict, cascade or set null) is decided for each one.</li>
+      </ul></div>
+      <div><h3>Normalizing to 3NF / BCNF</h3><ul>
+        <li>1NF: no cell contains a list, and no group of columns repeats.</li>
+        <li>2NF: no column depends on only part of a composite key.</li>
+        <li>3NF: no column depends on another non-key column.</li>
+        <li>BCNF: every determinant is a candidate key.</li>
+        <li>Each table is about one subject, and each fact is stored in exactly one place.</li>
+        <li>Any deliberate denormalization is documented, with the source of truth named.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 51 CHECKLIST 2 -->
+<section class="slide" data-slug="checklist-stories" data-section="Checklist">
+  <div class="slide-inner top">
+    <h2>Schema checklist: platform, stories and prompts</h2>
+    <div class="cols3">
+      <div><h3>Choosing a platform database</h3><ul>
+        <li>Check the user stories first: if the app needs joins, constraints and cross-table reports, choose a relational database.</li>
+        <li>It is recorded whether the database is built into the platform or connected from the team's own account, and who owns that account after handover.</li>
+        <li>Separate development and production databases are used where the platform provides them.</li>
+        <li>Current plan limits and subscription requirements were verified before selecting a plan.</li>
+      </ul></div>
+      <div><h3>Checking against the user stories</h3><ul>
+        <li>Every user story's data can be stored: each noun corresponds to a table or a column.</li>
+        <li>Every acceptance criterion can be tested with a query; write the SELECT statements.</li>
+        <li>Required fields in the stories are NOT NULL; allowed values are enforced with CHECK or foreign keys.</li>
+        <li>The ER diagram, the CREATE TABLE statements and the app code all use the same table and column names.</li>
+      </ul></div>
+      <div><h3>Specifying the database in a prompt</h3><ul>
+        <li>The prompt names entities, fields and types, keys, relationships with cardinality, and constraints.</li>
+        <li>Example rows (3–5 per table) and the exact queries are included.</li>
+        <li>The schema was reviewed as a table, with assumptions checked, before any code or migration was generated.</li>
+        <li>Changes were made in stages: plan, review, migration, seed, verification, then a security check with a second account.</li>
+        <li>Invalid data is rejected in testing.</li>
+        <li>No secrets or real personal data were entered in any prompt; migrations and rules were reviewed line by line.</li>
+      </ul></div>
+    </div>
+    <div class="rule"><p><strong>Keep EnrolEase in mind.</strong> Students, Courses, Enrolments and Instructors reached 3NF with four tables, two foreign keys and one composite key. Most projects are the same size.</p></div>
+  </div>
+</section>
+
+<!-- 52 FINAL QUICK CHECK -->
+<section class="slide quiz-slide" data-slug="check-final" data-section="Checklist">
+  <div class="slide-inner top">
+    <h2>Final check before building</h2>
+    <p class="small">Platforms, SQL &amp; Prompting</p>
+    <div class="quiz-scroll-wrap">
+      <div class="quiz-scroll" tabindex="0" role="region" aria-label="Final check questions — scroll to see all questions">
+    <div class="quiz" data-quiz>
+      <h3>1. What kind of data store is Firestore?</h3>
+      <button class="quizopt">A relational database with tables and joins</button>
+      <button class="quizopt" data-correct="1">Firestore is a document database — no tables, joins or foreign keys; Firebase SQL Connect is Firebase's relational option</button>
+      <button class="quizopt">A key-value store like Replit DB</button>
+      <div class="feedback quizfb"></div>
+    </div>
+    <div class="quiz" data-quiz>
+      <h3>2. What happens if you run UPDATE Students SET email = 'x@example.edu' with no WHERE?</h3>
+      <button class="quizopt">Only the first row is updated</button>
+      <button class="quizopt">The database refuses to run it</button>
+      <button class="quizopt" data-correct="1">Every row in the table gets that email</button>
+      <div class="feedback quizfb"></div>
+    </div>
+    <div class="quiz" data-quiz>
+      <h3>3. What should a database prompt ask for first?</h3>
+      <button class="quizopt" data-correct="1">The schema as a table, with the platform's assumptions listed, before any code</button>
+      <button class="quizopt">The finished app, screens included</button>
+      <button class="quizopt">The production database, seeded with real student data</button>
+      <div class="feedback quizfb"></div>
+    </div>
+    <p class="small">End of the primer. The handout PDF carries the same content in print form; every screen here can be linked directly — for example, this one is <strong>#check-final</strong>.</p>
+      </div>
+      <div class="quiz-fade" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 53 REFERENCES INTRO + FOUNDATIONS -->
+<section class="slide" data-slug="references" data-section="References">
+  <div class="slide-inner top">
+    <h2>References and further reading</h2>
+    <p>Use these sources when a question is not covered by this primer. Start with the official documentation for the database or platform you are using; it matches the version you are using. Books explain why the rules work, videos demonstrate procedures, and practice sites provide exercises.</p>
+    <div class="rule"><p><strong>One rule for all of these links.</strong> Documentation and videos change over time. If a page or video disagrees with this primer, the official documentation for the version you are using takes precedence.</p></div>
+    <h3>1 · Foundations and history</h3>
+    <div class="ref">
+      <p class="ref-t"><a href="https://doi.org/10.1145/362384.362685" target="_blank" rel="noopener">A Relational Model of Data for Large Shared Data Banks</a> — E. F. Codd, Communications of the ACM, 1970</p>
+      <p class="ref-n">The paper that introduced the relational model. It explains why data should not depend on the access path used to reach it.</p>
+      <p class="ref-u"><a href="https://doi.org/10.1145/362384.362685" target="_blank" rel="noopener">doi.org/10.1145/362384.362685</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://openlibrary.org/books/OL9422130M/An_Introduction_to_Database_Systems" target="_blank" rel="noopener">An Introduction to Database Systems</a> — C. J. Date, Pearson / Addison-Wesley (book)</p>
+      <p class="ref-n">A detailed account of the relational model, keys and normal forms. Use it to study Structure and Normalization in more detail.</p>
+      <p class="ref-u"><a href="https://openlibrary.org/books/OL9422130M/An_Introduction_to_Database_Systems" target="_blank" rel="noopener">openlibrary.org/books/OL9422130M</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.db-book.com/" target="_blank" rel="noopener">Database System Concepts</a> — Silberschatz, Korth and Sudarshan, McGraw-Hill (book and site)</p>
+      <p class="ref-n">A university textbook, with slides, exercises and example schemas on the book site. It provides additional material for every section of this primer.</p>
+      <p class="ref-u"><a href="https://www.db-book.com/" target="_blank" rel="noopener">db-book.com</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://dataintensive.net/" target="_blank" rel="noopener">Designing Data-Intensive Applications</a> — Martin Kleppmann, O'Reilly (book)</p>
+      <p class="ref-n">How production systems choose between relational, document, graph and other stores, and what changes when data is distributed. It provides additional material for the non-relational section.</p>
+      <p class="ref-u"><a href="https://dataintensive.net/" target="_blank" rel="noopener">dataintensive.net</a></p>
+    </div>
+    <p class="small">How the rest of this section is organised. Next screen: official database documentation. Then official platform documentation, in the order the platforms appear in this primer; official documentation for non-relational stores; and finally videos, courses and practice sites.</p>
+  </div>
+</section>
+
+<!-- 54 REFERENCES DATABASE DOCS -->
+<section class="slide" data-slug="references-databases" data-section="References">
+  <div class="slide-inner top">
+    <h2>Official database documentation</h2>
+    <p>The official manual for each relational database named in this primer. If SQL results differ from the examples, check the manual for the database your platform provides.</p>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener">PostgreSQL Documentation and Tutorial</a> — PostgreSQL Global Development Group</p>
+      <p class="ref-n">The full manual, plus a short tutorial that introduces relational ideas and SQL in order. Check this first for SQL questions about this primer.</p>
+      <p class="ref-u"><a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener">postgresql.org/docs</a></p>
+      <p class="ref-u"><a href="https://www.postgresql.org/docs/current/tutorial.html" target="_blank" rel="noopener">postgresql.org/docs/current/tutorial.html</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener">MySQL Reference Manual (8.4)</a> — Oracle / MySQL</p>
+      <p class="ref-n">The official manual for MySQL syntax, data types and constraints, for teams whose platform uses MySQL.</p>
+      <p class="ref-u"><a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener">dev.mysql.com/doc/refman/8.4/en/</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.sqlite.org/docs.html" target="_blank" rel="noopener">SQLite Documentation</a> — SQLite project</p>
+      <p class="ref-n">Full documentation for the small database included in many tools and local apps, including its SQL language and data types.</p>
+      <p class="ref-u"><a href="https://www.sqlite.org/docs.html" target="_blank" rel="noopener">sqlite.org/docs.html</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://mariadb.com/docs/" target="_blank" rel="noopener">MariaDB Documentation</a> — MariaDB</p>
+      <p class="ref-n">Guides and the server reference for MariaDB, the open-source database derived from MySQL and used by several hosting platforms.</p>
+      <p class="ref-u"><a href="https://mariadb.com/docs/" target="_blank" rel="noopener">mariadb.com/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://learn.microsoft.com/en-us/sql/sql-server/" target="_blank" rel="noopener">SQL Server Documentation</a> — Microsoft Learn</p>
+      <p class="ref-n">Microsoft's official documentation for SQL Server: getting started, querying, security and administration.</p>
+      <p class="ref-u"><a href="https://learn.microsoft.com/en-us/sql/sql-server/" target="_blank" rel="noopener">learn.microsoft.com/en-us/sql/sql-server</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://docs.oracle.com/en/database/oracle/oracle-database/" target="_blank" rel="noopener">Oracle Database Documentation</a> — Oracle</p>
+      <p class="ref-n">Oracle's official documentation set for its database, organised by release, for teams that use Oracle at work.</p>
+      <p class="ref-u"><a href="https://docs.oracle.com/en/database/oracle/oracle-database/" target="_blank" rel="noopener">docs.oracle.com/en/database/oracle/oracle-database</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 55 REFERENCES PLATFORM DOCS -->
+<section class="slide" data-slug="references-platforms" data-section="References">
+  <div class="slide-inner top">
+    <h2>Official platform documentation</h2>
+    <p>Antigravity + Firebase first, then Replit, Lovable and Claude Code, followed by the database services those platforms connect to.</p>
+    <div class="ref">
+      <p class="ref-t"><a href="https://antigravity.google/docs" target="_blank" rel="noopener">Google Antigravity Documentation</a> — Google</p>
+      <p class="ref-n">Getting started, agent modes, browser testing and settings. Use this to check what Antigravity displays before it changes files or data.</p>
+      <p class="ref-u"><a href="https://antigravity.google/docs" target="_blank" rel="noopener">antigravity.google/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://firebase.google.com/docs" target="_blank" rel="noopener">Firebase Documentation</a> — Google Firebase</p>
+      <p class="ref-n">The main index of Firebase guides: authentication, hosting, security rules and databases. Start with this page, then use the two entries below.</p>
+      <p class="ref-u"><a href="https://firebase.google.com/docs" target="_blank" rel="noopener">firebase.google.com/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://firebase.google.com/docs/firestore" target="_blank" rel="noopener">Cloud Firestore Documentation</a> — Google Firebase</p>
+      <p class="ref-n">The document database used with Antigravity: collections, documents, queries and security rules. Read the data-model pages before choosing Firestore instead of a relational store.</p>
+      <p class="ref-u"><a href="https://firebase.google.com/docs/firestore" target="_blank" rel="noopener">firebase.google.com/docs/firestore</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://firebase.google.com/docs/sql-connect" target="_blank" rel="noopener">Firebase SQL Connect</a> — Google Firebase</p>
+      <p class="ref-n">Firebase's relational option: a managed PostgreSQL database (Cloud SQL) with a schema, queries and mutations you define.</p>
+      <p class="ref-u"><a href="https://firebase.google.com/docs/sql-connect" target="_blank" rel="noopener">firebase.google.com/docs/sql-connect</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://cloud.google.com/sql/docs" target="_blank" rel="noopener">Cloud SQL Documentation</a> — Google Cloud</p>
+      <p class="ref-n">The managed PostgreSQL, MySQL and SQL Server service used by SQL Connect: instances, connections, backups and limits.</p>
+      <p class="ref-u"><a href="https://cloud.google.com/sql/docs" target="_blank" rel="noopener">cloud.google.com/sql/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://docs.replit.com/" target="_blank" rel="noopener">Replit Documentation</a> — Replit</p>
+      <p class="ref-n">The main index of Replit guides. For databases, use the linked guide on adding a database, development and production databases, App Testing, and publishing.</p>
+      <p class="ref-u"><a href="https://docs.replit.com/" target="_blank" rel="noopener">docs.replit.com</a></p>
+      <p class="ref-u"><a href="https://docs.replit.com/build/add-database" target="_blank" rel="noopener">docs.replit.com/build/add-database</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 56 REFERENCES PLATFORM DOCS 2 -->
+<section class="slide" data-slug="references-platforms-2" data-section="References">
+  <div class="slide-inner top">
+    <h2>Platform documentation, continued</h2>
+    <div class="ref">
+      <p class="ref-t"><a href="https://docs.lovable.dev/" target="_blank" rel="noopener">Lovable Documentation</a> — Lovable</p>
+      <p class="ref-n">Guides for the platform, including its built-in backend, Figma import, and connecting your own Supabase project (linked guide).</p>
+      <p class="ref-u"><a href="https://docs.lovable.dev/" target="_blank" rel="noopener">docs.lovable.dev</a></p>
+      <p class="ref-u"><a href="https://docs.lovable.dev/integrations/supabase" target="_blank" rel="noopener">docs.lovable.dev/integrations/supabase</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Documentation</a> — Supabase</p>
+      <p class="ref-n">Documentation for the hosted PostgreSQL backend many app builders connect to: tables, authentication, storage and row-level security.</p>
+      <p class="ref-u"><a href="https://supabase.com/docs" target="_blank" rel="noopener">supabase.com/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://neon.tech/docs/introduction" target="_blank" rel="noopener">Neon Documentation</a> — Neon</p>
+      <p class="ref-n">Documentation for the serverless PostgreSQL service app builders connect to: projects, branches and connections.</p>
+      <p class="ref-u"><a href="https://neon.tech/docs/introduction" target="_blank" rel="noopener">neon.tech/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://code.claude.com/docs" target="_blank" rel="noopener">Claude Code Documentation</a> — Anthropic</p>
+      <p class="ref-n">Guides for the agent and editor tool: working in a project, reviewing file changes, and connecting tools such as database MCP servers.</p>
+      <p class="ref-u"><a href="https://code.claude.com/docs" target="_blank" rel="noopener">code.claude.com/docs</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 57 REFERENCES NON-RELATIONAL DOCS -->
+<section class="slide" data-slug="references-nonrelational" data-section="References">
+  <div class="slide-inner top">
+    <h2>Official documentation: non-relational stores</h2>
+    <p>One official source for each non-relational store type in this primer — document (Firestore, in the platform documentation above) and key-value in the main section, the other six in the Appendix. Read the data-model pages first: each store uses a different data structure, so choose based on that structure and the access pattern.</p>
+    <div class="ref">
+      <p class="ref-t"><a href="https://redis.io/docs/latest/" target="_blank" rel="noopener">Redis Documentation</a> — Redis</p>
+      <p class="ref-n">Key-value and data-structure store: keys, strings, hashes, sets and expiry. Use it for the cache and session examples in this primer.</p>
+      <p class="ref-u"><a href="https://redis.io/docs/latest/" target="_blank" rel="noopener">redis.io/docs/latest</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://neo4j.com/docs/" target="_blank" rel="noopener">Neo4j Documentation</a> — Neo4j</p>
+      <p class="ref-n">Graph stores: nodes, relationships and the Cypher query language, with getting-started guides and courses.</p>
+      <p class="ref-u"><a href="https://neo4j.com/docs/" target="_blank" rel="noopener">neo4j.com/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://cloud.google.com/bigquery/docs" target="_blank" rel="noopener">BigQuery Documentation</a> — Google Cloud</p>
+      <p class="ref-n">Columnar analytics: querying large tables with SQL for reports, separate from the app's operational database.</p>
+      <p class="ref-u"><a href="https://cloud.google.com/bigquery/docs" target="_blank" rel="noopener">cloud.google.com/bigquery/docs</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://cassandra.apache.org/doc/latest/" target="_blank" rel="noopener">Apache Cassandra Documentation</a> — Apache Cassandra project</p>
+      <p class="ref-n">Wide-column stores: data modelling by query, partitions and clustering keys. Its documentation states that this modelling is not relational.</p>
+      <p class="ref-u"><a href="https://cassandra.apache.org/doc/latest/" target="_blank" rel="noopener">cassandra.apache.org/doc/latest</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html" target="_blank" rel="noopener">Elasticsearch Reference</a> — Elastic</p>
+      <p class="ref-n">Search stores: indexes, mappings, full-text queries and relevance, for search over text rather than exact lookups.</p>
+      <p class="ref-u"><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html" target="_blank" rel="noopener">elastic.co/guide/en/elasticsearch/reference/current</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://docs.influxdata.com/" target="_blank" rel="noopener">InfluxDB Documentation</a> — InfluxData</p>
+      <p class="ref-n">Time-series stores: measurements, timestamps and retention, for readings recorded over time.</p>
+      <p class="ref-u"><a href="https://docs.influxdata.com/" target="_blank" rel="noopener">docs.influxdata.com</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://upstash.com/docs" target="_blank" rel="noopener">Upstash Documentation</a> — Upstash</p>
+      <p class="ref-n">Serverless Redis, vector and messaging services that app builders connect to: a managed key-value option.</p>
+      <p class="ref-u"><a href="https://upstash.com/docs" target="_blank" rel="noopener">upstash.com/docs</a></p>
+    </div>
+    <div class="note"><p style="margin:0"><strong>Choosing a store?</strong> Return to the comparison table in the Appendix, then read the data-model pages of the two official sources you are choosing between.</p></div>
+  </div>
+</section>
+
+<!-- 58 REFERENCES VIDEOS -->
+<section class="slide" data-slug="references-videos" data-section="References">
+  <div class="slide-inner top">
+    <h2>Videos and courses</h2>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.youtube.com/playlist?list=PLSE8ODhjZXjaKScG3l0nuOiDTTqpfnWFf" target="_blank" rel="noopener">Intro to Database Systems (15-445/645)</a> — CMU Database Group, with Andy Pavlo — YouTube playlist; course site</p>
+      <p class="ref-n">A full university course: 26 lectures, about an hour each, from the relational model to distributed databases. Advanced; start with the early lectures.</p>
+      <p class="ref-u"><a href="https://15445.courses.cs.cmu.edu" target="_blank" rel="noopener">15445.courses.cs.cmu.edu</a></p>
+      <p class="ref-u"><a href="https://www.youtube.com/playlist?list=PLSE8ODhjZXjaKScG3l0nuOiDTTqpfnWFf" target="_blank" rel="noopener">youtube.com/playlist?list=PLSE8ODhjZXjaKScG3l0nuOiDTTqpfnWFf</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.youtube.com/watch?v=qw--VYLpxG4" target="_blank" rel="noopener">Learn PostgreSQL Tutorial — Full Course for Beginners</a> — freeCodeCamp.org (by Amigoscode) — YouTube, about 4 hours</p>
+      <p class="ref-n">Beginner. Covers creating tables, joins, constraints and foreign keys in PostgreSQL.</p>
+      <p class="ref-u"><a href="https://www.youtube.com/watch?v=qw--VYLpxG4" target="_blank" rel="noopener">youtube.com/watch?v=qw--VYLpxG4</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://en.khanacademy.org/computing/computer-programming/sql" target="_blank" rel="noopener">Intro to SQL: Querying and Managing Data</a> — Khan Academy — short videos with in-browser challenges</p>
+      <p class="ref-n">Beginner. An introductory course covering creating tables, querying, joining and modifying data, with an exercise after each topic.</p>
+      <p class="ref-u"><a href="https://en.khanacademy.org/computing/computer-programming/sql" target="_blank" rel="noopener">khanacademy.org/computing/computer-programming/sql</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.youtube.com/@Firebase" target="_blank" rel="noopener">Firebase official channel</a> — Firebase — YouTube</p>
+      <p class="ref-n">Short official videos on Firestore data modelling and on SQL Connect. Beginner to intermediate; select the video for the feature you are using.</p>
+      <p class="ref-u"><a href="https://www.youtube.com/@Firebase" target="_blank" rel="noopener">youtube.com/@Firebase</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://www.youtube.com/@Supabase" target="_blank" rel="noopener">Supabase official channel</a> — Supabase — YouTube</p>
+      <p class="ref-n">Official videos on Postgres, authentication and row-level security, including building with Lovable and Supabase. Beginner to intermediate.</p>
+      <p class="ref-u"><a href="https://www.youtube.com/@Supabase" target="_blank" rel="noopener">youtube.com/@Supabase</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 59 REFERENCES PRACTICE -->
+<section class="slide" data-slug="references-practice" data-section="References">
+  <div class="slide-inner top">
+    <h2>Practice sites — not official documentation</h2>
+    <p>For practice only. Their SQL may differ in small ways from your platform; verify important answers using the official documentation above.</p>
+    <div class="ref">
+      <p class="ref-t"><a href="https://pgexercises.com/" target="_blank" rel="noopener">PostgreSQL Exercises</a> — PGExercises (practice site)</p>
+      <p class="ref-n">Graded PostgreSQL questions on one dataset, covering SELECT, joins, aggregates and window functions, with explanations.</p>
+      <p class="ref-u"><a href="https://pgexercises.com/" target="_blank" rel="noopener">pgexercises.com</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://sqlbolt.com/" target="_blank" rel="noopener">SQLBolt</a> — SQLBolt (practice site)</p>
+      <p class="ref-n">Short interactive lessons in the browser, each ending with exercises on SELECT, JOIN and GROUP BY.</p>
+      <p class="ref-u"><a href="https://sqlbolt.com/" target="_blank" rel="noopener">sqlbolt.com</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://mode.com/sql-tutorial/" target="_blank" rel="noopener">Mode SQL Tutorial</a> — Mode / ThoughtSpot (practice site)</p>
+      <p class="ref-n">SQL lessons using data-analysis examples: basic, intermediate and advanced lessons with realistic reporting questions.</p>
+      <p class="ref-u"><a href="https://mode.com/sql-tutorial/" target="_blank" rel="noopener">mode.com/sql-tutorial</a></p>
+    </div>
+    <div class="ref">
+      <p class="ref-t"><a href="https://leetcode.com/problemset/database/" target="_blank" rel="noopener">LeetCode Database Problems</a> — LeetCode (practice site)</p>
+      <p class="ref-n">A large set of database problems in SQL, including harder joins and aggregations after the basics.</p>
+      <p class="ref-u"><a href="https://leetcode.com/problemset/database/" target="_blank" rel="noopener">leetcode.com/problemset/database</a></p>
+    </div>
+    <div class="rule"><p><strong>Documentation and videos change.</strong> If anything here disagrees with this primer, the official documentation for the version you are using takes precedence.</p></div>
+    <p class="small">End of the references. The Appendix follows: six more non-relational store types and the comparison table, starting at <strong>#nonrel-cache</strong>. Every screen can be linked directly — this one is <strong>#references-practice</strong>, and the references start at <strong>#references</strong>.</p>
+  </div>
+</section>
+
+
+<!-- APPENDIX -->
+<!-- APPENDIX DIVIDER -->
+<section class="slide" data-slug="appendix-intro" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Appendix: Non-Relational Data Stores</h2>
+    <p class="lead">Beyond the document and key-value stores covered in the main primer, six more non-relational store types are used in production systems.</p>
+    <p>Each screen that follows is headed <strong>“Non-Relational Data Stores —”</strong> followed by the type, so it stands on its own: in-memory cache, columnar warehouse, graph, wide-column, search engine and time-series stores. None is a substitute for relational design where the relational model is required; each is suited to a particular data structure or access pattern. The final screen compares all eight non-relational types and explains how to choose.</p>
+    <div class="rule"><p><strong>How to use this appendix:</strong> read it when a user story asks for something the main stores do not do well — caching, full-text search, analytics over very large data, or time-ordered measurements — and start from the comparison table at the end.</p></div>
+  </div>
+</section>
+
+<!-- 60 NONREL CACHE -->
+<section class="slide" data-slug="nonrel-cache" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — In-Memory Cache</h2>
+    <p class="small">Example: Redis, via Upstash</p>
+    <p>Key-value data held <strong>in memory</strong> (RAM) instead of on disk, which makes reads and writes very fast. Values can be data structures, and keys can be given an expiry time (a <strong>TTL</strong>), after which they are deleted automatically.</p>
+    <table class="tbl">
+      <tr><th>Key</th><th>Structure</th><th>Value and purpose</th></tr>
+      <tr><td>cache:course:754</td><td>string</td><td>A cached copy of a slow database read</td></tr>
+      <tr><td>session:9f3k</td><td>hash</td><td>user: 101, role: student — a login session</td></tr>
+      <tr><td>logins:101</td><td>string, TTL 10 min</td><td>attempts: 3 — rate limiting failed logins</td></tr>
+      <tr><td>queue:emails</td><td>list</td><td>welcome, receipt — jobs waiting to be sent</td></tr>
+      <tr><td>leaderboard</td><td>sorted set</td><td>Scores stored in rank order</td></tr>
+    </table>
+    <p><strong>Access pattern:</strong> read and write by key, with a TTL on anything short-lived. <strong>Suitable for:</strong> caching, sessions, rate limiting, queues and leaderboards. <strong>Limitation:</strong> a cache is used <em>in addition to</em> a primary database, not as a replacement for one; the primary database remains the source of truth.</p>
+  </div>
+</section>
+
+<!-- 61 NONREL COLUMNAR -->
+<section class="slide" data-slug="nonrel-columnar" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — Columnar Warehouse</h2>
+    <p class="small">Examples: BigQuery, ClickHouse</p>
+    <p>A relational database stores each record whole, row by row. A columnar warehouse stores each <strong>column</strong> together instead — and that one change makes totals and averages over millions of records very fast, because a query reads only the columns it names.</p>
+    <div class="cols2">
+      <div class="card"><h3>Row storage</h3><pre class="code">(101, Ana, A)
+(102, Ben, B)
+(103, Cid, A)
+(104, Dee, A)
+
+Records stored as complete rows,
+one after another.</pre></div>
+      <div class="card"><h3>Column storage</h3><pre class="code">id:    101, 102, 103, 104
+name:  Ana, Ben, Cid, Dee
+grade: A,   B,   A,   A
+
+Values stored column by column.
+A grade report reads only
+the grade column.</pre></div>
+    </div>
+    <p><strong>Access pattern:</strong> SQL or SQL-like queries that scan, total and group very large datasets. <strong>Suitable for:</strong> reporting, dashboards and analytics. <strong>Limitation:</strong> a warehouse is designed for reading and aggregating, not for daily application transactions. App data is usually copied into the warehouse for analysis; the warehouse is not the app's operational database.</p>
+  </div>
+</section>
+
+<!-- 62 NONREL GRAPH -->
+<section class="slide" data-slug="nonrel-graph" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — Graph</h2>
+    <p class="small">Example: Neo4j</p>
+    <p>Data is stored as <strong>nodes</strong> (things) and <strong>edges</strong> (the relationships between them). The relationships are stored directly, as data in their own right — not reconstructed with joins at query time.</p>
+    <pre class="code">(Ana Ruiz)  —ENROLLED_IN→  (Course 754)  —TAUGHT_BY→  (Dr. Young)
+(Ben Osei)  —ENROLLED_IN→  (Course 754)</pre>
+    <p><strong>Access pattern: traversal</strong> — start at a node and follow edges. To answer “Which students does Dr. Young teach?”, start at Dr. Young, follow TAUGHT_BY in the reverse direction to his courses, then ENROLLED_IN in the reverse direction to their students.</p>
+    <div class="cols2">
+      <p><strong>Suitable for:</strong> highly connected data, such as recommendations and networks, and questions about paths between connected records.</p>
+      <p><strong>Limitation:</strong> graph databases are less common for general app CRUD (create, read, update, delete). If the data is mostly independent records with simple filters, tables or documents are simpler.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 63 NONREL WIDE-COLUMN -->
+<section class="slide" data-slug="nonrel-widecolumn" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — Wide-Column</h2>
+    <p class="small">Examples: Cassandra, HBase</p>
+    <p>Rows are grouped by a <strong>partition key</strong>, and each row contains its values in <strong>column families</strong> — named groups of columns. A row can contain a very large number of columns, and different rows can contain different ones.</p>
+    <table class="tbl">
+      <tr><th>Partition key: student_id</th><th>Family: profile</th><th>Family: grades</th></tr>
+      <tr><td>101</td><td>name: Ana Ruiz; email: ana@example.edu</td><td>754: A; 610: B</td></tr>
+      <tr><td>102</td><td>name: Ben Osei; email: ben@example.edu</td><td>754: A</td></tr>
+    </table>
+    <p class="small">Every lookup starts from the partition key, which determines which server stores the row.</p>
+    <p><strong>Access pattern:</strong> queries are designed around the partition key first — one table for each query the app must support. <strong>Suitable for:</strong> very large-scale writes distributed across many servers: event logs, activity streams, sensor feeds. <strong>Limitation:</strong> there are no joins, and a question the partition key does not support needs another table. Consistency is often <strong>eventual</strong>: copies of a row on different servers may temporarily differ before updates are applied to all copies.</p>
+  </div>
+</section>
+
+<!-- 64 NONREL SEARCH -->
+<section class="slide" data-slug="nonrel-search" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — Search Engine</h2>
+    <p class="small">Examples: Elasticsearch, OpenSearch</p>
+    <p>A search engine builds an <strong>inverted index</strong>: instead of reading documents one by one, it lists every term once and records which documents contain it.</p>
+    <table class="tbl">
+      <tr><th>Term</th><th>Appears in</th></tr>
+      <tr><td>database</td><td>Primer p. 2, Handout 4, Handout 7</td></tr>
+      <tr><td>normalization</td><td>Primer p. 6, Primer p. 7</td></tr>
+      <tr><td>video</td><td>Handout 2, Handout 4</td></tr>
+    </table>
+    <p class="small">A search for “database” reads one row of the index, not every document.</p>
+    <p><strong>Access pattern:</strong> full-text search with relevance ranking, plus filters and facets such as category or date. <strong>Suitable for:</strong> search over articles, products and documents, where matching and ranking matter more than exact lookups. <strong>Limitation:</strong> a search engine is usually an <strong>additional index</strong> used with a primary database, not the source of truth. Content is copied into the index and updated when the source changes.</p>
+  </div>
+</section>
+
+<!-- 65 NONREL TIME-SERIES -->
+<section class="slide" data-slug="nonrel-timeseries" data-section="Appendix">
+  <div class="slide-inner">
+    <h2>Non-Relational Data Stores — Time-Series</h2>
+    <p class="small">Examples: InfluxDB, TimescaleDB</p>
+    <div class="cols2">
+      <div>
+        <p>Every record is a <strong>measurement stamped with its time</strong>: what was measured, where, and when. Records arrive in time order and are rarely edited afterwards.</p>
+        <table class="tbl"><tr><th>Time</th><th>Sensor</th><th>Degrees</th></tr>
+        <tr><td>09:00</td><td>studio-a</td><td>21.4</td></tr>
+        <tr><td>09:01</td><td>studio-a</td><td>21.5</td></tr>
+        <tr><td>09:02</td><td>studio-a</td><td>21.9</td></tr>
+        <tr><td>09:03</td><td>studio-a</td><td>22.3</td></tr></table>
+      </div>
+      <div>
+        <p><strong>Access pattern:</strong> queries by time range, with averages and groupings per minute, hour or day (<strong>downsampling</strong>). Old data is summarised or deleted under a <strong>retention</strong> policy.</p>
+        <p><strong>Suitable for:</strong> sensor data, metrics and monitoring — data measured repeatedly over time.</p>
+        <p><strong>Limitation:</strong> this structure is suitable only for time-ordered measurements. TimescaleDB is built on PostgreSQL, so it can be used with a relational application database.</p>
+      </div>
+    </div>
+    <div class="rule"><p><strong>Not a database: object and file storage.</strong> Firebase Storage, Amazon S3 and Supabase Storage store <strong>files</strong> — images, PDFs, audio, uploads — as objects. They contain no queryable records. Store the file in object storage and its metadata (file name, owner, upload date, link to the file) in a database, so the app can find and manage it.</p></div>
+  </div>
+</section>
+
+<!-- 66 NONREL CHOOSING -->
+<section class="slide" data-slug="nonrel-choosing" data-section="Appendix">
+  <div class="slide-inner top">
+    <h2>Non-Relational Data Stores — Comparing the Types</h2>
+    <table class="tbl">
+      <tr><th>Type</th><th>Examples</th><th>Data structure</th><th>Choose when</th></tr>
+      <tr><td>Document</td><td>Firestore</td><td>JSON-like documents in collections</td><td>Records have a nested structure and are read as complete records</td></tr>
+      <tr><td>Key-value</td><td>Replit DB</td><td>One value per key</td><td>Settings, counters, simple state</td></tr>
+      <tr><td>In-memory cache</td><td>Redis via Upstash</td><td>Keys with string, list, set or hash values</td><td>Caching, sessions, rate limiting, queues</td></tr>
+      <tr><td>Columnar warehouse</td><td>BigQuery, ClickHouse</td><td>Values stored by column</td><td>Reporting over very large datasets</td></tr>
+      <tr><td>Graph</td><td>Neo4j</td><td>Nodes and edges</td><td>Highly connected data; questions about paths between records</td></tr>
+      <tr><td>Wide-column</td><td>Cassandra, HBase</td><td>Rows in column families, by partition key</td><td>Very large-scale writes across many servers</td></tr>
+      <tr><td>Search engine</td><td>Elasticsearch, OpenSearch</td><td>Inverted index of terms</td><td>Search over large amounts of text</td></tr>
+      <tr><td>Time-series</td><td>InfluxDB, TimescaleDB</td><td>Timestamped measurements</td><td>Sensors, metrics, monitoring</td></tr>
+    </table>
+    <p><strong>Choosing a store.</strong> The platforms in this primer default to relational PostgreSQL (Replit, Lovable) and Firestore (Antigravity + Firebase). Most apps need no additional store. Add another store only when a user story requires its access pattern: Redis for caching, sessions or rate limiting; a search engine for full-text search; a warehouse for reports over very large data. Non-relational is not better or worse than relational; choose based on the structure of the data and the queries the app must support.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- section menu -->
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="panel">
+    <h2>Sections</h2>
+    <div id="menuList"></div>
+    <div class="btnrow"><button class="btn ghostb" id="menuClose">Close (Esc)</button></div>
+  </div>
+</div>
+
+<!-- overview -->
+<div class="overlay" id="ovOverlay" role="dialog" aria-modal="true" aria-label="All screens">
+  <div class="panel" style="max-width:1100px">
+    <h2>All screens</h2>
+    <div class="ovgrid" id="ovGrid"></div>
+    <div class="btnrow"><button class="btn ghostb" id="ovClose">Close (Esc)</button></div>
+  </div>
+</div>
+
+<div id="scrollTrack" aria-hidden="true"><div id="scrollThumb"></div></div>
+
+<nav id="navbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn">← Prev</button>
+  <span id="counter">1 / 66</span>
+  <span id="sectlabel"></span>
+  <span style="flex:1"></span>
+  <button class="nbtn" id="nextBtn">Next →</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var sectlabel = document.getElementById("sectlabel");
+  var progress = document.getElementById("progress");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var cur = 0;
+
+  function slugIndex(s){
+    for (var i=0;i<slides.length;i++){ if (slides[i].getAttribute("data-slug")===s) return i; }
+    return -1;
+  }
+  function fromHash(){
+    var h = location.hash.replace(/^#\/?/, "");
+    if (!h) return 0;
+    if (/^\d+$/.test(h)) { var n = parseInt(h,10)-1; return (n>=0 && n<total) ? n : 0; }
+    var idx = slugIndex(h);
+    return idx>=0 ? idx : 0;
+  }
+  function show(i, push){
+    cur = Math.max(0, Math.min(total-1, i));
+    slides.forEach(function(s,j){ s.classList.toggle("active", j===cur); });
+    counter.textContent = (cur+1) + " / " + total;
+    sectlabel.textContent = slides[cur].getAttribute("data-section") || "";
+    progress.style.width = ((cur+1)/total*100) + "%";
+    prevBtn.disabled = cur===0;
+    nextBtn.disabled = cur===total-1;
+    if (push !== false){
+      var slug = slides[cur].getAttribute("data-slug");
+      try { history.replaceState(null, "", "#/" + (cur+1)); } catch(e){}
+      slides[cur].setAttribute("data-hashslug", slug);
+    }
+    if (!document.body.classList.contains("browse")){
+      window.scrollTo(0,0);
+      slides[cur].scrollTop = 0;
+    } else {
+      slides[cur].scrollIntoView({block:"start"});
+    }
+    /* refresh scroll affordance for the newly shown slide */
+    if (window.requestAnimationFrame){
+      window.requestAnimationFrame(function(){ updateAllSlideScrolls(); });
+    } else {
+      updateAllSlideScrolls();
+    }
+  }
+  /* ---------- internal slide scrolling (lecture mode) ---------- */
+  var scrollTrack = document.getElementById("scrollTrack");
+  var scrollThumb = document.getElementById("scrollThumb");
+  function updateSlideScroll(s){
+    if (!s) return;
+    if (document.body.classList.contains("browse")){
+      s.classList.remove("has-scroll","is-at-bottom");
+      if (scrollTrack) scrollTrack.classList.remove("show");
+      return;
+    }
+    if (s.clientHeight === 0) return; /* hidden slide — no layout yet */
+    var hasScroll = s.scrollHeight > s.clientHeight + 2;
+    var atBottom = !hasScroll || (s.scrollTop + s.clientHeight >= s.scrollHeight - 8);
+    s.classList.toggle("has-scroll", hasScroll);
+    s.classList.toggle("is-at-bottom", atBottom);
+    if (s.classList.contains("active")){
+      if (scrollTrack && scrollThumb){
+        scrollTrack.classList.toggle("show", hasScroll);
+        if (hasScroll){
+          var trackH = scrollTrack.clientHeight;
+          var thumbH = Math.max(28, Math.round(trackH * s.clientHeight / s.scrollHeight));
+          var maxTop = Math.max(0, trackH - thumbH);
+          var frac = (s.scrollHeight - s.clientHeight) > 0 ? s.scrollTop / (s.scrollHeight - s.clientHeight) : 0;
+          scrollThumb.style.height = thumbH + "px";
+          scrollThumb.style.top = Math.round(frac * maxTop) + "px";
+        }
+      }
+    }
+  }
+  /* custom scrollbar: click the track to page, drag the thumb to scroll the active slide */
+  if (scrollTrack && scrollThumb){
+    var dragState = null;
+    scrollTrack.addEventListener("pointerdown", function(e){
+      var s = slides[cur];
+      if (!s || document.body.classList.contains("browse")) return;
+      var trackRect = scrollTrack.getBoundingClientRect();
+      var thumbRect = scrollThumb.getBoundingClientRect();
+      if (e.clientY < thumbRect.top || e.clientY > thumbRect.bottom){
+        /* track click: page toward the click */
+        var dir = e.clientY < thumbRect.top ? -1 : 1;
+        s.scrollTop += dir * Math.round(s.clientHeight * 0.9);
+        e.preventDefault();
+        return;
+      }
+      dragState = { startY: e.clientY, startTop: s.scrollTop, trackH: trackRect.height, thumbH: thumbRect.height };
+      if (scrollTrack.setPointerCapture) { try { scrollTrack.setPointerCapture(e.pointerId); } catch(err){} }
+      e.preventDefault();
+    });
+    scrollTrack.addEventListener("pointermove", function(e){
+      if (!dragState) return;
+      var s = slides[cur];
+      if (!s) return;
+      var range = Math.max(1, dragState.trackH - dragState.thumbH);
+      var scrollRange = Math.max(0, s.scrollHeight - s.clientHeight);
+      s.scrollTop = dragState.startTop + (e.clientY - dragState.startY) / range * scrollRange;
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      scrollTrack.addEventListener(ev, function(){ dragState = null; });
+    });
+  }
+  function updateAllSlideScrolls(){
+    slides.forEach(function(s){ updateSlideScroll(s); });
+    if (slides[cur]) updateSlideScroll(slides[cur]);
+  }
+  /* legacy name kept for the quiz code below */
+  function updateAllQuizScrolls(){ updateAllSlideScrolls(); }
+  function updateQuizWrap(){ updateAllSlideScrolls(); }
+  slides.forEach(function(s){
+    /* focusable, so mouse wheel / touch / arrow keys scroll it when it overflows */
+    s.setAttribute("tabindex","0");
+    s.addEventListener("scroll", function(){ updateSlideScroll(s); }, {passive:true});
+  });
+  document.addEventListener("click", function(){
+    /* dynamic content (quiz feedback, stepper, simulators) can change a slide's height */
+    if (window.requestAnimationFrame){ window.requestAnimationFrame(function(){ updateAllSlideScrolls(); }); }
+  });
+  function next(){ show(cur+1); }
+  function prev(){ show(cur-1); }
+  nextBtn.addEventListener("click", next);
+  prevBtn.addEventListener("click", prev);
+
+  /* overlays */
+  var menuOverlay = document.getElementById("menuOverlay");
+  var ovOverlay = document.getElementById("ovOverlay");
+  function closeOverlays(){ menuOverlay.classList.remove("open"); ovOverlay.classList.remove("open"); }
+  document.getElementById("menuBtn").addEventListener("click", function(){ ovOverlay.classList.remove("open"); menuOverlay.classList.toggle("open"); });
+  document.getElementById("ovBtn").addEventListener("click", function(){ menuOverlay.classList.remove("open"); buildOverview(); ovOverlay.classList.toggle("open"); });
+  document.getElementById("menuClose").addEventListener("click", closeOverlays);
+  document.getElementById("ovClose").addEventListener("click", closeOverlays);
+  [menuOverlay, ovOverlay].forEach(function(o){ o.addEventListener("click", function(e){ if (e.target===o) closeOverlays(); }); });
+
+  /* section menu */
+  var menuList = document.getElementById("menuList");
+  var seen = {};
+  slides.forEach(function(s, i){
+    var sec = s.getAttribute("data-section");
+    if (sec && !seen[sec]){
+      seen[sec] = true;
+      var b = document.createElement("button");
+      b.className = "sectbtn"; b.textContent = sec + "  —  screen " + (i+1);
+      b.addEventListener("click", function(){ closeOverlays(); show(i); });
+      menuList.appendChild(b);
+    }
+  });
+  function buildOverview(){
+    var grid = document.getElementById("ovGrid");
+    grid.innerHTML = "";
+    slides.forEach(function(s, i){
+      var h = s.querySelector("h1,h2");
+      var b = document.createElement("button");
+      b.className = "ovcell" + (i===cur ? " cur" : "");
+      b.innerHTML = '<span class="n">' + (i+1) + '.</span> ' + (h ? h.textContent : s.getAttribute("data-slug"));
+      b.addEventListener("click", function(){ closeOverlays(); show(i); });
+      grid.appendChild(b);
+    });
+  }
+
+  /* browse toggle */
+  var browseBtn = document.getElementById("browseBtn");
+  browseBtn.addEventListener("click", function(){
+    var on = document.body.classList.toggle("browse");
+    browseBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    browseBtn.textContent = on ? "Lecture mode" : "Browse mode";
+    if (!on) show(cur, false); else { slides[cur].scrollIntoView({block:"start"}); if (scrollTrack) scrollTrack.classList.remove("show"); }
+  });
+
+  /* fullscreen */
+  document.getElementById("fsBtn").addEventListener("click", function(){
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  });
+
+  /* keyboard */
+  document.addEventListener("keydown", function(e){
+    if (e.target && (e.target.tagName==="INPUT" || e.target.tagName==="SELECT" || e.target.tagName==="TEXTAREA")) return;
+    if (e.key==="Escape"){ closeOverlays(); return; }
+    /* inside a quiz scroll region, let scroll keys scroll the questions instead of advancing the deck */
+    var inQuizScroll = e.target && e.target.closest && e.target.closest(".quiz-scroll");
+    if (inQuizScroll && (e.key===" " || e.key==="PageDown" || e.key==="PageUp" || e.key==="ArrowDown" || e.key==="ArrowUp")){
+      return;
+    }
+    /* when the slide itself is focused and can still scroll that way, scroll it instead of changing slides */
+    var targetSlide = (e.target && e.target.classList && e.target.classList.contains("slide")) ? e.target : null;
+    if (targetSlide && !document.body.classList.contains("browse")){
+      var canDown = targetSlide.scrollTop + targetSlide.clientHeight < targetSlide.scrollHeight - 2;
+      var canUp = targetSlide.scrollTop > 2;
+      if ((e.key==="PageDown" || e.key===" ") && canDown) return;
+      if (e.key==="PageUp" && canUp) return;
+      if (e.key==="Home" && canUp) return;
+      if (e.key==="End" && canDown) return;
+    }
+    if (menuOverlay.classList.contains("open") || ovOverlay.classList.contains("open")) return;
+    if (document.body.classList.contains("browse")) return;
+    switch(e.key){
+      case "ArrowRight": case "PageDown": next(); e.preventDefault(); break;
+      case " ": next(); e.preventDefault(); break;
+      case "ArrowLeft": case "PageUp": prev(); e.preventDefault(); break;
+      case "Home": show(0); e.preventDefault(); break;
+      case "End": show(total-1); e.preventDefault(); break;
+      case "o": case "O": buildOverview(); ovOverlay.classList.add("open"); break;
+    }
+  });
+  window.addEventListener("hashchange", function(){ show(fromHash(), false); });
+
+  /* ---------- ER explorer ---------- */
+  var erInfo = {
+    students: { links:["enrolments"], text: "<strong>Students</strong> — primary key <strong>student_id</strong>. One student has <strong>many Enrolments</strong>: the link is stored on the Enrolments side, as a foreign key. email is a candidate key, protected with UNIQUE." },
+    enrolments: { links:["students","courses"], text: "<strong>Enrolments</strong> — the junction table. Its composite primary key is (student_id, course_id): both columns are also <strong>foreign keys</strong>, one to Students and one to Courses. enrolled_on and grade are facts about the pairing, so they live here." },
+    courses: { links:["enrolments","instructors"], text: "<strong>Courses</strong> — primary key <strong>course_id</strong>. It carries the foreign key <strong>instructor_id</strong>, because the foreign key goes on the “many” side: one instructor teaches many courses. Many Enrolments point back to each course." },
+    instructors: { links:["courses"], text: "<strong>Instructors</strong> — primary key <strong>instructor_id</strong>. One instructor teaches <strong>many Courses</strong>; the link itself is stored in Courses.instructor_id, not here. An instructor can exist before teaching anything." }
+  };
+  var erBtns = document.querySelectorAll("[data-er]");
+  var erExplain = document.getElementById("erExplain");
+  erBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.getAttribute("data-er");
+      erBtns.forEach(function(b){
+        var k = b.getAttribute("data-er");
+        b.classList.toggle("sel", k===key);
+        b.classList.toggle("linked", erInfo[key].links.indexOf(k)>=0);
+        b.setAttribute("aria-pressed", k===key ? "true" : "false");
+      });
+      erExplain.innerHTML = "<p style='margin:0'>" + erInfo[key].text + "</p>";
+    });
+  });
+
+  /* ---------- Anomaly simulator ---------- */
+  var anomMsg = document.getElementById("anomMsg");
+  function anomShow(html, ok){
+    anomMsg.innerHTML = html;
+    anomMsg.className = "feedback show " + (ok ? "ok" : "no");
+  }
+  var anomUpdated = false;
+  document.getElementById("anomUpdate").addEventListener("click", function(){
+    if (anomUpdated) return;
+    anomUpdated = true;
+    var cells = document.querySelectorAll(".young-email");
+    cells[0].textContent = "young.new@example.edu";
+    for (var i=1;i<cells.length;i++){ cells[i].closest("tr").classList.add("stale"); }
+    anomShow("<strong>Update anomaly.</strong> Row 1 now says young.new@example.edu, but rows 2 and 3 still say young@example.edu — highlighted in red. The database now contradicts itself about one fact. In a normalized design the email lives in <strong>one row of Instructors</strong>, so one update fixes it everywhere.", false);
+  });
+  document.getElementById("anomInsert").addEventListener("click", function(){
+    anomShow("<strong>Insertion anomaly.</strong> There is nowhere to put a new course: this table only has rows when a student enrols. A course with no students yet cannot be recorded. In the normalized design, Courses is its own table — a course exists before anyone enrols.", false);
+  });
+  document.getElementById("anomDelete").addEventListener("click", function(){
+    var row = document.getElementById("anomBenRow");
+    if (row) row.style.display = "none";
+    anomShow("<strong>Deletion anomaly.</strong> Ben's row is gone — and with it went the only record that Course 610 exists and that Dr. Feldman teaches it. Deleting an enrolment deleted a course and an instructor. Normalized tables keep each subject in its own table, so deleting an enrolment deletes only the enrolment.", false);
+  });
+  document.getElementById("anomReset").addEventListener("click", function(){
+    anomUpdated = false;
+    document.querySelectorAll(".young-email").forEach(function(c){ c.textContent = "young@example.edu"; });
+    document.querySelectorAll("#anomTable tr").forEach(function(r){ r.classList.remove("stale"); r.style.display = ""; });
+    anomMsg.className = "feedback"; anomMsg.innerHTML = "";
+  });
+
+  /* ---------- Normalization stepper ---------- */
+  var nfSteps = [
+    { t:"1NF — one value per cell", r:"Rule: every cell contains a single, atomic value; no lists or repeating groups.",
+      before:"<table class='tbl'><tr><th>student</th><th>courses (list)</th></tr><tr><td>Ana Ruiz</td><td>Course 754, Course 610</td></tr><tr><td>Ben Osei</td><td>Course 754</td></tr></table>",
+      after:"<table class='tbl'><tr><th>student_id</th><th>course_id</th><th>student</th></tr><tr><td>101</td><td>754</td><td>Ana Ruiz</td></tr><tr><td>101</td><td>610</td><td>Ana Ruiz</td></tr><tr><td>102</td><td>754</td><td>Ben Osei</td></tr></table>",
+      check:"The list cell is gone: 2 values in one cell became 2 rows. Values can now be searched, counted, sorted and joined." },
+    { t:"2NF — depend on the whole key", r:"Rule: every non-key column depends on the whole primary key, not on part of it.",
+      before:"<table class='tbl'><tr><th>student_id</th><th>course_id</th><th>student</th><th>email</th></tr><tr><td>101</td><td>754</td><td>Ana Ruiz</td><td>ana@example.edu</td></tr><tr><td>101</td><td>610</td><td>Ana Ruiz</td><td>ana@example.edu</td></tr></table><p class='small'>email depends only on student_id — half the key — so it is stored twice.</p>",
+      after:"<table class='tbl'><tr><th colspan='3'>Students</th></tr><tr><td>101</td><td>Ana Ruiz</td><td>ana@example.edu</td></tr></table><table class='tbl'><tr><th colspan='2'>Enrolments (keys only, so far)</th></tr><tr><td>101</td><td>754</td></tr><tr><td>101</td><td>610</td></tr></table>",
+      check:"Ana's email now appears exactly once. Change it in Students and every report sees the new value." },
+    { t:"3NF — nothing but the key", r:"Rule: no non-key column depends on another non-key column (no transitive dependencies).",
+      before:"<table class='tbl'><tr><th>course_id</th><th>instructor</th><th>instructor_email</th></tr><tr><td>754</td><td>Dr. Young</td><td>young@example.edu</td></tr><tr><td>610</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr></table><p class='small'>instructor_email depends on instructor, which depends on course_id.</p>",
+      after:"<table class='tbl'><tr><th colspan='3'>Courses</th></tr><tr><td>754</td><td>Interactive Design</td><td>instructor_id: Y1</td></tr></table><table class='tbl'><tr><th colspan='3'>Instructors</th></tr><tr><td>Y1</td><td>Dr. Young</td><td>young@example.edu</td></tr><tr><td>F1</td><td>Dr. Feldman</td><td>feldman@example.edu</td></tr></table>",
+      check:"The instructor's email is stored once, in Instructors. Join the tables when a report needs it." },
+    { t:"BCNF — every determinant is a candidate key", r:"Rule: for every functional dependency, the determinant is a candidate key.",
+      before:"<table class='tbl'><tr><th>student</th><th>subject</th><th>instructor</th></tr><tr><td>Ana</td><td>Databases</td><td>Dr. Young</td></tr><tr><td>Ben</td><td>Databases</td><td>Dr. Young</td></tr></table><p class='small'>instructor determines subject, but instructor is not a candidate key.</p>",
+      after:"<table class='tbl'><tr><th colspan='2'>Teaches</th></tr><tr><td>Dr. Young</td><td>Databases</td></tr><tr><td>Dr. Park</td><td>Typography</td></tr></table><table class='tbl'><tr><th colspan='2'>Takes</th></tr><tr><td>Ana</td><td>Dr. Young</td></tr><tr><td>Ben</td><td>Dr. Young</td></tr></table>",
+      check:"“Dr. Young teaches Databases” went from one copy per student to exactly one row, in Teaches." },
+    { t:"4NF — independent lists do not share a table", r:"Rule: no two independent lists about the same key share a table.",
+      before:"<table class='tbl'><tr><th>course</th><th>textbook</th><th>room</th></tr><tr><td>Course 754</td><td>About Face</td><td>Studio A</td></tr><tr><td>Course 754</td><td>About Face</td><td>Studio B</td></tr><tr><td>Course 754</td><td>Designing Interfaces</td><td>Studio A</td></tr><tr><td>Course 754</td><td>Designing Interfaces</td><td>Studio B</td></tr><tr><td>Course 754</td><td>Don't Make Me Think</td><td>Studio A</td></tr><tr><td>Course 754</td><td>Don't Make Me Think</td><td>Studio B</td></tr></table>",
+      after:"<table class='tbl'><tr><th colspan='2'>CourseTextbooks — 3 rows</th></tr><tr><td>Course 754</td><td>About Face</td></tr><tr><td>Course 754</td><td>Designing Interfaces</td></tr><tr><td>Course 754</td><td>Don't Make Me Think</td></tr></table><table class='tbl'><tr><th colspan='2'>CourseRooms — 2 rows</th></tr><tr><td>Course 754</td><td>Studio A</td></tr><tr><td>Course 754</td><td>Studio B</td></tr></table>",
+      check:"Multiply-back check: 3 textbooks × 2 rooms = 6 — exactly the 6 rows the combined table needed. The split tables contain 3 + 2 = 5 rows, and joining them rebuilds all 6 pairings." },
+    { t:"5NF — no lossless split remains", r:"Rule: the table cannot be split into smaller tables that join back losslessly, beyond what the keys require.",
+      before:"<table class='tbl'><tr><th>instructor</th><th>subject</th><th>software</th></tr><tr><td>Dr. Young</td><td>Databases</td><td>PostgreSQL</td></tr><tr><td>Dr. Young</td><td>Databases</td><td>SQLite</td></tr><tr><td>Dr. Park</td><td>Typography</td><td>Figma</td></tr><tr><td>Dr. Park</td><td>Databases</td><td>PostgreSQL</td></tr></table>",
+      after:"<table class='tbl'><tr><th colspan='2'>Teaches</th></tr><tr><td>Dr. Young</td><td>Databases</td></tr><tr><td>Dr. Park</td><td>Typography</td></tr><tr><td>Dr. Park</td><td>Databases</td></tr></table><table class='tbl'><tr><th colspan='2'>SubjectSoftware</th></tr><tr><td>Databases</td><td>PostgreSQL</td></tr><tr><td>Databases</td><td>SQLite</td></tr><tr><td>Typography</td><td>Figma</td></tr></table><table class='tbl'><tr><th colspan='2'>CertifiedIn</th></tr><tr><td>Dr. Young</td><td>PostgreSQL</td></tr><tr><td>Dr. Young</td><td>SQLite</td></tr><tr><td>Dr. Park</td><td>Figma</td></tr><tr><td>Dr. Park</td><td>PostgreSQL</td></tr></table>",
+      check:"Join-rebuild check: joining Teaches, SubjectSoftware and CertifiedIn returns exactly the original 4 rows. Dr. Park / Databases / SQLite does not appear — Dr. Park teaches Databases and Databases uses SQLite, but Dr. Park is not certified in SQLite, so the triple is not supported by all three pairings." }
+  ];
+  var nfIdx = 0, nfAfter = false;
+  var nfShort = ["1NF","2NF","3NF","BCNF","4NF","5NF"];
+  var nfTitle = document.getElementById("nfTitle"), nfRule = document.getElementById("nfRule"),
+      nfTables = document.getElementById("nfTables"),
+      nfBeforeBtn = document.getElementById("nfBefore"), nfAfterBtn = document.getElementById("nfAfterBtn"),
+      nfCaption = document.getElementById("nfCaption"),
+      nfMsg = document.getElementById("nfMsg");
+  function nfRender(){
+    var s = nfSteps[nfIdx];
+    nfTitle.textContent = s.t;
+    nfRule.textContent = s.r;
+    nfTables.innerHTML = nfAfter ? s.after : s.before;
+    /* The caption always names the state of the table on screen, so the
+       highlighted form never appears to label the violating (Before) table. */
+    nfCaption.textContent = nfAfter
+      ? "After " + nfShort[nfIdx] + " — rule satisfied"
+      : "Before " + nfShort[nfIdx] + " — breaks the rule";
+    nfCaption.className = "nf-caption " + (nfAfter ? "after" : "before");
+    nfBeforeBtn.setAttribute("aria-pressed", nfAfter ? "false" : "true");
+    nfAfterBtn.setAttribute("aria-pressed", nfAfter ? "true" : "false");
+    document.querySelectorAll(".nf-step-btn").forEach(function(b, j){
+      b.style.background = j===nfIdx ? "var(--navy)" : "";
+      b.style.color = j===nfIdx ? "#fff" : "";
+      b.setAttribute("aria-pressed", j===nfIdx ? "true" : "false");
+    });
+    nfMsg.className = "feedback"; nfMsg.innerHTML = "";
+  }
+  document.querySelectorAll(".nf-step-btn").forEach(function(b){
+    b.addEventListener("click", function(){ nfIdx = parseInt(b.getAttribute("data-nf"),10); nfRender(); });
+  });
+  nfBeforeBtn.addEventListener("click", function(){ nfAfter = false; nfRender(); });
+  nfAfterBtn.addEventListener("click", function(){ nfAfter = true; nfRender(); });
+  document.getElementById("nfCheck").addEventListener("click", function(){
+    if (nfAfter){
+      nfMsg.innerHTML = "<strong>Check — this After table passes " + nfShort[nfIdx] + ".</strong> " + nfSteps[nfIdx].check;
+      nfMsg.className = "feedback show ok";
+    } else {
+      nfMsg.innerHTML = "<strong>Check — this Before table fails " + nfShort[nfIdx] + ".</strong> It is the table <em>before</em> the rule is applied. Switch to <strong>After</strong> to see the fixed version. " + nfSteps[nfIdx].check;
+      nfMsg.className = "feedback show no";
+    }
+  });
+  nfRender();
+
+  /* ---------- Platform chooser ---------- */
+  var chState = {};
+  var chOut = document.getElementById("chooserOut");
+  document.querySelectorAll(".ch-opt").forEach(function(b){
+    b.addEventListener("click", function(){
+      var q = b.getAttribute("data-q");
+      chState[q] = b.getAttribute("data-v");
+      document.querySelectorAll('.ch-opt[data-q="'+q+'"]').forEach(function(x){
+        x.style.background = x===b ? "var(--teal)" : "";
+        x.style.color = x===b ? "#fff" : "";
+      });
+      chRecommend();
+    });
+  });
+  function chRecommend(){
+    if (!chState.path || !chState.rel || !chState.own){ return; }
+    var msg;
+    if (chState.path === "replit"){
+      msg = chState.own === "own"
+        ? "<strong>Recommended: Replit with your own PostgreSQL.</strong> Replit's built-in managed PostgreSQL is its default; if the database must stay in your own account after handover, connect your own Supabase or Neon project instead."
+        : "<strong>Recommended: Replit's built-in managed PostgreSQL.</strong> Separate development and production databases, automatic migrations, and the schema in shared/schema.ts.";
+    } else if (chState.path === "antigravity"){
+      if (chState.rel === "yes"){
+        msg = chState.own === "own"
+          ? "<strong>Recommended: Antigravity with Cloud SQL direct.</strong> Your user stories need joins, constraints and cross-table reports, so choose relational: a Cloud SQL PostgreSQL or MySQL database in your own Google Cloud project stays with you. Firebase SQL Connect is the managed alternative."
+          : "<strong>Recommended: Antigravity with Firebase SQL Connect.</strong> Managed PostgreSQL on Cloud SQL, defined through a GraphQL schema, with Firebase Authentication for access — relational, without operating a database yourself.";
+      } else {
+        msg = "<strong>Recommended: Antigravity with Firestore and Firebase Authentication.</strong> Your records are read whole and do not need joins, so the document store fits: design each document around the app's access patterns, and write security rules for who may read and write each document.";
+      }
+    } else if (chState.path === "lovable"){
+      msg = chState.rel === "yes"
+        ? "<strong>Recommended: Lovable Cloud.</strong> Its built-in backend is PostgreSQL (Supabase foundation) with authentication, storage and realtime" + (chState.own === "own" ? "; connect your own Supabase project if the database must stay in your own account." : ".")
+        : "<strong>Recommended: Lovable Cloud, modelled relationally.</strong> Lovable's backend is PostgreSQL even when records are mostly read whole — keep the tables normalized so later reports stay possible.";
+    } else {
+      msg = chState.rel === "yes"
+        ? "<strong>Recommended: Claude Code with PostgreSQL.</strong> Claude Code brings no database of its own, so connect PostgreSQL (Supabase or Neon)" + (chState.own === "own" ? " in your own account, so the database stays with you." : " and let the agent generate the schema and migrations for review.")
+        : "<strong>Recommended: Claude Code with the store that fits the shape.</strong> Claude Code brings no database of its own: connect Firestore for documents read whole, or PostgreSQL if the shape may grow relationships later.";
+    }
+    chOut.innerHTML = "<p style='margin:0'>" + msg + "</p>";
+  }
+
+  /* ---------- Shape switcher ---------- */
+  var shapePanels = { doc:"shapeDoc", kv:"shapeKv", table:"shapeTable" };
+  document.querySelectorAll("[data-shape]").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll("[data-shape]").forEach(function(t){ t.setAttribute("aria-selected", t===tab ? "true" : "false"); });
+      Object.keys(shapePanels).forEach(function(k){
+        document.getElementById(shapePanels[k]).hidden = (k !== tab.getAttribute("data-shape"));
+      });
+    });
+  });
+
+  /* ---------- SQL playground ---------- */
+  var dbStudents = [
+    {student_id:101, first_name:"Ana", last_name:"Ruiz", email:"ana@example.edu"},
+    {student_id:102, first_name:"Ben", last_name:"Osei", email:"ben@example.edu"},
+    {student_id:103, first_name:"Cleo", last_name:"Park", email:"cleo@example.edu"}
+  ];
+  var dbCourses = [
+    {course_id:754, title:"Interactive Design", instructor_id:"Y1"},
+    {course_id:610, title:"Physical Computing", instructor_id:"F1"}
+  ];
+  var dbEnrolments = [
+    {student_id:101, course_id:754, grade:"A"},
+    {student_id:102, course_id:754, grade:"A"},
+    {student_id:101, course_id:610, grade:"B"}
+  ];
+  var sqlText = document.getElementById("sqlText"), sqlResult = document.getElementById("sqlResult");
+  function renderTable(cols, rows, note){
+    var h = "<table class='tbl'><tr>" + cols.map(function(c){ return "<th>"+c+"</th>"; }).join("") + "</tr>";
+    rows.forEach(function(r){ h += "<tr>" + r.map(function(v){ return "<td>"+v+"</td>"; }).join("") + "</tr>"; });
+    h += "</table><p class='small'>" + rows.length + " row(s) matched. " + (note||"") + "</p>";
+    sqlResult.innerHTML = h;
+  }
+  function runQuery(kind){
+    var inst = document.getElementById("sqlInstructor").value;
+    var course = parseInt(document.getElementById("sqlCourse").value, 10);
+    var grade = document.getElementById("sqlGrade").value;
+    if (kind === "all"){
+      sqlText.textContent = "SELECT student_id, first_name, last_name, email\nFROM Students;";
+      renderTable(["student_id","first_name","last_name","email"],
+        dbStudents.map(function(s){ return [s.student_id, s.first_name, s.last_name, s.email]; }),
+        "No WHERE clause, so every row in Students matches.");
+    } else if (kind === "where"){
+      sqlText.textContent = "SELECT course_id, title, instructor_id\nFROM Courses\nWHERE instructor_id = $1;   -- parameter $1 = '" + inst + "'";
+      var rows = dbCourses.filter(function(c){ return c.instructor_id===inst; })
+        .map(function(c){ return [c.course_id, c.title, c.instructor_id]; });
+      renderTable(["course_id","title","instructor_id"], rows,
+        "Only rows where instructor_id equals the parameter match.");
+    } else if (kind === "join"){
+      sqlText.textContent = "SELECT s.last_name, s.first_name, e.grade\nFROM Enrolments e\nJOIN Students s ON s.student_id = e.student_id\nWHERE e.course_id = $1" + (grade ? " AND e.grade = $2" : "") + "\nORDER BY s.last_name;   -- $1 = " + course + (grade ? ", $2 = '" + grade + "'" : "");
+      var rows = dbEnrolments.filter(function(e){ return e.course_id===course && (!grade || e.grade===grade); })
+        .map(function(e){
+          var s = dbStudents.filter(function(x){ return x.student_id===e.student_id; })[0];
+          return [s.last_name, s.first_name, e.grade, s.last_name];
+        }).sort(function(a,b){ return a[3] < b[3] ? -1 : 1; })
+        .map(function(r){ return [r[0], r[1], r[2]]; });
+      renderTable(["last_name","first_name","grade"], rows,
+        "Enrolments rows matched to Students rows by student_id — the JOIN matches rows using the foreign key values.");
+    } else if (kind === "group"){
+      sqlText.textContent = "SELECT course_id, COUNT(*) AS n\nFROM Enrolments\nGROUP BY course_id;";
+      var counts = {};
+      dbEnrolments.forEach(function(e){ counts[e.course_id] = (counts[e.course_id]||0)+1; });
+      renderTable(["course_id","n"],
+        Object.keys(counts).map(function(k){ return [k, counts[k]]; }),
+        "Rows are grouped by course_id first, then COUNT(*) is calculated once per group.");
+    }
+  }
+  document.querySelectorAll(".sqlpreset").forEach(function(b){
+    b.addEventListener("click", function(){ runQuery(b.getAttribute("data-q")); });
+  });
+  ["sqlInstructor","sqlCourse","sqlGrade"].forEach(function(id){
+    document.getElementById(id).addEventListener("change", function(){
+      var active = document.querySelector(".sqlpreset.activeq");
+      if (active) runQuery(active.getAttribute("data-q"));
+    });
+  });
+  document.querySelectorAll(".sqlpreset").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".sqlpreset").forEach(function(x){ x.classList.remove("activeq"); });
+      b.classList.add("activeq");
+    });
+  });
+  /* show a result immediately, so the query and its output are both on
+     screen before the first selection is made */
+  var sqlFirst = document.querySelector('.sqlpreset[data-q="all"]');
+  if (sqlFirst){ sqlFirst.classList.add("activeq"); runQuery("all"); }
+
+  /* ---------- Prompt builder meter ---------- */
+  var bchks = document.querySelectorAll(".bchk");
+  var meterFill = document.getElementById("meterFill"), meterText = document.getElementById("meterText"), meterHint = document.getElementById("meterHint");
+  function meterUpdate(){
+    var n = 0; bchks.forEach(function(c){ if (c.checked) n++; });
+    meterFill.style.width = (n/bchks.length*100) + "%";
+    meterText.textContent = n + " of " + bchks.length + " specified";
+    meterHint.textContent = n===bchks.length ? "— complete. Nothing structural is left for the platform to guess."
+      : n===0 ? "— tick what your draft prompt already covers."
+      : "— " + (bchks.length-n) + " item(s) left for the platform to guess.";
+  }
+  bchks.forEach(function(c){ c.addEventListener("change", meterUpdate); });
+  meterUpdate();
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".copybtn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      var fb = btn.parentElement.querySelector(".copyfb");
+      function done(ok){ if (fb) fb.textContent = ok ? "Copied — paste it into your platform and replace the [bracketed] parts." : "Copy failed — select the text in the panel and copy it manually."; }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(el.textContent).then(function(){ done(true); }, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        try {
+          var range = document.createRange(); range.selectNodeContents(el);
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          done(document.execCommand("copy"));
+          sel.removeAllRanges();
+        } catch(e){ done(false); }
+      }
+    });
+  });
+
+  /* ---------- Quiz scroll regions ---------- */
+  document.querySelectorAll(".quiz-scroll").forEach(function(sc){
+    sc.addEventListener("scroll", function(){
+      var wrap = sc.closest(".quiz-scroll-wrap");
+      updateQuizWrap(wrap);
+    }, {passive:true});
+  });
+  window.addEventListener("resize", function(){ updateAllQuizScrolls(); });
+
+  /* ---------- Quizzes ---------- */
+  document.querySelectorAll("[data-quiz]").forEach(function(q){
+    var fb = q.querySelector(".quizfb");
+    q.querySelectorAll(".quizopt").forEach(function(opt){
+      opt.addEventListener("click", function(){
+        var right = opt.hasAttribute("data-correct");
+        q.querySelectorAll(".quizopt").forEach(function(o){ o.classList.remove("right","wrong"); });
+        opt.classList.add(right ? "right" : "wrong");
+        if (right){
+          fb.innerHTML = "<strong>Correct.</strong> " + opt.textContent;
+          fb.className = "feedback quizfb show ok";
+        } else {
+          fb.innerHTML = "<strong>Not quite.</strong> Try another answer — the explanation appears with the correct one.";
+          fb.className = "feedback quizfb show no";
+        }
+        var wrap = q.closest(".quiz-scroll-wrap");
+        if (wrap && window.requestAnimationFrame){ window.requestAnimationFrame(function(){ updateQuizWrap(wrap); }); }
+      });
+    });
+  });
+
+  show(fromHash(), false);
+})();
+</script>
+</body>
+</html>

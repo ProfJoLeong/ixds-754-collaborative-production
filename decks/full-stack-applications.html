@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Full-Stack Applications Primer</title>
+<style>
+:root{
+  --navy:#0f2a44; --navy2:#163a5c; --teal:#0e7c7b; --teal-dark:#0a5e5d; --mustard:#e3b505; --mustard-dark:#9a7b02;
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef3f6; --ink:#17242f; --muted:#52606d; --line:#d3dde3;
+  --good:#157347; --bad:#b42318; --code-bg:#0f2a44; --code-ink:#e8f0f2;
+  --topbar-h:52px; --botbar-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1620; --surface:#15222f; --surface2:#1b2c3d; --ink:#e9eff3; --muted:#a9bcc9; --line:#2c4256; --code-bg:#08131f; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+button,[role="button"],select,summary,input,textarea{font:inherit}
+button{min-height:40px;cursor:pointer}
+a{color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ a{color:#5ec8c7} }
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--surface2);padding:.08em .35em;border-radius:4px}
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;z-index:60}
+.topbar .brand{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand span{color:var(--mustard)}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+.tbtn[aria-pressed="true"]{background:var(--mustard);color:#14202b;border-color:var(--mustard);font-weight:700}
+.topbar .spacer{flex:1}
+#progressWrap{position:fixed;top:var(--topbar-h);left:0;right:0;height:5px;background:var(--line);z-index:59}
+#progressBar{height:100%;background:var(--teal);width:0%;transition:width .25s ease}
+/* ---------- Bottom bar ---------- */
+.botbar{position:fixed;left:0;right:0;bottom:0;min-height:var(--botbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:60}
+.nbtn{background:var(--teal);border:none;color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;min-height:42px}
+.nbtn:disabled{opacity:.4;cursor:default}
+.nbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4);font-weight:600}
+#counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+#slideTitleBar{flex:1;text-align:center;font-size:.85rem;color:#cfe0ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- Deck / slides ---------- */
+#deck{padding-top:calc(var(--topbar-h) + 5px);padding-bottom:calc(var(--botbar-h) + 14px)}
+.slide{display:none;max-width:1180px;margin:0 auto;padding:10px 14px 6px}
+.slide.active{display:block}
+.slide-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(15,42,68,.08);display:flex;flex-direction:column;overflow:hidden}
+body.lecture .slide-card{height:calc(100dvh - var(--topbar-h) - var(--botbar-h) - 34px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--teal) var(--surface2)}
+.slide-card::-webkit-scrollbar{width:10px}.slide-card::-webkit-scrollbar-thumb{background:var(--teal);border-radius:6px}.slide-card::-webkit-scrollbar-track{background:var(--surface2)}
+.plat-row{flex-wrap:nowrap}.plat-row .ibtn{flex:1 1 0;text-align:center}
+@media (max-width:760px){.plat-row{flex-wrap:wrap}.plat-row .ibtn{flex:1 1 40%}}
+.ibtn{padding:7px 10px}.jstep{padding:8px}.detailbox{min-height:0;padding:10px 12px}pre{padding:10px 12px}
+body.browse .slide{display:block;margin-bottom:22px}
+body.browse .slide-card{height:auto}
+.slide h1{font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15;margin:4px 22px 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h1{color:#fff} }
+.slide h2{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.2;margin:16px 22px 8px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h2{color:#fff} }
+.slide h3{font-size:1.02rem;margin:14px 0 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h3{color:#dbe7ee} }
+.lede{margin:0 22px 10px;color:var(--muted);font-size:1.02rem;max-width:62ch}
+.slide-body{padding:2px 22px 22px;overflow:visible;flex:none;position:relative}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.3em}
+li{margin-bottom:4px}
+.small{font-size:.88rem;color:var(--muted)}
+.callout{border-left:5px solid var(--mustard);background:#fdf6d8;color:#3d3405;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:.95rem}
+@media (prefers-color-scheme: dark){ .callout{background:#2e2a10;color:#f2e6ae} }
+.callout.teal{border-left-color:var(--teal);background:var(--surface2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){ .grid2,.grid3{grid-template-columns:1fr} }
+.panel{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0 14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-size:.85rem}
+tr:nth-child(even) td{background:var(--surface2)}
+.badge{display:inline-block;background:var(--mustard);color:#241d00;font-weight:800;font-size:.68rem;padding:2px 7px;border-radius:999px;vertical-align:middle;letter-spacing:.03em}
+.chip{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.8rem;margin:2px 2px 2px 0}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.82rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+.tree{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;white-space:pre;line-height:1.6}
+/* cover */
+.cover-hero{background:var(--navy);color:#fff;border-radius:0;padding:34px 26px 26px}
+.cover-hero h1{color:#fff;margin:0 0 8px;font-size:clamp(1.9rem,5vw,3rem)}
+.cover-hero p{color:#cfe0ea;max-width:64ch}
+.cover-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cover-links a{display:inline-flex;align-items:center;min-height:40px;padding:7px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;color:#fff;font-size:.88rem;font-weight:600;text-decoration:none}
+.cover-links a:hover{background:rgba(255,255,255,.12);border-color:var(--mustard)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 22px 22px}
+@media (max-width:760px){ .statgrid{grid-template-columns:1fr 1fr} }
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.7rem;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ .stat b{color:#5ec8c7} }
+/* interactive */
+.ibtn{background:var(--surface);border:2px solid var(--teal);color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:600;text-align:left}
+.ibtn:hover{background:var(--surface2)}
+.ibtn[aria-pressed="true"],.ibtn.sel{background:var(--teal);color:#fff}
+.ibtnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.detailbox{border:2px solid var(--teal);border-radius:12px;padding:14px 16px;background:var(--surface);min-height:90px}
+.detailbox h3{margin-top:0;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ .detailbox h3{color:#5ec8c7} }
+.journey{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.jstep{flex:1 1 120px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);text-align:center;font-weight:700;font-size:.88rem}
+.jstep small{display:block;font-weight:400;color:var(--muted)}
+.jstep.sel{border-color:var(--mustard);background:#fdf6d8;color:#3d3405}
+@media (prefers-color-scheme: dark){ .jstep.sel{background:#2e2a10;color:#f2e6ae} }
+.quiz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--surface)}
+.quiz p.q{font-weight:700;margin-bottom:8px}
+.qopts{display:grid;gap:8px}
+.qopt{background:var(--surface2);border:2px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-weight:600;width:100%}
+.qopt.correct{border-color:var(--good);background:#e6f4ec}
+.qopt.wrong{border-color:var(--bad);background:#fdecea}
+.feedback{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface2);font-size:.92rem}
+.feedback.show{display:block}
+.copybtn{background:var(--mustard);border:none;color:#241d00;font-weight:800;border-radius:8px;padding:8px 14px;min-height:40px}
+.copybtn:active{transform:translateY(1px)}
+.gotobtn{display:inline-block;background:var(--teal);color:#fff !important;font-weight:700;border-radius:8px;padding:9px 14px;min-height:40px;text-decoration:none;line-height:1.3}
+.gotobtn:hover{background:var(--teal-dark)}
+label.f{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}
+input[type="text"],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:42px}
+textarea{min-height:64px}
+.meter{height:14px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.meterfill{height:100%;background:var(--teal);width:0%;transition:width .3s ease}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.checkline input{width:22px;height:22px;margin-top:2px;flex:none}
+.eqgrid{display:grid;gap:8px;margin:10px 0}
+.eqgrid.c3{grid-template-columns:repeat(3,1fr)}
+.eqgrid.c4{grid-template-columns:repeat(4,1fr)}
+.eqgrid .jstep{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:96px;width:100%}
+button.jstep{font:inherit;color:inherit;cursor:pointer;background:var(--surface)}
+button.jstep:hover{border-color:var(--teal)}
+.tierbox{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
+.tierbox h3{margin:0 0 4px;text-align:center}
+.tierbox .tiersub{font-size:.78rem;font-weight:700;text-align:center;color:var(--teal-dark);margin-bottom:8px;letter-spacing:.02em}
+@media (prefers-color-scheme: dark){ .tierbox .tiersub{color:#5ec8c7} }
+.tiersubs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiersubs.one{grid-template-columns:1fr}
+.subbox{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;font-weight:700;font-size:.9rem}
+.subbox small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.specgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.specgrid .checkline{padding:4px 0}
+@media (max-width:760px){ .eqgrid.c3,.eqgrid.c4{grid-template-columns:repeat(2,1fr)} .specgrid{grid-template-columns:1fr} }
+/* Slide 3 — journey: 3 rows, 2 boxes per row, one row per tier; short boxes, one-line descriptions */
+.journey-rows{display:grid;gap:8px;margin:8px 0}
+.jrow{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:stretch}
+.jtier{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;font-weight:800;font-size:.84rem;color:var(--navy);line-height:1.2}
+@media (prefers-color-scheme: dark){ .jtier{color:#fff} }
+.jtier span{display:block;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:2px}
+.jpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jpair .jstep{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;padding:6px 10px;line-height:1.25;width:100%}
+.jpair .jstep small{margin-top:2px;font-size:.84rem;line-height:1.25}
+@media (min-width:761px){ .jpair .jstep small{white-space:nowrap} }
+@media (max-width:760px){
+  .jrow{grid-template-columns:1fr;gap:6px}
+  .jtier{flex-direction:row;gap:6px;padding:4px 8px;font-size:.8rem}
+  .jtier span{margin-top:0}
+  .jpair .jstep{min-height:52px;padding:6px 6px;font-size:.82rem}
+  .jpair .jstep small{font-size:.76rem}
+}
+/* Slide 3 — fit heading, tiers, detail and callout on one screen */
+.slide-fit3 h2{margin:10px 18px 4px}
+.slide-fit3 .lede{margin:0 18px 6px;font-size:.98rem;line-height:1.4}
+.slide-fit3 .slide-body{padding:0 18px 12px}
+.slide-fit3 .slide-body>p{margin:0 0 2px}
+.slide-fit3 #journeyDetail{padding:10px 12px;min-height:0}
+.slide-fit3 #journeyDetail h3{margin:0 0 4px;font-size:1rem;line-height:1.25}
+.slide-fit3 #journeyDetail p{margin:0 0 6px;font-size:.94rem;line-height:1.4}
+.slide-fit3 #journeyDetail p:last-child{margin-bottom:0}
+.slide-fit3 #journeyDetail pre{padding:8px 10px;margin:6px 0;font-size:.8rem}
+.slide-fit3 .callout{margin:8px 0 0;padding:8px 12px;font-size:.92rem;line-height:1.4}
+/* Slide 7 — stack in detail: tier rows on the left, three columns on the right spanning the full height of the rows */
+.jpair.one{grid-template-columns:1fr}
+.stack-layout{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:8px;align-items:stretch;margin:8px 0}
+.stack-layout .journey-rows{margin:0}
+.sidecols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sidecol-slot{display:flex}
+.sidecol{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;width:100%;padding:8px 5px;border:2px dashed var(--teal);border-radius:10px;background:var(--surface2);font:inherit;font-weight:700;font-size:.85rem;line-height:1.25;text-align:center;color:inherit;cursor:pointer}
+.sidecol small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;line-height:1.3;margin-top:4px}
+.sidecol:hover{border-color:var(--teal-dark)}
+.sidecol.sel{border-style:solid;border-color:var(--mustard);background:#fdf6d8;color:#3d3405}
+@media (prefers-color-scheme: dark){ .sidecol.sel{background:#2e2a10;color:#f2e6ae} }
+@media (max-width:760px){
+  .stack-layout{grid-template-columns:1fr}
+  .sidecol{min-height:116px}
+}
+/* Slide 7 — fit heading, tier rows with side columns, and detail on one screen */
+.slide-fit7 h2{margin:10px 18px 4px}
+.slide-fit7 .lede{margin:0 18px 6px;font-size:.98rem;line-height:1.4}
+.slide-fit7 .slide-body{padding:0 18px 12px}
+.slide-fit7 .slide-body>p{margin:0 0 2px}
+.slide-fit7 #layerDetail{padding:10px 12px;min-height:0}
+.slide-fit7 #layerDetail h3{margin:0 0 4px;font-size:1rem;line-height:1.25}
+.slide-fit7 #layerDetail p{margin:0 0 6px;font-size:.94rem;line-height:1.4}
+.slide-fit7 #layerDetail p:last-child{margin-bottom:0}
+/* Page 24 — “How a test runs”: fit heading, steps, detail and note on one laptop screen, no scrolling */
+.slide-fit24 h2{margin:10px 18px 4px;font-size:1.45rem;line-height:1.15}
+.slide-fit24 .lede{margin:0 18px 6px;font-size:.96rem;line-height:1.35}
+.slide-fit24 .slide-body{padding:0 18px 12px}
+.slide-fit24 #runSteps{margin:6px 0 8px;gap:6px}
+.slide-fit24 #runSteps .jstep{min-height:62px;padding:6px 8px;font-size:.87rem;line-height:1.25;border-radius:9px}
+.slide-fit24 #runSteps .jstep small{font-size:.79rem;line-height:1.25;margin-top:2px}
+.slide-fit24 #runDetail{padding:9px 12px}
+.slide-fit24 #runDetail h3{margin:0 0 4px;font-size:1rem;line-height:1.25}
+.slide-fit24 #runDetail p,.slide-fit24 #runDetail li{font-size:.93rem;line-height:1.4}
+.slide-fit24 #runDetail p{margin:0}
+.slide-fit24 .fit-note{margin:8px 0 0;font-size:.92rem;line-height:1.35}
+@media (max-height:760px) and (min-width:761px){
+  .slide-fit24 h2{margin-top:8px;font-size:1.35rem}
+  .slide-fit24 #runSteps .jstep{min-height:56px}
+  .slide-fit24 #runDetail{padding:8px 12px}
+}
+@media (max-width:760px){
+  .slide-fit24 h2{margin-left:14px;margin-right:14px}
+  .slide-fit24 .lede{margin-left:14px;margin-right:14px}
+  .slide-fit24 .slide-body{padding-left:14px;padding-right:14px}
+  .slide-fit24 #runSteps .jstep{min-height:58px}
+}
+/* Merged explorers (file types, symptom finder) — compact so buttons, detail, and notes fit one screen */
+.slide-fit-explore h2{margin:10px 18px 4px}
+.slide-fit-explore .lede{margin:0 18px 6px;font-size:.97rem;line-height:1.35}
+.slide-fit-explore .slide-body{padding:0 18px 12px}
+.slide-fit-explore .ibtnrow{gap:6px;margin:6px 0 8px}
+.slide-fit-explore .ibtn{padding:4px 10px;font-size:.86rem;min-height:34px}
+.slide-fit-explore .detailbox{padding:9px 12px;min-height:0}
+.slide-fit-explore .detailbox h3{margin:0 0 3px;font-size:1rem;line-height:1.25}
+.slide-fit-explore .detailbox p{margin:0 0 4px;font-size:.93rem;line-height:1.4}
+.slide-fit-explore .detailbox p:last-child{margin-bottom:0}
+.slide-fit-explore .callout{margin:0;padding:8px 12px;font-size:.9rem;line-height:1.4}
+.slide-fit-explore .grid2{margin-top:8px}
+/* Debugging method — smaller step buttons so steps, detail, and note fit one screen */
+.slide-fit-dbg h2{margin:10px 18px 4px}
+.slide-fit-dbg .lede{margin:0 18px 6px;font-size:.97rem;line-height:1.35}
+.slide-fit-dbg .slide-body{padding:0 18px 12px}
+.slide-fit-dbg #dbgSteps{gap:6px;margin:6px 0 8px}
+.slide-fit-dbg #dbgSteps .jstep{min-height:54px;padding:6px 8px;font-size:.9rem;line-height:1.25}
+.slide-fit-dbg #dbgSteps .jstep small{font-size:.82rem;margin-top:2px}
+.slide-fit-dbg #dbgDetail{padding:9px 12px;min-height:0}
+.slide-fit-dbg #dbgDetail h3{margin:0 0 4px;font-size:1rem;line-height:1.25}
+.slide-fit-dbg #dbgDetail p,.slide-fit-dbg #dbgDetail li{font-size:.94rem;line-height:1.4}
+.slide-fit-dbg #dbgDetail p{margin:0}
+.slide-fit-dbg #dbgDetail ul{margin:0}
+.slide-fit-dbg .callout{margin:8px 0 0;padding:8px 12px;font-size:.92rem;line-height:1.4}
+/* menu + overview overlays */
+.overlay{position:fixed;inset:0;background:rgba(8,19,31,.72);z-index:80;display:none;overflow-y:auto;padding:70px 14px 30px}
+.overlay.open{display:block}
+.sheet{max-width:900px;margin:0 auto;background:var(--surface);border-radius:14px;padding:20px 22px}
+.sheet h2{margin-top:0;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .sheet h2{color:#fff} }
+.menu-list{display:grid;gap:6px}
+.menu-list button{text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ovcard{background:var(--surface2);border:2px solid var(--line);border-radius:10px;padding:12px;text-align:left}
+.ovcard.cur{border-color:var(--mustard)}
+.ovcard b{display:block;font-size:.95rem;margin-bottom:2px}
+.ovcard span{font-size:.78rem;color:var(--muted)}
+.closebtn{float:right;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700}
+.refitem{padding:9px 0;border-bottom:1px solid var(--line)}
+.refitem b{color:var(--navy)}
+@media (prefers-color-scheme: dark){ .refitem b{color:#fff} }
+.refurl{font-size:.82rem;color:var(--muted);word-break:break-all}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+@media (max-width:560px){ .brand-full{display:none} .topbar .brand{display:none} .tbtn{padding:6px 7px;font-size:.78rem} #slideTitleBar{display:none} .slide{padding:8px 8px 4px} .slide-body{padding:2px 14px 18px} .slide h1,.slide h2,.lede{margin-left:14px;margin-right:14px} }
+</style>
+</head>
+<body class="lecture">
+<header class="topbar">
+  <button class="tbtn" id="menuBtn" aria-haspopup="dialog">☰ Sections</button>
+  <div class="brand">Full-Stack Applications <span>Primer</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="modeBtn" aria-pressed="false" title="Toggle browse mode (scroll all screens)">Browse</button>
+  <button class="tbtn" id="ovBtn">Overview</button>
+  <button class="tbtn" id="fsBtn">Fullscreen</button>
+</header>
+<div id="progressWrap" aria-hidden="true"><div id="progressBar"></div></div>
+
+<main id="deck">
+
+<!-- 1 COVER -->
+<section class="slide" data-section="Start" data-title="Cover">
+ <div class="slide-card">
+  <div class="cover-hero">
+    <h1>Full-Stack Applications Primer</h1>
+    <p>How a web app's layers fit together, what each layer uses, which files to open when something breaks, how AI persona agents test an app, and how to prompt a build from a Figma file.</p>
+    <p style="color:#fff;font-weight:600">A full-stack application is not one program. It is several layers, each running in a different place, passing data to the next.</p>
+    <nav class="cover-links" aria-label="Related files">
+      <a href="../index.html">← 10-Week Playbook</a>
+      <a href="../primers/ixds-754-full-stack-applications-primer.pdf">Full-Stack Applications Primer (PDF)</a>
+    </nav>
+  </div>
+  <div class="slide-body">
+   <div class="statgrid" style="padding:0">
+    <div class="stat"><b>3</b>tiers — Presentation, Application, Data — hosting supporting them</div>
+    <div class="stat"><b>27</b>file types, and what each one does</div>
+    <div class="stat"><b>4</b>platforms: Antigravity + Firebase, Replit, Lovable, Claude Code</div>
+    <div class="stat"><b>11</b>free options for testing</div>
+    <div class="stat"><b>8</b>copy-ready templates: the persona prompt + Templates A–G</div>
+    <div class="stat"><b>7</b>personas in the example testing set</div>
+   </div>
+   <p class="small">Arrow keys or spacebar move through the deck. <kbd>O</kbd> or <kbd>Esc</kbd> opens the overview. Browse mode shows the whole deck as one scrolling page.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 CONTENTS -->
+<section class="slide" data-section="Start" data-title="Contents">
+ <div class="slide-card"><h2>Contents</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>The stack itself</h3><ol>
+      <li><b>What full-stack means</b> — how a request passes through the tiers and the response returns</li>
+      <li><b>The layers in detail</b> — each part's job, technologies, and files</li>
+      <li><b>File-type field guide</b> — read the extension, know the layer</li>
+      <li><b>Platform project maps</b> — Antigravity + Firebase, Replit, Lovable, Claude Code</li>
+      <li><b>Debugging by symptom</b> — from what you see to the files to open</li>
+    </ol></div>
+    <div class="panel"><h3>Working with the stack</h3><ol start="6">
+      <li><b>Testing with AI persona agents</b> — DIY browser agents use a real browser</li>
+      <li><b>Prompting a build from Figma</b> — staged prompts and Templates A–G</li>
+      <li><b>Check your understanding</b> — five questions across the primer</li>
+      <li><b>Cheat sheet</b> — layers, symptoms, and status codes</li>
+      <li><b>References</b> — official documentation and videos</li>
+    </ol></div>
+   </div>
+   <div class="callout">Companion reading: the <b>Relational Databases Primer</b> covers the database layer — tables, keys, relationships, and normalisation (organising tables to avoid duplicated data).</div>
+   <div class="callout teal"><b>Compiled December 2026.</b> Standards, tools, platform features, and prices change. For the latest information, check the official documentation listed in <b>References</b> (Section 9) before relying on a version, limit, or price given here.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 JOURNEY -->
+<section class="slide slide-fit3" data-section="1 · What full-stack means" data-title="How a request works">
+ <div class="slide-card"><h2>How a request works</h2>
+  <p class="lede">Full-stack means all the parts: what the user sees, the server that answers, the rules that decide, and the database that remembers. The browser does not connect to the database directly. Each request passes through the tiers in turn, and the answer returns the same way.</p>
+  <div class="slide-body">
+   <p><b>Try it:</b> step through a Save request. The six boxes are grouped by tier: User + Browser (Presentation), API + Logic (Application), Data access + Database (Data). API (application programming interface) is the server entry point for requests.</p>
+   <div id="journeySteps" class="journey-rows" role="group" aria-label="Request steps">
+    <div class="jrow"><div class="jtier">Presentation<span>Tier 1</span></div><div class="jpair" data-pair="0"></div></div>
+    <div class="jrow"><div class="jtier">Application<span>Tier 2</span></div><div class="jpair" data-pair="1"></div></div>
+    <div class="jrow"><div class="jtier">Data<span>Tier 3</span></div><div class="jpair" data-pair="2"></div></div>
+   </div>
+   <div class="detailbox" id="journeyDetail" aria-live="polite"></div>
+   <div class="callout">Each layer communicates only with the adjacent layers, so a fault usually sits in one layer. Page renders but the list is empty? Presentation worked; look further down. Nothing renders? Start at the top.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 REQUEST/RESPONSE -->
+<section class="slide" data-section="1 · What full-stack means" data-title="The request and the response">
+ <div class="slide-card"><h2>The request and the response</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Request</h3><p>The browser sends an HTTP request. HTTP (HyperText Transfer Protocol) is the language browsers and servers use to exchange requests and responses. A request has a method (<code>GET</code> read, <code>POST</code> create, <code>PUT</code>/<code>PATCH</code> update, <code>DELETE</code> remove), a URL such as <code>/api/projects</code>, headers (extra details, such as who is signed in), and — for saves — a body of data.</p><p>The body is almost always <b>JSON</b> (JavaScript Object Notation): plain text made of names and values.</p><pre><code>{"title": "Poster", "done": false}</code></pre><p>Every layer can read JSON, whatever language it is written in.</p></div>
+    <div class="panel"><h3>Response</h3><p>The server returns a <b>status code</b> (a number saying how the request went) and usually JSON. The browser updates the page in place, without reloading it.</p><p><b>Authentication data is sent too.</b> A cookie (a small value the browser stores and resends) or a token (a signed proof of sign-in) rides with the request, so the server knows who is asking.</p><p>An uploaded photo follows the same path, but ends in a <b>storage bucket</b> — a folder-like container for files — instead of a table.</p></div>
+   </div>
+   <h3>Hosting and external services</h3>
+   <p>Hosting serves the built files and runs the server code. It is the <b>environment</b> under the three tiers, not a fourth layer of app code. External services — email, payments, maps, AI models — are called from the server through their APIs, with keys held on the server. <b>Deployment</b> moves a tested build to the public host.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5 CLIENT SERVER -->
+<section class="slide" data-section="1 · What full-stack means" data-title="Client and server">
+ <div class="slide-card"><h2>Client and server</h2>
+  <p class="lede">The <b>frontend</b> is what the user touches. The <b>backend</b> is everything behind it. The <b>client</b> asks; the <b>server</b> answers.</p>
+  <div class="slide-body">
+   <table><tr><th>Where code runs</th><th>What runs there</th><th>What it can and cannot do</th></tr>
+   <tr><td><b>Browser (the client)</b></td><td>HTML, CSS, JavaScript / TypeScript components</td><td>Renders the page and responds to input. Fully visible to anyone — view-source shows the code.</td></tr>
+   <tr><td><b>Server</b></td><td>API handlers, business logic, database queries</td><td>Private. Holds secrets, checks permissions, decides what data is returned.</td></tr>
+   <tr><td><b>Edge function</b></td><td>Small server functions that run in many cities near users, not one central city — so answers arrive faster (Supabase Edge Functions, Cloud Functions)</td><td>Private and trusted, like a server: can hold keys. Runs on demand, then stops. Suits small, quick jobs — checks, redirects, light data work</td></tr>
+   <tr><td><b>Database</b></td><td>Tables, queries, security rules</td><td>Stores and protects data. Rules there apply even if app code has a bug.</td></tr></table>
+   <div class="callout"><b>Secrets never live in browser code.</b> Any visitor can read every file shipped to the browser. Keys that grant real access must be stored in server code, edge functions, or the platform Secrets panel. A publishable key (a Supabase anon key, a Firebase web config) is meant to be visible; the rules behind it protect the data.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 STATUS CODES -->
+<section class="slide" data-section="1 · What full-stack means" data-title="Status codes">
+ <div class="slide-card"><h2>Status codes</h2>
+  <div class="slide-body">
+   <table><tr><th>Code</th><th>Meaning</th><th>Where to look</th></tr>
+   <tr><td><b>200</b></td><td>OK — the request worked</td><td>—</td></tr>
+   <tr><td><b>201</b></td><td>Created — a new record was saved</td><td>—</td></tr>
+   <tr><td><b>400</b></td><td>Bad request — the data sent was invalid</td><td>Form and validation files</td></tr>
+   <tr><td><b>401</b></td><td>Not signed in</td><td>Auth files, session, token</td></tr>
+   <tr><td><b>403</b></td><td>Signed in, but not allowed</td><td>Permissions, database rules</td></tr>
+   <tr><td><b>404</b></td><td>Not found — wrong URL or missing route</td><td>Routing, API route files</td></tr>
+   <tr><td><b>500</b></td><td>Server error — the server code failed</td><td>Server logs, API handler</td></tr></table>
+   <p><b>200s</b> mean success, <b>400s</b> mean the request was at fault, <b>500s</b> mean the server was. One digit halves the search.</p>
+   <div class="quiz" data-quiz>
+     <p class="q">Quick check: a signed-in user gets a 403 when opening the workspace list. What does that tell you?</p>
+     <div class="qopts">
+       <button class="qopt" data-correct="0">The server code crashed — check the server logs first</button>
+       <button class="qopt" data-correct="1">They are signed in but not allowed — check permissions and database rules</button>
+       <button class="qopt" data-correct="0">The URL is wrong — check the routing</button>
+     </div>
+     <div class="feedback">Correct idea: 401 means “not signed in”. 403 means signed in but not allowed — check permissions and database rules, not the route.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 LAYERS OVERVIEW -->
+<section class="slide slide-fit7" data-section="2 · The layers in detail" data-title="The Stack in Detail">
+ <div class="slide-card"><h2>The Stack in Detail</h2>
+  <p class="lede">The same stack, part by part. The three tiers — <b>Presentation, Application, Data</b> — are the rows on the left. <b>Auth and storage</b>, <b>hosting</b>, and <b>testing, Git, and CI</b> (continuous integration: automatic checks on every code change) span all three tiers, so each is a column on the right. None is a layer of its own.</p>
+  <div class="slide-body">
+   <p><b>Try it:</b> click any part to see its job, technologies, and files.</p>
+   <div class="stack-layout">
+    <div id="layerRows" class="journey-rows" role="group" aria-label="Stack parts by tier">
+     <div class="jrow"><div class="jtier">Presentation<span>Tier 1</span></div><div class="jpair one" data-lpair="0"></div></div>
+     <div class="jrow"><div class="jtier">Application<span>Tier 2</span></div><div class="jpair" data-lpair="1"></div></div>
+     <div class="jrow"><div class="jtier">Data<span>Tier 3</span></div><div class="jpair" data-lpair="2"></div></div>
+    </div>
+    <div id="layerSide" class="sidecols" role="group" aria-label="Parts spanning all three tiers">
+     <div class="sidecol-slot"></div>
+     <div class="sidecol-slot"></div>
+     <div class="sidecol-slot"></div>
+    </div>
+   </div>
+   <div class="detailbox" id="layerDetail" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 PRESENTATION -->
+<section class="slide" data-section="2 · The layers in detail" data-title="Presentation layer">
+ <div class="slide-card"><h2>Presentation layer</h2>
+  <div class="slide-body">
+   <p><b>Job.</b> Structure, appearance, and interaction in the browser: pages, components, routing (moving between pages), and local state (what is typed, selected, or open now).</p>
+   <p><b>Technologies and languages.</b> HTML for structure; CSS and Tailwind CSS for styling; JavaScript and TypeScript for behaviour; frameworks React, Vue, Svelte, and Angular organise the interface into components.</p>
+   <h3>The Four Frameworks</h3>
+   <p>All four build the interface from <b>components</b> — reusable pieces (a button, a card, a page) defined once, used many times. A component keeps <b>state</b>, the data it remembers. When state changes, the screen updates to match: <b>re-rendering</b>. The four differ in how that update happens and how much structure they impose.</p>
+   <div class="grid2">
+    <div class="panel"><h3>React</h3><p>A JavaScript <b>library</b> (code you call when you need it) for building interfaces from components, in <code>.jsx</code> / <code>.tsx</code> files. You describe the screen for the current state; React re-renders only what changed. Routing, data fetching, and styling come from add-on libraries you choose.</p></div>
+    <div class="panel"><h3>Vue</h3><p>A <b>framework</b> (a structure your code fits into) built on single-file components: each <code>.vue</code> file holds one component's template (HTML), script, and style. State is reactive — change the data and the screen parts using it update. The gentlest learning curve of the four.</p></div>
+    <div class="panel"><h3>Svelte</h3><p>A <b>compiler</b>: at build time it turns components (<code>.svelte</code> files) into small, direct JavaScript. No framework code ships to the browser to do the updating. State is ordinary variables, which the compiler tracks.</p></div>
+    <div class="panel"><h3>Angular</h3><p>Google's complete <b>framework</b>, written in TypeScript. Components, routing, forms, and data fetching come built in, organised the same way in every project. The most structure of the four, and the steepest learning curve.</p></div>
+   </div>
+   <p><b>Files.</b> <code>.html</code> entry page; <code>.css</code> / <code>.scss</code> styles; <code>.js</code> / <code>.jsx</code>, <code>.ts</code> / <code>.tsx</code>, and <code>.vue</code> components and pages; <code>.svg</code> icons; images in <code>public/</code> or <code>assets/</code>.</p>
+   <div class="callout teal">Most presentation bugs are in one component file. Find the component, and you have found the file.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 SERVER SIDE -->
+<section class="slide" data-section="2 · The layers in detail" data-title="API, logic, and data access">
+ <div class="slide-card"><h2>Server side</h2>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>API — Application tier</h3><p><b>Job.</b> Listen at defined routes (endpoints: one URL plus one method, such as <code>POST /api/projects</code>), check who is asking, run the logic, and return JSON with a status code. It is the backend's only public entry point.</p><p><b>Tech.</b> Node.js with Express; Next.js route handlers and server actions; Python with FastAPI, Django, or Flask; Ruby on Rails; PHP with Laravel; Go; Java with Spring; C# with .NET.</p><p><b>Files.</b> <code>route.ts</code>, <code>server/index.ts</code>, <code>routes.ts</code>, controllers (handlers for each route), middleware (checks that run before the handler, such as sign-in), and server code in <code>.py</code>, <code>.rb</code>, <code>.php</code>, <code>.go</code>, <code>.java</code>, <code>.cs</code>.</p></div>
+    <div class="panel"><h3>Business logic — Application tier</h3><p><b>Job.</b> The app's own rules: what is valid, what is calculated, what is allowed, in what order. A discount rule, a booking clash check, a word limit — all live here, not in the button that triggered them.</p><p><b>Tech.</b> Plain TypeScript / JavaScript (or the server language). Validation libraries such as Zod define the exact shape data must have; data in the wrong shape is rejected.</p><p><b>Files.</b> <code>services/</code>, <code>lib/</code>, <code>utils/</code>, <code>hooks/</code> — mostly <code>.ts</code> / <code>.js</code>. Shared validation schemas often live with the data schema.</p></div>
+    <div class="panel"><h3>Data access — Data tier</h3><p><b>Job.</b> Turn “give me this user's projects” into a query, and the result back into objects the app can use. Queries live here, not scattered through the app.</p><p><b>Tech.</b> ORMs (object-relational mappers: tools that let code work with tables as objects) and query builders such as Drizzle and Prisma; platform clients such as the Supabase client and the Firebase SDK (software development kit: the vendor's library for calling its services).</p><p><b>Files.</b> <code>schema.ts</code> (Drizzle), <code>prisma/schema.prisma</code> (Prisma), <code>db.ts</code> (connection), <code>client.ts</code> (platform client setup), generated <code>types.ts</code>.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 DATA IDENTITY FILES -->
+<section class="slide" data-section="2 · The layers in detail" data-title="Database, auth, and storage">
+ <div class="slide-card"><h2>Data and files</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Database — Data tier</h3><p><b>Job.</b> Store data so it survives the server restarting, enforce its structure, and answer queries from many users at once.</p><p><b>Tech.</b> Relational databases — PostgreSQL, MySQL, SQLite — store tables with defined columns and are queried in SQL (Structured Query Language). Firestore stores documents instead: JSON-like records grouped in collections.</p><p><b>Files.</b> <code>.sql</code> migrations (numbered files that create and change tables in order) and seed files (starting data, inserted once).</p></div>
+    <div class="panel"><h3>Auth and storage</h3><p><b>Job.</b> Auth verifies who a user is (authentication) and decides what they may see or change (authorisation). It serves every tier. Storage stores uploaded files in buckets; the database stores only each file's link.</p><p><b>How it works.</b> Sign-in creates a session, usually a cookie holding a token — often a JWT (JSON Web Token, a signed proof of identity). The server checks it on every request. Row-level security in Postgres / Supabase and Firestore security rules then limit each user to their own rows or documents, even if app code is bypassed.</p><p><b>Files.</b> <code>auth.ts</code>, auth middleware, <code>firestore.rules</code>, storage bucket settings, redirect URL settings.</p></div>
+   </div>
+   <div class="callout">Debugging is mostly file-finding. Name the layer, and the files to open are a short list.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 INFRA TESTING -->
+<section class="slide" data-section="2 · The layers in detail" data-title="Hosting and tooling around the stack">
+ <div class="slide-card"><h2>Hosting and related tools</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Hosting</h3><p><b>Job.</b> Build the project (turn source files into files a browser and server run), host it, and supply each environment — preview and production (the live version) — with its settings.</p><p>Hosting is <b>where the stack runs, not a layer of app code</b>. The three tiers run inside it.</p><p><b>Environment variables and secrets.</b> Settings that change between machines — <code>DATABASE_URL</code>, API keys — live outside the code: a <code>.env</code> file locally, the platform Secrets panel when deployed. Code reads them by name. <code>.env</code> files go in <code>.gitignore</code> (the list of files Git must not commit) and are never committed.</p><p><b>Files.</b> <code>package.json</code>, lockfiles, <code>vite.config.ts</code>, <code>next.config.js</code>, <code>tsconfig.json</code>, <code>tailwind.config.ts</code>, <code>postcss.config.js</code>, <code>components.json</code>, <code>.gitignore</code>, <code>Dockerfile</code>, CI/CD workflows in <code>.github/workflows/*.yml</code>, <code>firebase.json</code>, <code>apphosting.yaml</code>, <code>.replit</code>, <code>replit.nix</code>, <code>supabase/config.toml</code>.</p><p><b>YAML, CI, and TOML.</b> <b>YAML</b> (<code>.yml</code> / <code>.yaml</code>) holds settings as indented plain text: deployment, GitHub Actions, app config. <b>CI</b> (continuous integration) runs tests and checks automatically on every push, catching broken code before it merges; its instructions are usually YAML. <b>TOML</b> (<code>.toml</code>) holds settings in bracketed sections — <code>[database]</code>, <code>port = 5432</code> — in Python, Rust, and Supabase projects.</p></div>
+    <div class="panel"><h3>Testing and tooling</h3><p><b>Job.</b> Catch faults before users do — and again when later changes break earlier work. Testing, Git (version control: every version of the code, recorded), and CI are <b>tooling around the stack</b>. They check and move code; users never run them, so they are not layers.</p><p>A <b>regression</b> is when a later change breaks something that worked — fix the login form, break password reset. <b>Regression testing</b> re-checks old features after each change.</p><p><b>Technologies.</b> Unit tests (one function at a time) and integration tests (parts working together); Playwright and Cypress, which click through the real app; linters and formatters, which flag style problems and likely errors as code is written.</p><p><b>Files.</b> <code>.test.ts</code> and <code>.spec.ts</code> test files next to the code they test, <code>eslint.config.js</code>, <code>.prettierrc</code>.</p><p>Section 6 covers AI persona agents: testers that use the app as different people.</p></div>
+   </div>
+   <div class="callout teal"><b>Build:</b> converting a project into a deployable app — bundling files, checking types, minifying (shrinking code for delivery). Preview can work while the production build fails, usually on a type error or a missing environment variable. The build log names the file.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 FILE TYPES — one explorer, all 27 types -->
+<section class="slide slide-fit-explore" data-section="3 · File-type field guide" data-title="File-type explorer">
+ <div class="slide-card"><h2>File types by extension</h2>
+  <p class="lede">The extension after the dot says what a file is, which layer it belongs to, and what fault to look for inside. All 27 types are here — click an extension.</p>
+  <div class="slide-body">
+   <div class="ibtnrow" id="fileBtns" role="group" aria-label="File extensions"></div>
+   <div class="detailbox" id="fileDetail" aria-live="polite"></div>
+   <div class="grid2">
+    <div class="callout"><b>The four React file types.</b> <code>.js</code>: JavaScript logic. <code>.jsx</code>: JavaScript plus JSX (HTML-like markup) for components. <code>.ts</code>: TypeScript (JavaScript with types), no markup. <code>.tsx</code>: TypeScript plus JSX — the default component file. Type errors appear only in <code>.ts</code> / <code>.tsx</code>.</div>
+    <div class="callout teal"><b>JSON is data, not code.</b> A <code>.json</code> file cannot run anything. It contains settings (<code>package.json</code>, <code>tsconfig.json</code>) or data.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 PLATFORM SWITCHER -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Four Platforms">
+ <div class="slide-card"><h2>Four Platforms</h2>
+  <p class="lede">Four platforms, four folder layouts, with the same layers in each. Switch between the maps: folder names differ, layers do not.</p>
+  <div class="slide-body">
+   <div class="ibtnrow plat-row" role="group" aria-label="Platform maps">
+     <button class="ibtn plat-btn" data-plat="antigravity" aria-pressed="true">Antigravity + Firebase</button>
+     <button class="ibtn plat-btn" data-plat="replit" aria-pressed="false">Replit</button>
+     <button class="ibtn plat-btn" data-plat="lovable" aria-pressed="false">Lovable</button>
+     <button class="ibtn plat-btn" data-plat="claude" aria-pressed="false">Claude Code</button>
+   </div>
+   <div id="platDetail" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 ANTIGRAVITY -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Antigravity + Firebase">
+ <div class="slide-card"><h2>Antigravity + Firebase</h2>
+  <p class="lede">Antigravity is where you build: the editor and agent that write and run code. Firebase is where the app runs: hosting, auth, database, and storage.</p>
+  <div class="slide-body">
+   <div class="tree">project/
+  src/app/page.tsx            home page (App Router)
+  src/app/layout.tsx          shared page frame
+  src/app/api/.../route.ts    API handlers
+  src/components/             components
+  src/lib/firebase-admin.ts   server-side Firebase access
+  firebase.json               hosting and rewrites
+  apphosting.yaml             App Hosting settings
+  firestore.rules             database security rules
+  functions/src/index.ts      Cloud Functions — server code
+  .env.local                  local environment variables
+  package.json  next.config.js  tsconfig.json</div>
+   <p><b>Where each layer is.</b> Presentation: <code>src/app</code> and <code>src/components</code>. API: <code>route.ts</code> files and Cloud Functions. Data: Firestore, through the Firebase SDK in the client and firebase-admin on the server. Protection: <code>firestore.rules</code>.</p>
+   <div class="callout teal"><b>Frameworks change file names, not layers.</b> An Angular or Python project names files differently — <code>.py</code> handlers instead of <code>route.ts</code> — but the layers stay separate, with separate files.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 16 REPLIT -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Replit">
+ <div class="slide-card"><h2>Replit</h2>
+  <p class="lede">Three parts: the client the user sees, the server that answers, and a shared folder both sides read. The shared folder holds the <b>schema</b> — the definition of the data's shape.</p>
+  <div class="slide-body">
+   <div class="tree">project/
+  client/index.html           entry page
+  client/src/App.tsx          root component and routing
+  client/src/components/      components
+  client/src/pages/           pages
+  client/src/lib/             client utilities and query setup
+  server/index.ts             server entry point
+  server/routes.ts            API endpoints
+  server/storage.ts           data access
+  server/db.ts                database connection
+  server/auth.ts              sign-in handling
+  shared/schema.ts            Drizzle schema + Zod + shared types
+  drizzle.config.ts  package.json  package-lock.json
+  tsconfig.json  vite.config.ts  tailwind.config.ts
+  .replit                     run and deployment settings
+  replit.nix                  system packages</div>
+   <div class="callout">Secrets go in the <b>Secrets panel</b>, not a <code>.env</code> file — <code>DATABASE_URL</code> included. <code>shared/schema.ts</code> is the single source of truth: form, API, and database read the same definitions.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 17 LOVABLE -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Lovable">
+ <div class="slide-card"><h2>Lovable</h2>
+  <p class="lede">React and TypeScript throughout, with Supabase behind them. Newer projects use TanStack Start; older ones use a Vite single-page app (SPA: one page that updates in place instead of loading new pages).</p>
+  <div class="slide-body">
+   <div class="tree">project/
+  index.html                    entry page (Vite SPA projects)
+  src/main.tsx                  entry point — starts the app
+  src/App.tsx                   root component and routing
+  src/pages/                    pages, one file per route
+  src/components/               components; ui/ contains shadcn components
+  src/hooks/                    reusable logic hooks (.ts)
+  src/lib/                      utilities
+  src/integrations/supabase/
+        client.ts               Supabase connection
+        types.ts                generated database types
+  src/index.css                 Tailwind styles and theme
+  app/routes/                   TanStack Start projects: routes here
+  app.config.ts                 TanStack Start config
+  *.server.ts                   server-only files (TanStack Start)
+  public/                       images and static assets
+  supabase/config.toml          Supabase settings
+  supabase/migrations/          .sql files — the database schema, in order
+  supabase/functions/*/index.ts Edge Functions — server code (Deno)
+  package.json  tsconfig*.json  vite.config.ts
+  tailwind.config.ts  components.json  eslint.config.js
+  postcss.config.js  .gitignore  README.md</div>
+   <p><b>Where each layer is.</b> Presentation: <code>src/pages</code>, <code>src/components</code>, <code>src/index.css</code>. Logic: <code>src/hooks</code>, <code>src/lib</code>. Server: <code>supabase/functions</code> and any <code>*.server.ts</code>. Data: <code>src/integrations/supabase</code> plus the SQL in <code>supabase/migrations</code>.</p>
+  </div>
+ </div>
+</section>
+
+
+<!-- 18 CLAUDE CODE -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Claude Code">
+ <div class="slide-card">
+  <h2>Claude Code</h2>
+  <p class="lede">A coding agent in a project folder on your own machine. It edits the same files the other platforms produce, runs commands and tests, and controls a browser for persona testing.</p>
+  <div class="slide-body">
+   <div class="tree">your project folder/
+  (whatever structure the project already uses)
+  CLAUDE.md                   project instructions for the agent
+  tests/  reports/            persona runs and Playwright tests saved here
+  .claude/                    agent settings for the project</div>
+   <p><b>Where each layer is.</b> Wherever the project puts it; Claude Code imposes no structure. It is most useful on a project started elsewhere: reviewing code, running persona tests with Playwright MCP (MCP, Model Context Protocol, connects an agent to outside tools), and fixing one defect at a time.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 19 FOUR PLATFORMS -->
+<section class="slide" data-section="4 · Platform project maps" data-title="Four platforms in focus">
+ <div class="slide-card"><h2>Four platforms in focus</h2>
+  <div class="slide-body">
+   <p>Many platforms exist. This primer maps four.</p>
+   <table><tr><th>Platform</th><th>Project structure</th></tr>
+   <tr><td><b>Antigravity + Firebase</b></td><td>Next.js-style projects: <code>src/app</code> pages and <code>route.ts</code> handlers, with Firebase hosting, auth, Firestore, and storage.</td></tr>
+   <tr><td><b>Replit</b></td><td>Client, server, and one shared schema: <code>client/</code>, <code>server/</code>, and <code>shared/schema.ts</code> as the single source of truth.</td></tr>
+   <tr><td><b>Lovable</b></td><td>React + TypeScript projects with Supabase as the backend: <code>src/pages</code>, <code>src/components</code>, and SQL migrations.</td></tr>
+   <tr><td><b>Claude Code</b></td><td>A coding agent on your own machine: no fixed structure; it works in the existing project folder and saves tests and reports in the project.</td></tr></table>
+   <div class="callout">On every platform, ask first: <b>which layer contains the fault?</b> Folder names differ. Layers do not.</div>
+   <div class="quiz" data-quiz>
+     <p class="q">Quick check: in a Replit project, where do you change the data structure for the whole project?</p>
+     <div class="qopts">
+       <button class="qopt" data-correct="0">In each page component that displays it</button>
+       <button class="qopt" data-correct="1">In shared/schema.ts — the single source of truth</button>
+       <button class="qopt" data-correct="0">In the Secrets panel</button>
+     </div>
+     <div class="feedback">Right: <code>shared/schema.ts</code> defines the data once for form, API, and database. The Secrets panel holds values such as <code>DATABASE_URL</code>, not the data structure.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DEBUG FINDER — one finder, all 14 symptoms -->
+<section class="slide slide-fit-explore" data-section="5 · Debugging by symptom" data-title="Debugging symptom finder">
+ <div class="slide-card"><h2>Debugging by symptom</h2>
+  <p class="lede">Pick a symptom. Get the likely layer, the files to open first, and what to check. All 14 symptoms are here.</p>
+  <div class="slide-body">
+   <div class="ibtnrow" id="symBtns" role="group" aria-label="Symptoms"></div>
+   <div class="detailbox" id="symDetail" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- DEBUG METHOD -->
+<section class="slide slide-fit-dbg" data-section="5 · Debugging by symptom" data-title="A debugging method">
+ <div class="slide-card"><h2>Debugging method</h2>
+  <p class="lede">Five steps, in order. Select a step to see what to do.</p>
+  <div class="slide-body">
+   <div class="eqgrid c3" id="dbgSteps" role="group" aria-label="Debugging steps"></div>
+   <div class="detailbox" id="dbgDetail" aria-live="polite"></div>
+   <div class="callout"><b>Change one thing at a time.</b> Two changes at once hide which one worked — or broke something else. Verify after each change.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 22 TESTING INTRO -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona testing">
+ <div class="slide-card"><h2>Persona testing</h2>
+  <p class="lede">A persona agent is an AI given a role, a goal, limits, and a test account. It uses the real app in a real browser — reading, clicking, typing — and reports where it got stuck, what confused it, and what broke. You decide what matters; the agent brings the evidence.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>(a) Persona testing</h3><p>An AI plays a defined user — a <b>synthetic user</b>, a simulated person — and answers: “Would a new user understand this screen?” It reports problems, unclear labels, and whether the task finished. Useful for first impressions, wording, and the number of steps.</p></div>
+    <div class="panel"><h3>(b) AI QA agents</h3><p>QA is quality assurance: checking the app works. Tests written in plain English, or generated by exploring the app, re-run after every change. The agent flags breakage and files bugs with evidence. Some platforms <b>self-heal</b>: they repair a test when a button moves or a label changes. Best for catching regressions — old features breaking after a change.</p></div>
+    <div class="panel"><h3>(c) DIY browser agents</h3><p>Your own coding agent — Claude Code or Antigravity — controls a browser through Playwright MCP, following a persona prompt you write. No testing platform to buy; tests and reports live in the project. <b>The practical default.</b></p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 23 HOW A RUN WORKS -->
+<section class="slide slide-fit24" data-section="6 · Testing with AI persona agents" data-title="How a test runs">
+ <div class="slide-card"><h2>How a test runs</h2>
+  <p class="lede">Seven steps, from persona card to retest. Select a step to see its detail.</p>
+  <div class="slide-body">
+   <div class="eqgrid c4" id="runSteps" role="group" aria-label="Test run steps"></div>
+   <div class="detailbox" id="runDetail" aria-live="polite"></div>
+   <p class="fit-note">Several persona agents can run at once — different roles, devices, ways of working. Every run is recorded.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 24 PERSONA CARD -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Define the persona">
+ <div class="slide-card"><h2>Define the persona</h2>
+  <p class="lede">A persona is a short written card. Fill in every field before the agent starts: vague cards produce vague reports.</p>
+  <div class="slide-body">
+   <table><tr><th>Field</th><th>What to specify</th><th>Example</th></tr>
+   <tr><td><b>Role</b></td><td>Who this user is in the app</td><td>New member, returning member, admin, guest</td></tr>
+   <tr><td><b>Goal / task</b></td><td>One job to complete, stated as an outcome</td><td>“Join a workspace and submit your first report”</td></tr>
+   <tr><td><b>Device / viewport</b></td><td>Screen size for the run (the viewport is the visible page area)</td><td>Desktop 1440px, or phone 390px wide</td></tr>
+   <tr><td><b>Technical confidence</b></td><td>How the user behaves when unsure</td><td>Low: gives up after two failed attempts, never opens settings</td></tr>
+   <tr><td><b>Accessibility needs</b></td><td>How the user operates the app</td><td>Keyboard only, screen reader, large text, low vision / high contrast</td></tr>
+   <tr><td><b>Data / account state</b></td><td>Which test account and what is already in it</td><td>Fresh account with no data, or an account full of past work</td></tr>
+   <tr><td><b>Success criteria</b></td><td>How you judge the run afterwards</td><td>Task completed without help, with no point where the task cannot continue, in under five minutes</td></tr>
+   <tr><td><b>Stop rules</b></td><td>What the agent must never do</td><td>Never pay, never delete real data, test environment only</td></tr></table>
+   <div class="callout"><b>One persona per run.</b> Mixed personas produce a report that explains nothing. Keep each report separate.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 25 EXAMPLE PERSONA SET -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Example personas">
+ <div class="slide-card"><h2>Example personas</h2>
+  <p class="lede">Seven personas cover most of what breaks. Each stresses a different layer, so together they test the whole path, screen to database.</p>
+  <div class="slide-body">
+   <table><tr><th>Persona</th><th>Goal / task</th><th>Setup</th><th>Watch for</th></tr>
+   <tr><td><b>First-time user</b></td><td>Sign up and join a workspace</td><td>Desktop, brand-new account, no data</td><td>Unclear labels, points where the task cannot continue, steps that assume knowledge</td></tr>
+   <tr><td><b>Power user</b></td><td>Complete the routine weekly task as fast as possible</td><td>Desktop, account full of existing data</td><td>Slow steps, errors that only appear with large amounts of data</td></tr>
+   <tr><td><b>Admin</b></td><td>Create a task list and review every report</td><td>Admin test account</td><td>Permissions: seeing all data, not just their own; admin-only actions restricted to admins</td></tr>
+   <tr><td><b>Mobile user</b></td><td>Complete the main task on a phone</td><td>Phone viewport, 390px wide</td><td>Tap targets, horizontal overflow, the on-screen keyboard covering buttons</td></tr>
+   <tr><td><b>Keyboard-only user</b></td><td>Complete the main task without a mouse</td><td>Keyboard only, focus always visible</td><td>Focus order, focus traps, unlabelled buttons, unreachable controls</td></tr>
+   <tr><td><b>Impatient user</b></td><td>Submit a form, double-clicking and using Back mid-flow</td><td>Any device, ordinary account</td><td>Duplicate records, lost work, confusing state after Back</td></tr>
+   <tr><td><b>Edge-case user</b></td><td>Save data with very long names, empty fields, past dates, emoji</td><td>Prepared edge-case data set</td><td>Validation messages, layouts breaking, silent failures that save bad data</td></tr></table>
+   <div class="callout"><b>Stop rules protect real people and data.</b> Never pay, never delete real data, never leave the test environment. At a payment step or a destructive action, the agent stops and reports.</div>
+   <p class="small">Write personas from the app's user stories (short statements of who needs what, and why). Each named user becomes a persona; the story's acceptance criteria — how you know it works — become the success criteria.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 26 PERSONA BUILDER -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona builder">
+ <div class="slide-card"><h2>Persona builder</h2>
+  <p class="lede">Build a persona prompt here, copy it, and paste it into a testing agent — Claude Code with Playwright, Antigravity's browser agent, or Replit's testing agent. Nothing runs in this primer; the agent runs the test in a real browser. One prompt, one persona. The fixed report format makes runs comparable.</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div>
+      <label class="f" for="pbApp">App name</label><input type="text" id="pbApp" value="Project Board">
+      <label class="f" for="pbPersona">Persona</label><input type="text" id="pbPersona" value="a first-time member with low technical confidence, using a phone">
+      <label class="f" for="pbGoal">Goal (one task, stated as an outcome)</label><input type="text" id="pbGoal" value="sign up, join Workspace 4, and submit the first report">
+      <label class="f" for="pbStart">Start URL</label><input type="text" id="pbStart" value="https://staging.example.app">
+      <label class="f" for="pbDevice">Device</label>
+      <select id="pbDevice"><option>phone 390px</option><option>desktop 1440px</option><option>desktop 1440px — keyboard only</option><option>phone 390px — keyboard only</option></select>
+    </div>
+    <div>
+      <label class="f" for="pbOut">Your persona prompt</label>
+      <pre id="pbOut" style="min-height:230px"></pre>
+      <button class="copybtn" data-copy-target="pbOut">Copy prompt</button>
+      <p class="small">The same prompt works in all three agents.</p>
+      <p class="small" id="pbMsg" aria-live="polite"></p>
+    </div>
+   </div>
+   <h3>One card, three agents that can run it</h3>
+   <p>The card is not tied to one product. Build it once; run the same prompt in any agent below. Each route has its own screen later in this section.</p>
+   <div class="grid3">
+    <div class="panel"><h3>Claude Code + Playwright</h3><p>Paste the prompt into a Claude Code session with Playwright MCP added. It controls a real browser as the persona and saves evidence and report in the project.</p></div>
+    <div class="panel"><h3>Antigravity browser agent</h3><p>Paste the prompt after <code>/browser</code> in Antigravity. Its subagent (a helper agent for one job) works through the app in Chrome and returns screenshots and a recording.</p></div>
+    <div class="panel"><h3>Replit testing agent</h3><p>Paste the prompt into Replit's Agent with App Testing, against the deployed <code>.replit.app</code> URL. It returns a video replay.</p></div>
+   </div>
+   <h3>Run tests, review defects, keep repeatable checks</h3>
+   <ul>
+     <li>Test on staging (a private copy of the app for testing) or development, loaded with seed data — never the live app with real users' data.</li>
+     <li>One persona per run, and save the evidence (video, screenshots, logs) with the report.</li>
+     <li>Triage the defects: reproduce each one, rank by severity (how badly it hurts), fix in that order.</li>
+     <li>Turn repeatable failures into permanent Playwright tests, so the fault is caught after every later change.</li>
+     <li>Retest after the fix with the same persona and the same task.</li>
+   </ul>
+   <div class="callout"><b>Limits.</b> Persona agents simulate users. They do not replace real users, real assistive technology, or human judgement. Results vary between runs, so reproduce every reported defect before fixing. Test accounts only; no real personal data, no production secrets in prompts.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 27 DIY ROUTE -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="DIY browser agents">
+ <div class="slide-card"><h2>DIY browser agents</h2>
+  <p class="lede">DIY means your own coding agent controls a real browser, follows a persona prompt, and returns evidence. No testing platform to buy, no extra subscription. One card from the Persona builder runs the same way in Antigravity, Replit, and Claude Code — each has a screen next.</p>
+  <div class="slide-body">
+   <p>Runs use the allowance you already have. The browser tools are free and open source; the agent's thinking uses a little of that allowance. Keep runs focused: <b>one persona, one goal</b>. Paid platforms later in this section are optional.</p>
+   <h3>The shared method</h3>
+   <table><tr><th>Step</th><th>What to do</th></tr>
+   <tr><td><b>1. Prepare</b></td><td>Create test accounts and seed data. Choose the staging or deployed URL. Never test against real users' data.</td></tr>
+   <tr><td><b>2. Write the persona</b></td><td>One persona per run: role, goal, device or viewport, success criteria, and stop rules.</td></tr>
+   <tr><td><b>3. Run</b></td><td>Give the agent the prompt, using your platform's steps (next three screens). Watch the run, or review the recording after.</td></tr>
+   <tr><td><b>4. Collect evidence</b></td><td>Every problem needs evidence: a screenshot or recording, the exact wording of any error, and any console or network failures.</td></tr>
+   <tr><td><b>5. Verify before fixing</b></td><td>Reproduce each defect yourself first. Agents can misreport: the “bug” may be the agent misunderstanding the screen.</td></tr>
+   <tr><td><b>6. Fix one at a time</b></td><td>Repair one defect, then retest with the same persona and the same goal before moving on to the next.</td></tr>
+   <tr><td><b>7. Convert repeatable checks</b></td><td>Convert any check that should pass every time into a Playwright test committed in the project, so it runs again after every change.</td></tr>
+   <tr><td><b>8. Record the results</b></td><td>Log each run, its evidence, and its outcome in your defect list.</td></tr></table>
+   <div class="callout"><b>Test accounts only.</b> No real credentials, personal data, or secrets in prompts. Never let an agent delete production data or pay. Agents work in an isolated browser profile, and a run stops at any step asking for real credentials.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 28 ANTIGRAVITY TESTING -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona testing in Antigravity">
+ <div class="slide-card"><h2>Persona testing in Antigravity</h2>
+  <p class="lede">Build the prompt in the Persona builder, copy it, and paste it into Antigravity. Three browser routes, and they combine: the built-in subagent for a quick run, Playwright MCP for repeatable control, Chrome DevTools MCP for diagnosis.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>(a) Built-in browser subagent</h3><p>Start it with <code>/browser</code>. It controls Chrome, reads the browser console (the browser's error log), and saves screenshots and a recording for review. It runs in a separate Chrome profile: test accounts only. Its allowlist (sites it may visit) starts at localhost — your own computer. Add the staging URL before running against it.</p></div>
+    <div class="panel"><h3>(b) Playwright MCP</h3><p>Add Playwright MCP in Antigravity's MCP settings. It controls the page through accessibility snapshots — a structured list of the page's elements and labels — not screenshots alone. Chromium, Firefox, and WebKit; phone and desktop viewports; console and network inspection.</p><pre><code>{ "mcpServers": { "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] } } }</code></pre><p>Playwright Test Agents (planner, generator, healer) turn run findings into Playwright tests in the project, and repair them when the app changes.</p></div>
+    <div class="panel"><h3>(c) Chrome DevTools MCP</h3><p>Add it for diagnosis, not browser control: console errors, network failures, performance traces, and Lighthouse accessibility audits (automated checks of a page) where the persona got stuck.</p><p><b>Workflow.</b> Open the staging URL, give the agent the prompt, review screenshots and recording, list defects with evidence, fix one at a time, retest with the same persona.</p></div>
+   </div>
+   <h3>Run the prompt in Antigravity</h3>
+   <p>Copy the prompt. In Antigravity, type <code>/browser</code> and paste the prompt after it. Check the START line gives your staging URL and a test account, and that the URL is on the allowlist.</p>
+   <p><a href="#s25-persona-builder" class="gotobtn" data-goto="24">← Go to the Persona builder (screen 25)</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- 29 REPLIT TESTING -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona testing in Replit">
+ <div class="slide-card"><h2>Persona testing in Replit</h2>
+  <p class="lede">Build the prompt, copy it, paste it into Replit. Three parts: App Testing for quick runs, Claude Code with Playwright MCP from your own machine, and committed Playwright tests for regression.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>(a) Replit Agent App Testing</h3><p>Turn it on in the Agent's advanced settings. It needs Power or Max mode; Free mode has it off. The Agent tests in a real browser: opens pages, enters mock data (fake test data), checks results, corrects itself. You review a video replay. It uses Agent effort and credits, so prompt one persona scenario, not open-ended wandering. At a login or CAPTCHA (a “prove you are human” check) it cannot pass, take over, finish that step, hand control back.</p></div>
+    <div class="panel"><h3>(b) Claude Code with Playwright MCP</h3><p>The project syncs to GitHub, so Claude Code can work on the same code from your machine. Add Playwright MCP once — <code>claude mcp add playwright npx @playwright/mcp@latest</code> — and it controls a local browser at the deployed <code>.replit.app</code> URL. Evidence is saved in the repo with the report.</p></div>
+    <div class="panel"><h3>(c) Playwright tests in the project</h3><p>Checks that must always pass belong in Playwright tests in the project, run in the Shell or in CI. Preview ends in <code>.replit.dev</code>; deployed ends in <code>.replit.app</code>. <b>Test the deployed one before a demo.</b></p></div>
+   </div>
+   <h3>Run the prompt in Replit</h3>
+   <p>Copy the prompt. In Replit, turn on App Testing and paste the prompt in. Check the START line gives the deployed <code>.replit.app</code> URL and a test account, mock data only.</p>
+   <p><a href="#s25-persona-builder" class="gotobtn" data-goto="24">← Go to the Persona builder (screen 25)</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- CLAUDE CODE TESTING -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona testing in Claude Code">
+ <div class="slide-card"><h2>Persona testing in Claude Code</h2>
+  <p class="lede">Build the prompt, copy it, paste it into a Claude Code session. Claude Code works in your project folder and controls a real browser through Playwright MCP.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>(a) Add Playwright MCP once</h3><p>One command connects Claude Code to a real browser:</p><pre><code>claude mcp add playwright npx @playwright/mcp@latest</code></pre><p>Playwright MCP controls the page through accessibility snapshots: clicking, typing, navigating as a person would. Chromium, Firefox, WebKit; phone and desktop viewports.</p></div>
+    <div class="panel"><h3>(b) Give it the persona prompt</h3><p>Paste the prompt into the session, START line filled in. Claude Code opens the app and works through the goal as that persona, noting confusion where it happens. It stops at payment steps, real logins, and CAPTCHAs.</p></div>
+    <div class="panel"><h3>(c) Review, fix, and add tests</h3><p>Evidence — screenshots, exact errors, console and network failures — is saved with the report. Reproduce each defect, fix one at a time, retest with the same persona, and keep repeatable failures as Playwright tests.</p></div>
+   </div>
+   <h3>Run the prompt in Claude Code</h3>
+   <p>Copy the prompt. Paste it into a Claude Code session with Playwright MCP added. Check the START line: staging or deployed URL, test account, test data only. Report and screenshots save in the project.</p>
+   <p><a href="#s25-persona-builder" class="gotobtn" data-goto="24">← Go to the Persona builder (screen 25)</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- 30 DIY TOOLS TABLE -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="DIY testing tools">
+ <div class="slide-card"><h2>DIY testing tools</h2>
+  <p class="lede">DIY is the default. Services on the next screens are optional. Prices are starting prices and change — check the vendor's site before choosing.</p>
+  <div class="slide-body">
+   <h3>A. DIY browser agents</h3>
+   <p>This software is free and open source. You pay only for the AI model it calls and any cloud browser time — here, the allowance you already have.</p>
+   <table><tr><th>Tool</th><th>What it does</th><th>Price</th></tr>
+   <tr><td><b>Playwright Test Agents + Playwright MCP</b></td><td>Planner, generator, and healer agents; browser control for coding agents. Tests are Playwright code in the repo</td><td><span class="badge">FREE</span> open source (Apache-2.0)</td></tr>
+   <tr><td><b>Stagehand (Browserbase)</b></td><td>Plain-English act / observe / extract actions on Playwright</td><td><span class="badge">FREE</span> open-source SDK (MIT). Browserbase cloud browsers: FREE tier 1 browser hour/month, Developer $20/month, Startup $99/month. Model costs separate</td></tr>
+   <tr><td><b>Browser Use</b></td><td>Open-source library that lets an AI agent operate a browser</td><td><span class="badge">FREE</span> open source (MIT). Cloud browsers are pay-as-you-go, plus model cost; a small one-time signup credit may be offered</td></tr>
+   <tr><td><b>Chrome DevTools MCP</b></td><td>Local Chrome control with console, network, and Lighthouse inspection</td><td><span class="badge">FREE</span> open source</td></tr></table>
+  </div>
+ </div>
+</section>
+
+<!-- 31 PERSONA SERVICES -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="Persona / synthetic-user services">
+ <div class="slide-card"><h2>Persona services</h2>
+  <div class="slide-body">
+   <table><tr><th>Platform</th><th>What it does</th><th>Price</th></tr>
+   <tr><td><b>TheySaid</b></td><td>AI user testing with synthetic testers, an AI moderator, and reporting</td><td><span class="badge">FREE</span> $0 plan: 5 AI user tests/month, synthetic testers, 1 workspace, 1 active test. Enterprise: custom</td></tr>
+   <tr><td><b>Marketrix</b></td><td>Synthetic AI personas test the real product in live browsers; synthetic UX research and automated QA</td><td><span class="badge">FREE</span> tier: 3 studies and 3 QA runs/month, no card. Enterprise from about $2,500/month</td></tr>
+   <tr><td><b>Unreal UX</b></td><td>Persistent AI personas that test a website and report on the experience</td><td><span class="badge">FREE</span> one homepage review from one persona, no card. Starter $49/month, Pro $99/month, Agency $249/month</td></tr></table>
+   <h3 style="margin-top:18px">Recommendation: do it yourself</h3>
+   <div class="callout">Your own coding agent is the practical default: no testing-platform subscription, runs on the allowance you have. One persona, one goal per run. Paid services are optional extras.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 32 QA PLATFORMS -->
+<section class="slide" data-section="6 · Testing with AI persona agents" data-title="AI QA agent platforms">
+ <div class="slide-card"><h2>AI QA platforms</h2>
+  <div class="slide-body">
+   <table><tr><th>Platform</th><th>What it does</th><th>Price</th></tr>
+   <tr><td><b>Momentic</b></td><td>Plain-English tests, self-healing, and an exploring agent that files bugs</td><td><span class="badge">FREE</span> $0 with $50 of usage/month. Scale $500/month. Enterprise: custom</td></tr>
+   <tr><td><b>Functionize</b></td><td>Studio agent creates, runs, and maintains tests, and reviews pull requests</td><td><span class="badge">FREE</span> plan available. Growth $20/month, Scale $100/month. Enterprise: custom</td></tr>
+   <tr><td><b>testRigor</b></td><td>Plain-English tests that locate elements by their visible text; web, mobile, desktop, and API</td><td><span class="badge">FREE</span> plan with public tests and results — public means visible to others, so not for private project data. Paid pricing via sales</td></tr>
+   <tr><td><b>Revyl</b></td><td>Natural-language tests in Chrome, with pull-request verdicts</td><td><span class="badge">FREE</span> plan: up to 1,200 device minutes/month, no card. Web sessions $0.05/minute on Pro</td></tr>
+   <tr><td><b>QA Wolf</b></td><td>Agents write and repair Playwright and Appium tests that the team owns</td><td>From $50/month billed yearly (250 credits; $65 billed monthly). Pack $150/month billed yearly. No free plan; free runs for new teams may be offered</td></tr>
+   <tr><td><b>Autify</b></td><td>Plain-English and recorder-based test authoring</td><td>Free trial with one-time credits. Core from $99/month billed annually</td></tr>
+   <tr><td><b>mabl</b></td><td>Agent-based test creation and repair, and web, API, accessibility, and performance testing</td><td>Quote-based pricing. 14-day free trial; no free plan</td></tr></table>
+   <div class="callout"><b>One name to avoid:</b> Octomind shut down in mid-2026. It still appears on older lists — do not choose it.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 33 FIGMA PREP -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Prepare the Figma file">
+ <div class="slide-card"><h2>Prepare the Figma file</h2>
+  <p class="lede">Every build here starts in Figma. The design file is the specification — but an agent can only honour what it can read. A tidy file and a staged prompt turn “build my design” into an app with real data, real rules, and screens that match the frames.</p>
+  <div class="slide-body">
+   <h3>Make the file readable</h3>
+   <div class="grid2">
+    <ul>
+      <li>Named frames for every screen — home, login, dashboard — not “Frame 42”</li>
+      <li>Components and variants (versions of one component, such as a button's sizes) instead of copied layers</li>
+      <li>Auto Layout (Figma's automatic spacing) on frames and components, so spacing survives into code</li>
+      <li>Design tokens — named values for colour, type, and spacing — with real names</li>
+      <li>Real text content, not lorem ipsum: real words reveal layout problems</li>
+    </ul>
+    <ul>
+      <li>Every state designed: hover, focus, disabled, loading, empty, error, success — not only the success state</li>
+      <li>Responsive frames: desktop and phone versions of the key screens</li>
+      <li>Annotations for what the picture cannot show: click behaviour, validation rules, who may see the screen</li>
+      <li>Icons and images exported and named</li>
+      <li>Prototype links showing the navigation between frames</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 34 FIGMA ROUTES -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="How each platform reads Figma">
+ <div class="slide-card"><h2>Figma to build</h2>
+  <div class="slide-body">
+   <div class="journey">
+     <div class="jstep">Figma file<small>Frames, components, tokens, flows</small></div>
+     <div class="jstep">Prompt<small>Scope, stack, rules, deliverables</small></div>
+     <div class="jstep">Plan<small>Routes, data, API, build order</small></div>
+     <div class="jstep">Build slices<small>One screen end to end at a time</small></div>
+     <div class="jstep">Verify<small>Screenshots compared with the frames</small></div>
+   </div>
+   <table><tr><th>Platform</th><th>Method</th><th>Notes</th></tr>
+   <tr><td><b>Antigravity + Firebase</b></td><td>Figma MCP: the agent reads frames, components, and tokens directly from the file</td><td>The desktop MCP needs a suitable Figma seat; use the remote MCP otherwise</td></tr>
+   <tr><td><b>Replit</b></td><td>Import / Figma connector: share the file, link the frames to build</td><td>Name the frames. A file link alone leaves the agent guessing which screens matter</td></tr>
+   <tr><td><b>Lovable</b></td><td>Three methods: the Figma plugin export, Figma MCP via desktop apps, or a .fig upload</td><td>A .fig upload includes tokens and structure only; it does not recreate interactive components</td></tr>
+   <tr><td><b>Claude Code</b></td><td>Figma MCP in the session, or the file link in the prompt</td><td>Name the frames; build one slice at a time; check what arrived before the next screen</td></tr></table>
+   <div class="callout"><b>A screenshot is the weakest way to share a design.</b> It shows the look, none of the structure: no components, tokens, spacing, or states. The agent guesses — and guesses become hard-coded colours (values typed into code instead of tokens) and drifting spacing. Use a route that carries the design data.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 35 PROMPT ANATOMY -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Anatomy of a build prompt">
+ <div class="slide-card"><h2>Parts of a build prompt</h2>
+  <p class="lede">A build prompt is a specification, not a wish. Tick each part; the meter shows how complete it is.</p>
+  <div class="slide-body">
+   <div class="meter" aria-hidden="true"><div class="meterfill" id="specFill"></div></div>
+   <p style="margin-bottom:4px"><b id="specPct">0% specified</b> <span class="small">— every unticked part is a guess the agent must make, and a wrong guess may require later correction.</span></p>
+   <div id="specList" class="specgrid"></div>
+   <div class="grid2">
+    <div class="panel"><h3>Too vague</h3><p>“Build my app from this Figma link.”</p><p class="small">Stack, data, roles, states: all guessed.</p></div>
+    <div class="panel"><h3>Specific</h3><p>“Build the three frames linked below (Home, Dashboard, Report) on Replit. Use the Figma tokens exactly. Data: Members, Workspaces, Reports as specified. Members see only their own workspace's work. Build the Dashboard slice end to end first, then screenshot it beside the frame.”</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 36 STAGES -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Build in stages">
+ <div class="slide-card"><h2>Build in stages</h2>
+  <div class="slide-body">
+   <div class="eqgrid c4">
+     <div class="jstep">1 · Design read-back<small>Screens, components, tokens, flows, assumptions — no code</small></div>
+     <div class="jstep">2 · Plan<small>Routes, data model, API, auth, build order</small></div>
+     <div class="jstep">3 · Design system<small>Tokens, typography, core components</small></div>
+     <div class="jstep">4 · One vertical slice<small>One screen with its data and its rules, end to end</small></div>
+     <div class="jstep">5 · Remaining screens<small>Built in slices, reusing the system</small></div>
+     <div class="jstep">6 · States pass<small>Responsive, accessibility, edge cases</small></div>
+     <div class="jstep">7 · Persona testing<small>Section 6 agents run the user stories</small></div>
+     <div class="jstep">8 · Deploy + verify<small>Checked on the live URL, not localhost</small></div>
+   </div>
+   <p>Commit after each slice — or accept the platform's checkpoint (a saved restore point). A fault found at slice 4 is fixed at slice 4. After one prompt for the whole app, there is no completed slice to return to.</p>
+   <div class="callout"><b>Never send one prompt for the whole app.</b> It spends all your review effort at once, on the build least likely to be right.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 37 TEMPLATE A -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Template A — Initial build from Figma">
+ <div class="slide-card"><h2>Template A — Initial build</h2>
+  <div class="slide-body">
+   <pre id="tplA"><code>Build [APP NAME] from this Figma design.
+
+FIGMA: [file link]. Build these frames: [frame links / names].
+Reference only, do not build yet: [frame names].
+PURPOSE: [what the app does, and for whom — primary users and their main task].
+STACK: [platform, and any fixed constraints].
+DESIGN: Use the Figma components and design tokens exactly — colours, type, and spacing come from the tokens, never hard-coded values.
+ROUTES: [route list and how navigation moves between them].
+DATA AND API: [entities, key fields, relationships, and the queries each screen needs].
+AUTH: [roles, and what each role may see and do].
+STATES: Build loading, empty, error, and success states for every screen.
+RESPONSIVE + ACCESSIBILITY: Phone and desktop layouts; WCAG 2.2 AA — keyboard operation, visible focus, labelled controls, sufficient contrast.
+
+WORK IN STAGES: 1) Read the design back to me — screens, components, tokens, flows, and your assumptions — and write no code. 2) Then give me a plan: routes, data model, API, auth, build order. 3) Build one vertical slice end to end, screenshot it beside its Figma frame, and wait for my approval before continuing. Do not use placeholder data, and do not change [anything already built / named screens].</code></pre>
+   <button class="copybtn" data-copy-target="tplA">Copy Template A</button>
+  </div>
+ </div>
+</section>
+
+<!-- 38 TEMPLATES B C -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Templates B and C">
+ <div class="slide-card"><h2>Templates B and C</h2>
+  <div class="slide-body">
+   <h3>Template B — Antigravity + Firebase</h3>
+   <pre id="tplB"><code>Connect to this Figma file through Figma MCP: [file link].
+Build these frames: [frame links / names] for [APP NAME — purpose and users].
+
+First produce an Implementation Plan and wait for my approval: the screens and components you read from Figma, the tokens you will use, the routes, the data model, the auth and roles, and the build order. List every assumption separately.
+
+BACKEND (Firebase): Authentication for [roles]. Data in [Firestore — document structures: ... / Firebase SQL Connect or Cloud SQL — tables: ...], with security rules that enforce [who may read and write what]. Deploy on App Hosting. Use the Figma tokens exactly; no hard-coded colours or sizes.
+
+Build one vertical slice at a time: [first screen] with its real data and rules first. After each slice, verify in the browser and compare screenshots with the Figma frame at desktop and phone widths before continuing.</code></pre>
+   <button class="copybtn" data-copy-target="tplB">Copy Template B</button>
+   <h3 style="margin-top:20px">Template C — Replit</h3>
+   <pre id="tplC"><code>Import this Figma design: [file link]. Build these frames: [frame links / names] for [APP NAME — purpose and users].
+
+Use Replit's built-in PostgreSQL database and Auth. Keep the project structure: client for the interface, server for API and rules, shared for the schema — the schema is the single source of truth for the data structure.
+Data: [entities, key fields, relationships]. Roles: [who may see and do what], enforced on the server. All secrets go in Secrets, never in code.
+
+Use the Figma components and tokens exactly. Build [first screen] end to end first — interface, API, data, rules — and show me the result before building the remaining screens. Publish the app, then verify the published URL at desktop and phone widths. (For a code review, the project syncs to GitHub, where Claude Code can review the same code.)</code></pre>
+   <button class="copybtn" data-copy-target="tplC">Copy Template C</button>
+   <p class="small">Same preparation, same stages. Only the backend and project structure change.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 39 TEMPLATES D E F -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Templates D, E, F — slices, fixes, passes">
+ <div class="slide-card"><h2>Templates D, E, F</h2>
+  <div class="slide-body">
+   <h3>Template D — One screen / one feature slice</h3>
+   <pre id="tplD"><code>Build only this slice: [screen or feature], from this Figma frame: [link].
+Data it needs: [entities / fields / query]. Rules: [who may use it, validation].
+Reuse the existing components and tokens — add no new colours, type sizes, or one-off components. Include the loading, empty, and error states from the frame's state variants. When it works end to end, screenshot it beside the frame and stop.</code></pre>
+   <button class="copybtn" data-copy-target="tplD">Copy Template D</button>
+   <h3 style="margin-top:20px">Template E — Design-fidelity fix</h3>
+   <pre id="tplE"><code>Compare the built [screen] with its Figma frame [link]. These differences are the whole task: [spacing between the cards, heading type size, the primary button colour token, alignment of the form labels — list the actual differences found]. Change only the items listed. Do not restyle anything else, do not change behaviour, and screenshot the result beside the frame.</code></pre>
+   <button class="copybtn" data-copy-target="tplE">Copy Template E</button>
+   <h3 style="margin-top:20px">Template F — Responsive + accessibility pass</h3>
+   <pre id="tplF"><code>Review and fix responsive layout and accessibility in [screens / the whole app], changing no features and no visual design at desktop width.
+- Phone width (390px): no horizontal scrolling, tap targets at least 44px, nothing hidden behind the on-screen keyboard
+- Keyboard: every action reachable by keyboard, focus always visible, focus order matching the visual order
+- Labels: every control has a label; every image has alt text
+- Contrast and type: text meets WCAG 2.2 AA contrast; text remains readable at 200% zoom and the layout remains usable
+Report what you changed, screen by screen, with before / after screenshots.</code></pre>
+   <button class="copybtn" data-copy-target="tplF">Copy Template F</button>
+  </div>
+ </div>
+</section>
+
+<!-- 40 TEMPLATE G + REVIEW -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Template G and the review checklist">
+ <div class="slide-card"><h2>Review checklist</h2>
+  <div class="slide-body">
+   <h3>Template G — Bug-fix prompt</h3>
+   <pre id="tplG"><code>Bug in [APP NAME] on [staging / published URL].
+SYMPTOM: [what happens, in one sentence]. EXACT ERROR: [quoted in full, or "no error shown"]. EXPECTED: [what should happen]. ACTUAL: [what happens].
+SUSPECTED LAYER: [presentation / API / logic / data / database / auth — see the symptom finder in Section 5]. Change one thing at a time, tell me what you changed and why, and show me the verification after each change.</code></pre>
+   <button class="copybtn" data-copy-target="tplG">Copy Template G</button>
+   <h3 style="margin-top:18px">The review checklist</h3>
+   <ul>
+     <li>Compare screenshots with the frames, desktop and phone, side by side</li>
+     <li>Test every nav item, form, and hover state, on the deployed URL — not localhost</li>
+     <li>Check tokens were used, not hard-coded values that look the same</li>
+     <li>Check data is real: from the database, survives a restart, differs per user</li>
+     <li>Check states exist: loading, empty, error — not only the success state</li>
+     <li>Keyboard-only check: complete the main task without using the mouse</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 41 FAILURE MODES -->
+<section class="slide" data-section="7 · Prompting a build from Figma" data-title="Common failure modes">
+ <div class="slide-card"><h2>Common failure modes</h2>
+  <div class="slide-body">
+   <table><tr><th>Failure mode</th><th>What it looks like</th><th>Prompt line that prevents it</th></tr>
+   <tr><td><b>Finished-looking screens, placeholder data</b></td><td>Lists that never change; the same names for every user</td><td>“Use real data from the database — no placeholder or hard-coded records”</td></tr>
+   <tr><td><b>One very large component</b></td><td>Every screen in a single file; small changes affect other screens</td><td>“One component per Figma component, in its own file”</td></tr>
+   <tr><td><b>Hard-coded colours</b></td><td>Design changes in Figma are not reflected in the app</td><td>“Colours, type, and spacing come from the design tokens only”</td></tr>
+   <tr><td><b>Missing states</b></td><td>Blank screens while loading; an error causes the user to lose work</td><td>“Build loading, empty, error, and success states for every screen”</td></tr>
+   <tr><td><b>Desktop-only layout</b></td><td>The phone view scrolls sideways and buttons sit under the keyboard</td><td>“Verify every screen at 390px before calling it done”</td></tr>
+   <tr><td><b>Auth screens, no rules</b></td><td>A login page exists, but any account can read everyone's data</td><td>“Enforce the roles in server code and database rules, not in the interface”</td></tr>
+   <tr><td><b>Unplanned design changes</b></td><td>Later prompts change the design of earlier screens</td><td>“Do not change [named screens]; screenshot them again after this build”</td></tr></table>
+   <div class="callout"><b>Safety, every prompt.</b> No secrets or real personal data in prompts. Keys go in the Secrets store; test accounts and seed data are all a build needs. Share Figma links with the permissions needed, no wider.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 42 CHECK UNDERSTANDING -->
+<section class="slide" data-section="Check your understanding" data-title="Check your understanding">
+ <div class="slide-card"><h2>Check your understanding</h2>
+  <p class="lede">Five questions. Pick an answer; the explanation follows.</p>
+  <div class="slide-body">
+   <div class="quiz" data-quiz><p class="q">1. A page renders correctly but the list is always empty. Where do you look first?</p>
+     <div class="qopts"><button class="qopt" data-correct="0">The CSS file and the component's styling</button><button class="qopt" data-correct="1">Further down: the Network tab, the API route, the query code</button><button class="qopt" data-correct="0">The Figma file</button></div>
+     <div class="feedback">Right: presentation rendered, so the fault is further down. Check the Network tab, then the API route and data access.</div></div>
+   <div class="quiz" data-quiz><p class="q">2. An API key that grants real access is found in a <code>.tsx</code> file. What is the problem?</p>
+     <div class="qopts"><button class="qopt" data-correct="0">Nothing — TypeScript files are compiled, so they are private</button><button class="qopt" data-correct="1">Any visitor can read browser code — the key belongs on the server or in Secrets</button><button class="qopt" data-correct="0">The file should have been a <code>.ts</code> file instead</button></div>
+     <div class="feedback">Right: browser code is visible to anyone. Secrets must be stored in server code, edge functions, or the Secrets panel.</div></div>
+   <div class="quiz" data-quiz><p class="q">3. A form saves data with the wrong field values. Which files do you compare first?</p>
+     <div class="qopts"><button class="qopt" data-correct="1">Validation schema, API handler, migration — field names must match at each step</button><button class="qopt" data-correct="0">The Tailwind config and the CSS file</button><button class="qopt" data-correct="0">The lockfile</button></div>
+     <div class="feedback">Right: a save crosses logic and data. Compare field names in the schema, the handler, and the migration.</div></div>
+   <div class="quiz" data-quiz><p class="q">4. What is the DIY method for persona testing?</p>
+     <div class="qopts"><button class="qopt" data-correct="0">Buy a synthetic-user platform for the team</button><button class="qopt" data-correct="1">DIY browser agents: your own coding agent, a real browser, a persona prompt</button><button class="qopt" data-correct="0">Skip persona testing and rely on unit tests</button></div>
+     <div class="feedback">Right: Antigravity <code>/browser</code>, Replit App Testing, or Claude Code with Playwright MCP. Paid services are optional.</div></div>
+   <div class="quiz" data-quiz><p class="q">5. Why build from Figma in stages instead of using one prompt for the whole app?</p>
+     <div class="qopts"><button class="qopt" data-correct="0">Staged prompts are cheaper</button><button class="qopt" data-correct="1">A fault is fixed at its slice; one prompt for the whole app leaves no completed slice to return to</button><button class="qopt" data-correct="0">Agents cannot read more than one frame</button></div>
+     <div class="feedback">Right: read-back, plan, design system, then one vertical slice (one screen, end to end) at a time, checked against the frames.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 43 CHEAT SHEET 1 -->
+<section class="slide" data-section="8 · Cheat sheet" data-title="Cheat sheet: layers">
+ <div class="slide-card"><h2>Cheat sheet: layers</h2>
+  <div class="slide-body">
+   <table><tr><th>Tier / part</th><th>Runs where</th><th>File extensions</th></tr>
+   <tr><td><b>Presentation tier</b> — Browser UI</td><td>Browser</td><td><code>.html .css .scss .tsx .jsx .vue .svg</code> + images</td></tr>
+   <tr><td><b>Application tier</b> — API</td><td>Server / edge</td><td><code>route.ts routes.ts .py .rb .php .go .java .cs</code></td></tr>
+   <tr><td><b>Application tier</b> — Business logic</td><td>Server (and client helpers)</td><td><code>.ts .js</code> in <code>services/ lib/ utils/ hooks/</code></td></tr>
+   <tr><td><b>Data tier</b> — Data access</td><td>Server / client SDK</td><td><code>schema.ts db.ts client.ts types.ts .prisma</code></td></tr>
+   <tr><td><b>Data tier</b> — Database</td><td>Database server</td><td><code>.sql</code> migrations and seeds; Firestore documents</td></tr>
+   <tr><td><b>Runs with every tier</b> — Auth and storage</td><td>Server + database rules</td><td><code>auth.ts .rules</code> + dashboard settings</td></tr>
+   <tr><td><b>Underneath</b> — Hosting / infrastructure (environment, not a layer)</td><td>Build + hosting</td><td><code>.json .yaml .toml .env Dockerfile .replit .gitignore</code></td></tr>
+   <tr><td><b>Around the stack</b> — Testing, Git, CI (tooling, not layers)</td><td>Developer machine + CI</td><td><code>.test.ts .spec.ts eslint.config.js .prettierrc</code></td></tr></table>
+   <p><b>Status codes.</b> 200 OK | 201 Created | 400 Bad data | 401 Not signed in | 403 Not allowed | 404 Not found | 500 Server error.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 44 CHEAT SHEET 2 -->
+<section class="slide" data-section="8 · Cheat sheet" data-title="Cheat sheet: symptom to file">
+ <div class="slide-card"><h2>Symptom to file</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <ul>
+      <li><b>Blank page</b> — Console, <code>main.tsx</code>, <code>App.tsx</code></li>
+      <li><b>Looks wrong</b> — <code>index.css</code>, component <code>.tsx</code></li>
+      <li><b>Click does nothing</b> — component handler, hook</li>
+      <li><b>Empty data</b> — Network tab, API route, <code>client.ts</code>, rules</li>
+      <li><b>Cannot sign in</b> — <code>auth.ts</code>, Secrets, redirect URLs</li>
+      <li><b>Saves wrong</b> — validation schema, API handler, <code>.sql</code></li>
+      <li><b>Persona report</b> — reproduce it yourself before fixing</li>
+    </ul>
+    <ul>
+      <li><b>404 on refresh</b> — routing, <code>firebase.json</code> rewrites</li>
+      <li><b>Deployed only</b> — Secrets, build log, config files</li>
+      <li><b>CORS</b> — server headers, API URL</li>
+      <li><b>Type errors</b> — <code>types.ts</code>, schema, <code>tsconfig.json</code></li>
+      <li><b>Missing column</b> — migrations vs schema vs types</li>
+      <li><b>Slow</b> — image sizes in <code>public/</code>, query pattern</li>
+      <li><b>Design mismatch</b> — compare screenshots with the Figma frame; check tokens</li>
+    </ul>
+   </div>
+   <div class="callout"><b>Three rules prevent most faults.</b> Secrets out of browser code and Git. Schema, migrations, and types in agreement. One change at a time, verified.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 45 REF INTRO -->
+<section class="slide" data-section="9 · References" data-title="References: web platform, frameworks">
+ <div class="slide-card"><h2>References</h2>
+  <p class="lede">Start with the official documentation. For the version you use, it outranks any tutorial, video, or agent. Links open in a new tab; short addresses are printed for paper readers.</p>
+  <div class="slide-body">
+   <h3>Web platform and languages</h3>
+   <div class="refitem"><b>MDN Web Docs</b> — Mozilla. HTML, CSS, JavaScript, HTTP, and browser APIs. Check it first for presentation-layer behaviour. Sections 1–3. <br><a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a> <span class="refurl">developer.mozilla.org</span></div>
+   <div class="refitem"><b>TypeScript Handbook</b> — Microsoft. The type system behind <code>.ts</code> and <code>.tsx</code> files. Sections 3–4. <br><a href="https://www.typescriptlang.org/docs" target="_blank" rel="noopener">TypeScript Handbook</a> <span class="refurl">typescriptlang.org/docs</span></div>
+   <div class="refitem"><b>Node.js documentation</b> — OpenJS Foundation. The runtime that runs server-side JavaScript. Section 2. <br><a href="https://nodejs.org/en/docs" target="_blank" rel="noopener">Node.js documentation</a> <span class="refurl">nodejs.org/docs</span></div>
+   <div class="refitem"><b>web.dev</b> — Google. Performance, accessibility, and modern web capabilities. Sections 2 and 6. <br><a href="https://web.dev" target="_blank" rel="noopener">web.dev</a> <span class="refurl">web.dev</span></div>
+   <h3>Frameworks and libraries</h3>
+   <div class="refitem"><b>React documentation</b> — Meta. Components, hooks (reusable logic inside components), and state, with interactive examples. <br><a href="https://react.dev" target="_blank" rel="noopener">React documentation</a> <span class="refurl">react.dev</span></div>
+   <div class="refitem"><b>Next.js documentation</b>. Routing, server components, server actions, and data fetching. <br><a href="https://nextjs.org/docs" target="_blank" rel="noopener">Next.js documentation</a> <span class="refurl">nextjs.org/docs</span></div>
+   <div class="refitem"><b>Tailwind CSS documentation</b> — Tailwind Labs. Utility classes for styling components. Sections 2 and 7. <br><a href="https://tailwindcss.com/docs" target="_blank" rel="noopener">Tailwind CSS documentation</a> <span class="refurl">tailwindcss.com/docs</span></div>
+   <div class="refitem"><b>Vite documentation</b> — the Vite team. The dev server and build tool behind most React projects here. <br><a href="https://vite.dev" target="_blank" rel="noopener">Vite documentation</a> <span class="refurl">vite.dev</span></div>
+   <div class="refitem"><b>Express documentation</b> — OpenJS Foundation. Routing, middleware, and error handling for Node.js APIs. <br><a href="https://expressjs.com" target="_blank" rel="noopener">Express documentation</a> <span class="refurl">expressjs.com</span></div>
+   <div class="refitem"><b>Drizzle ORM documentation</b> — the Drizzle team. Schemas, queries, and migrations in TypeScript — Replit's data-access layer. <br><a href="https://orm.drizzle.team" target="_blank" rel="noopener">Drizzle ORM documentation</a> <span class="refurl">orm.drizzle.team</span></div>
+   <div class="refitem"><b>Prisma documentation</b> — Prisma. Schema, queries, and migrations. Compare with Drizzle. Section 2. <br><a href="https://www.prisma.io/docs" target="_blank" rel="noopener">Prisma documentation</a> <span class="refurl">prisma.io/docs</span></div>
+   <div class="refitem"><b>Zod documentation</b> — Colin McDonnell. Validation schemas: how Sections 3 and 5 check data at runtime. <br><a href="https://zod.dev" target="_blank" rel="noopener">Zod documentation</a> <span class="refurl">zod.dev</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 46 REF PLATFORMS -->
+<section class="slide" data-section="9 · References" data-title="References: official platform documentation">
+ <div class="slide-card"><h2>Platform documentation</h2>
+  <p class="lede">Official documentation for the four platforms. When an agent and the documentation disagree, use the platform documentation.</p>
+  <div class="slide-body">
+   <h3>Design source</h3>
+   <div class="refitem"><b>Figma Help Center, Dev Mode, and the Figma MCP server</b> — Figma. Preparing files, Dev Mode inspection, and the Figma MCP server. Start here for Section 7 builds. <br><a href="https://help.figma.com" target="_blank" rel="noopener">Figma Help Center</a> <span class="refurl">help.figma.com</span> · <a href="https://www.figma.com/dev-mode" target="_blank" rel="noopener">Figma Dev Mode</a> <span class="refurl">figma.com/dev-mode</span></div>
+   <h3>Antigravity and Firebase</h3>
+   <div class="refitem"><b>Google Antigravity documentation</b> — Google. Agents, subagents, the <code>/browser</code> subagent (Section 6), and MCP setup. Sections 4, 6, 7. <br><a href="https://antigravity.google" target="_blank" rel="noopener">Google Antigravity</a> <span class="refurl">antigravity.google/docs</span></div>
+   <div class="refitem"><b>Firebase documentation</b> — Google. App Hosting, Authentication, Firestore, and SQL Connect — the services used by Antigravity projects. <br><a href="https://firebase.google.com/docs" target="_blank" rel="noopener">Firebase documentation</a> <span class="refurl">firebase.google.com/docs</span></div>
+   <h3>Replit</h3>
+   <div class="refitem"><b>Replit documentation</b> — Replit. Agent, App Testing, databases, Secrets, Figma import, and publishing. <br><a href="https://docs.replit.com" target="_blank" rel="noopener">Replit documentation</a> <span class="refurl">docs.replit.com</span></div>
+   <h3>Lovable, Claude Code, and supporting tools</h3>
+   <div class="refitem"><b>Claude Code documentation</b> — Anthropic. The terminal coding agent: local projects, persona testing with Playwright MCP, code review. Sections 4 and 6. <br><a href="https://code.claude.com/docs" target="_blank" rel="noopener">Claude Code documentation</a> <span class="refurl">code.claude.com/docs</span></div>
+   <div class="refitem"><b>Lovable documentation</b> — Lovable. Project structure, Figma import, and the built-in backend. <br><a href="https://docs.lovable.dev" target="_blank" rel="noopener">Lovable documentation</a> <span class="refurl">docs.lovable.dev</span></div>
+   <div class="refitem"><b>Supabase documentation</b> — Supabase. Postgres, authentication, storage, and edge functions. Sections 2 and 4. <br><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase documentation</a> <span class="refurl">supabase.com/docs</span></div>
+   <div class="refitem"><b>GitHub Docs</b> — GitHub. Pull requests, code review, and branch protection with Rulesets. <br><a href="https://docs.github.com" target="_blank" rel="noopener">GitHub Docs</a> <span class="refurl">docs.github.com</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 47 REF TESTING -->
+<section class="slide" data-section="9 · References" data-title="References: testing and accessibility">
+ <div class="slide-card"><h2>Testing and accessibility</h2>
+  <p class="lede">Section 6 sources: DIY tools first, then accessibility standards.</p>
+  <div class="slide-body">
+   <h3>DIY browser agents and test tooling</h3>
+   <div class="refitem"><b>Playwright documentation</b> — Microsoft. The DIY route's test framework, including its test agents. Section 6. <br><a href="https://playwright.dev" target="_blank" rel="noopener">Playwright documentation</a> <span class="refurl">playwright.dev</span></div>
+   <div class="refitem"><b>Playwright MCP</b> — Microsoft. Lets an agent drive a real browser through accessibility snapshots. <br><a href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">Playwright MCP</a> <span class="refurl">github.com/microsoft/playwright-mcp</span></div>
+   <div class="refitem"><b>Chrome DevTools for agents (Chrome DevTools MCP)</b> — Google. Console, network, and Lighthouse inspection for agents. <br><a href="https://developer.chrome.com" target="_blank" rel="noopener">Chrome for Developers</a> <span class="refurl">developer.chrome.com</span></div>
+   <div class="refitem"><b>Stagehand documentation</b> — Browserbase. Plain-English act, observe, and extract actions on Playwright. <br><a href="https://docs.stagehand.dev" target="_blank" rel="noopener">Stagehand documentation</a> <span class="refurl">docs.stagehand.dev</span></div>
+   <div class="refitem"><b>Browser Use documentation</b> — Browser Use. The open-source library that lets an AI agent operate a browser. <br><a href="https://docs.browser-use.com" target="_blank" rel="noopener">Browser Use documentation</a> <span class="refurl">docs.browser-use.com</span></div>
+   <h3>Accessibility standards</h3>
+   <div class="refitem"><b>WCAG 2.2</b> — W3C. The Web Content Accessibility Guidelines: the standard behind Section 6's keyboard and low-vision personas. <br><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2</a> <span class="refurl">w3.org/TR/WCAG22</span></div>
+   <div class="refitem"><b>WAI tutorials and axe-core</b> — W3C Web Accessibility Initiative; Deque. WAI tutorials turn WCAG into page-level guidance. axe-core is the automated checker inside many tools. <br><a href="https://www.w3.org/WAI/tutorials/" target="_blank" rel="noopener">WAI tutorials</a> <span class="refurl">w3.org/WAI/tutorials</span> · <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener">axe-core</a> <span class="refurl">github.com/dequelabs/axe-core</span></div>
+   <h3>Persona and QA services named in Section 6</h3>
+   <table><tr><th>Platform</th><th>Free plan, as listed in Section 6</th><th>Site</th></tr>
+   <tr><td>TheySaid</td><td><span class="badge">FREE</span> 5 AI user tests/month</td><td><a href="https://theysaid.io/pricing" target="_blank" rel="noopener">theysaid.io/pricing</a></td></tr>
+   <tr><td>Marketrix</td><td><span class="badge">FREE</span> 3 studies and 3 QA runs/month</td><td><a href="https://marketrix.ai" target="_blank" rel="noopener">marketrix.ai</a></td></tr>
+   <tr><td>Unreal UX</td><td><span class="badge">FREE</span> one homepage persona review</td><td><a href="https://unrealux.com" target="_blank" rel="noopener">unrealux.com</a></td></tr>
+   <tr><td>Momentic</td><td><span class="badge">FREE</span> $50 of usage/month</td><td><a href="https://momentic.ai/pricing" target="_blank" rel="noopener">momentic.ai/pricing</a></td></tr>
+   <tr><td>Functionize</td><td><span class="badge">FREE</span> free plan available</td><td><a href="https://functionize.com" target="_blank" rel="noopener">functionize.com</a></td></tr>
+   <tr><td>testRigor</td><td><span class="badge">FREE</span> public plan (tests are public)</td><td><a href="https://testrigor.com" target="_blank" rel="noopener">testrigor.com</a></td></tr>
+   <tr><td>Revyl</td><td><span class="badge">FREE</span> 1,200 device minutes/month</td><td><a href="https://revyl.com" target="_blank" rel="noopener">revyl.com</a></td></tr>
+   <tr><td>QA Wolf</td><td>No free plan; from $50/month billed yearly</td><td><a href="https://qawolf.com/pricing" target="_blank" rel="noopener">qawolf.com/pricing</a></td></tr>
+   <tr><td>Autify</td><td>Free trial; Core from $99/month billed annually</td><td><a href="https://autify.com" target="_blank" rel="noopener">autify.com</a></td></tr>
+   <tr><td>mabl</td><td>14-day free trial; quote-based pricing</td><td><a href="https://mabl.com" target="_blank" rel="noopener">mabl.com</a></td></tr></table>
+  </div>
+ </div>
+</section>
+
+<!-- 48 REF VIDEOS BOOKS -->
+<section class="slide" data-section="9 · References" data-title="References: videos and books">
+ <div class="slide-card"><h2>Videos and books</h2>
+  <div class="slide-body">
+   <h3>Videos</h3>
+   <div class="refitem"><b>Full Stack Web Development with Next.js and Firebase — Google Drive Clone</b> — freeCodeCamp.org (YouTube). A complete build: authentication, upload, storage. About 3 hours. Beginner to intermediate. Sections 2 and 4. <br><a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp.org</a> <span class="refurl">freecodecamp.org</span> · <a href="https://www.youtube.com/@freeCodeCamp" target="_blank" rel="noopener">freeCodeCamp on YouTube</a></div>
+   <div class="refitem"><b>Learn Full Stack Development with Next.js and Supabase — Twitter Clone</b> — freeCodeCamp.org (YouTube). Next.js, TypeScript, Tailwind, Supabase auth and data. About 6 hours. Beginner to intermediate. <br><a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp.org</a> <span class="refurl">freecodecamp.org</span></div>
+   <div class="refitem"><b>Build a Full Stack AI Note-Taking App with Next.js and Supabase</b> — freeCodeCamp.org (YouTube). Next.js App Router, Supabase, Prisma. About 3 hours. Intermediate. <br><a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp.org</a> <span class="refurl">freecodecamp.org</span></div>
+   <div class="refitem"><b>Fireship</b> — Fireship (YouTube). Short explainers, mostly under 10 minutes: Next.js, Firebase, Supabase. Intermediate. <br><a href="https://www.youtube.com/@Fireship" target="_blank" rel="noopener">Fireship on YouTube</a> <span class="refurl">youtube.com/@Fireship</span></div>
+   <div class="refitem"><b>Web Dev Simplified</b> — Web Dev Simplified (YouTube). React and JavaScript, one concept at a time. Beginner to intermediate. Section 2. <br><a href="https://www.youtube.com/@WebDevSimplified" target="_blank" rel="noopener">Web Dev Simplified on YouTube</a> <span class="refurl">youtube.com/@WebDevSimplified</span></div>
+   <div class="refitem"><b>The Net Ninja</b> — The Net Ninja (YouTube). React and Next.js playlists, 10–20 minutes each, in order. Beginner. Sections 2 and 4. <br><a href="https://www.youtube.com/@NetNinja" target="_blank" rel="noopener">The Net Ninja on YouTube</a> <span class="refurl">youtube.com/@NetNinja</span></div>
+   <div class="refitem"><b>Official product channels</b> — Firebase, Supabase, Replit, Figma, and Google for Developers (YouTube). Announcements and walkthroughs from the platform teams. All levels. Sections 4, 6, 7. <br><a href="https://www.youtube.com/@Firebase" target="_blank" rel="noopener">@Firebase</a> · <a href="https://www.youtube.com/@Supabase" target="_blank" rel="noopener">@Supabase</a> · <a href="https://www.youtube.com/@Replit" target="_blank" rel="noopener">@Replit</a> · <a href="https://www.youtube.com/@figma" target="_blank" rel="noopener">@figma</a> · <a href="https://www.youtube.com/@GoogleDevelopers" target="_blank" rel="noopener">@GoogleDevelopers</a></div>
+   <h3>Books and long-form study</h3>
+   <div class="refitem"><b>Learning Agile</b> — Andrew Stellman and Jennifer Greene (O'Reilly Media). Scrum, XP, Lean, and Kanban. About 420 pages. <br><a href="https://www.oreilly.com" target="_blank" rel="noopener">O'Reilly Media</a> <span class="refurl">oreilly.com</span></div>
+   <div class="refitem"><b>MDN Curriculum</b> — Mozilla. A free syllabus of front-end skills, under Sections 1–3. <br><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener">MDN Curriculum</a> <span class="refurl">developer.mozilla.org/curriculum</span></div>
+   <div class="refitem"><b>The Odin Project</b> — The Odin Project community. Free, project-based full-stack curriculum. Beginner to intermediate. <br><a href="https://www.theodinproject.com" target="_blank" rel="noopener">The Odin Project</a> <span class="refurl">theodinproject.com</span></div>
+   <div class="refitem"><b>Refactoring UI</b> — Adam Wathan and Steve Schoger. Design polish for developers, by Tailwind's creators. Paid. Section 7. <br><a href="https://www.refactoringui.com" target="_blank" rel="noopener">Refactoring UI</a> <span class="refurl">refactoringui.com</span></div>
+   <div class="callout"><b>Currency.</b> Documentation, prices, and plans change. Where this primer and a live source disagree, follow the official documentation and confirm prices with the vendor.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 49 FINAL -->
+<section class="slide" data-section="Finish" data-title="Summary">
+ <div class="slide-card"><h2>Summary</h2>
+  <div class="slide-body">
+   <p><b>Three tiers.</b> A request passes from User to Presentation to Application to Data. The response returns through the same layers in reverse order.</p>
+   <div class="grid3">
+    <div class="tierbox"><h3>Presentation</h3><div class="tiersub">TIER 1 · IN THE BROWSER</div><div class="tiersubs one"><div class="subbox">Browser<small>Renders the page; the user taps, types, submits</small></div></div></div>
+    <div class="tierbox"><h3>Application</h3><div class="tiersub">TIER 2 · ON THE SERVER</div><div class="tiersubs"><div class="subbox">API<small>Receives the request</small></div><div class="subbox">Logic<small>Business rules decide</small></div></div></div>
+    <div class="tierbox"><h3>Data</h3><div class="tiersub">TIER 3 · STORED RECORDS</div><div class="tiersubs"><div class="subbox">Data access<small>Builds the query</small></div><div class="subbox">Database<small>Reads or writes the record</small></div></div></div>
+   </div>
+   <p class="small">Underneath: <b>hosting</b>, the environment. Around: <b>testing, Git, CI</b> — tooling, not layers. <b>Auth and storage</b> serve every tier.</p>
+   <ul>
+     <li><b>Name the layer first.</b> The symptom says where to look; the layer names the files.</li>
+     <li><b>Secrets server-side.</b> Schema, migrations, and types in agreement. One change at a time.</li>
+     <li><b>Test like a user.</b> DIY browser agents: one persona, one goal per run.</li>
+     <li><b>Prompt like a specification.</b> Prepare the file, build in stages, verify each slice.</li>
+     <li><b>When in doubt, read the official documentation.</b> Section 9 has the links.</li>
+   </ul>
+   <p class="small">End of deck. <kbd>O</kbd> for the overview; Browse reads it as one page.</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn">← Prev</button>
+  <div id="counter" aria-live="polite">1 / 49</div>
+  <div id="slideTitleBar"></div>
+  <button class="nbtn" id="nextBtn">Next →</button>
+</nav>
+
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sheet"><button class="closebtn" data-close>Close ✕</button><h2>Sections</h2><div class="menu-list" id="menuList"></div></div>
+</div>
+<div class="overlay" id="ovOverlay" role="dialog" aria-modal="true" aria-label="Overview">
+  <div class="sheet" style="max-width:1100px"><button class="closebtn" data-close>Close ✕</button><h2>Overview — all screens</h2><div class="ovgrid" id="ovGrid"></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+var cur = 0;
+var counter = document.getElementById("counter");
+var titleBar = document.getElementById("slideTitleBar");
+var bar = document.getElementById("progressBar");
+var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+
+function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+slides.forEach(function(s,i){ s.id = "s" + (i+1) + "-" + slug(s.getAttribute("data-title")||("slide-"+(i+1))); });
+
+function checkOverflow(){}
+
+function show(i, push){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  var browse = document.body.classList.contains("browse");
+  slides.forEach(function(s,j){ s.classList.toggle("active", browse || j===cur); });
+  counter.textContent = (cur+1) + " / " + slides.length;
+  titleBar.textContent = slides[cur].getAttribute("data-title")||"";
+  bar.style.width = ((cur+1)/slides.length*100) + "%";
+  prevBtn.disabled = cur===0; nextBtn.disabled = cur===slides.length-1;
+  var card = slides[cur].querySelector(".slide-card"); if(card) card.scrollTop = 0;
+  if(push !== false){ try{ history.replaceState(null,"","#"+slides[cur].id); }catch(e){} }
+  requestAnimationFrame(checkOverflow);
+  setTimeout(checkOverflow, 120);
+}
+function next(){ if(cur < slides.length-1) show(cur+1); }
+function prev(){ if(cur > 0) show(cur-1); }
+nextBtn.addEventListener("click", next);
+prevBtn.addEventListener("click", prev);
+
+document.addEventListener("keydown", function(e){
+  if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
+  if(document.body.classList.contains("browse")) return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); next(); }
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); prev(); }
+  else if(e.key==="Home"){ e.preventDefault(); show(0); }
+  else if(e.key==="End"){ e.preventDefault(); show(slides.length-1); }
+  else if(e.key==="o"||e.key==="O"){ toggleOverlay(ovOverlay); }
+  else if(e.key==="Escape"){ toggleOverlay(ovOverlay); }
+});
+window.addEventListener("resize", checkOverflow);
+
+/* overlays */
+var ovOverlay = document.getElementById("ovOverlay"), menuOverlay = document.getElementById("menuOverlay");
+function toggleOverlay(el){ el.classList.toggle("open"); }
+function closeOverlays(){ ovOverlay.classList.remove("open"); menuOverlay.classList.remove("open"); }
+document.getElementById("ovBtn").addEventListener("click", function(){ toggleOverlay(ovOverlay); });
+document.getElementById("menuBtn").addEventListener("click", function(){ toggleOverlay(menuOverlay); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){ b.addEventListener("click", closeOverlays); });
+[ovOverlay, menuOverlay].forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) closeOverlays(); }); });
+
+/* menu + overview build */
+var menuList = document.getElementById("menuList"), ovGrid = document.getElementById("ovGrid");
+var seen = {};
+slides.forEach(function(s,i){
+  var sec = s.getAttribute("data-section")||"";
+  if(!seen[sec]){ seen[sec]=i; var mb=document.createElement("button"); mb.textContent = sec + "  —  starts at screen " + (i+1); mb.addEventListener("click", function(){ closeOverlays(); show(i); }); menuList.appendChild(mb); }
+  var card=document.createElement("button"); card.className="ovcard"+(i===cur?" cur":"");
+  card.innerHTML = "<b>"+(i+1)+". "+(s.getAttribute("data-title")||"")+"</b><span>"+sec+"</span>";
+  card.addEventListener("click", function(){ closeOverlays(); show(i); });
+  ovGrid.appendChild(card);
+});
+
+/* browse mode */
+var modeBtn = document.getElementById("modeBtn");
+modeBtn.addEventListener("click", function(){
+  var browse = document.body.classList.toggle("browse");
+  document.body.classList.toggle("lecture", !browse);
+  modeBtn.setAttribute("aria-pressed", browse ? "true":"false");
+  modeBtn.textContent = browse ? "Lecture" : "Browse";
+  show(cur, false);
+  if(!browse){ window.scrollTo(0,0); }
+});
+
+/* fullscreen */
+document.getElementById("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", function(){ setTimeout(checkOverflow,150); });
+
+/* ---------- Journey stepper ---------- */
+var journeyData = [
+ {n:"1 · User", s:"Taps, types, submits a form", d:"<h3>1 · User</h3><p>It starts with a person: tapping Save, typing, submitting. Everything after exists to answer that action and bring the answer back.</p>"},
+ {n:"2 · Browser", s:"Presentation layer renders the page", d:"<h3>2 · Browser — presentation layer</h3><p>The browser renders the page and collects the input. On Save it builds an HTTP request: <code>POST</code> to <code>/api/projects</code>, with a JSON body:</p><pre><code>{\"title\": \"Poster\", \"done\": false}</code></pre><p>A cookie or token rides along, so the server knows who is asking. The browser does not connect to the database directly.</p>"},
+ {n:"3 · API", s:"Application layer receives the request", d:"<h3>3 · API — application layer</h3><p>The API route receives the request, checks who is asking (401 if not signed in), and passes the data to logic. It returns JSON with a status code: <code>201 Created</code> for a successful save.</p>"},
+ {n:"4 · Logic", s:"Business rules check and decide", d:"<h3>4 · Logic — business rules</h3><p>The app's rules run here. Title present? Within the word limit? Allowed to save here? Invalid data stops with <code>400</code>; a permission problem with <code>403</code>.</p>"},
+ {n:"5 · Data access", s:"Builds the query", d:"<h3>5 · Data access</h3><p>This layer turns “save this project for this user” into a query, through the ORM or platform client (Drizzle, Prisma, Supabase, Firebase). Queries live here, not scattered through the app.</p>"},
+ {n:"6 · Database", s:"Reads or writes the record", d:"<h3>6 · Database</h3><p>The database writes the record and confirms. The answer returns the same way — data access, logic, API — and the browser updates the page in place.</p>"}
+];
+var jWrap = document.getElementById("journeySteps"), jDet = document.getElementById("journeyDetail");
+if(jWrap){
+  var jPairs = jWrap.querySelectorAll(".jpair");
+  journeyData.forEach(function(st,i){
+    var b=document.createElement("button"); b.className="jstep"; b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.innerHTML = st.n + "<small>"+st.s+"</small>";
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(jWrap.querySelectorAll(".jstep"), function(c){ c.classList.remove("sel"); c.setAttribute("aria-pressed","false"); });
+      b.classList.add("sel"); b.setAttribute("aria-pressed","true"); jDet.innerHTML = st.d;
+    });
+    if(i===0) b.classList.add("sel");
+    var pair = jPairs[Math.floor(i/2)];
+    if(pair){ pair.appendChild(b); } else { jWrap.appendChild(b); }
+  });
+  jDet.innerHTML = journeyData[0].d;
+}
+
+/* ---------- Layer explorer ---------- */
+var layers = [
+ {n:"Presentation — Browser UI", b:"Browser UI", s:"Pages, components, routing, local state", d:"<h3>Presentation tier — Browser UI</h3><p><b>Tier:</b> Presentation (1 of 3)</p><p><b>Files:</b> <code>.html .css .tsx .jsx .vue</code></p><p>Pages, components, routing, local state: what the user sees and uses. HTML for structure, CSS / Tailwind for styling, JavaScript / TypeScript for behaviour, in React, Vue, Svelte, or Angular components.</p>"},
+ {n:"Application — API", b:"API", s:"Routes in, JSON out", d:"<h3>Application tier — API</h3><p><b>Tier:</b> Application (2 of 3)</p><p><b>Files:</b> <code>route.ts</code>, <code>routes.ts</code>, <code>.py</code>, <code>.php</code></p><p>Receives requests at defined routes, checks who is asking, runs the logic, returns JSON with a status code. Node.js / Express, Next.js, FastAPI, Django, Rails, Laravel, Go, Spring, .NET.</p>"},
+ {n:"Application — Business logic", b:"Business logic", s:"The app's own rules", d:"<h3>Application tier — Business logic</h3><p><b>Tier:</b> Application (2 of 3)</p><p><b>Files:</b> <code>services/</code>, <code>lib/</code>, <code>utils/</code>, validation schemas</p><p>What is valid, calculated, allowed, and in what order. Discount rules, clash checks, word limits live here — not in the button. Zod defines the shape data must have.</p>"},
+ {n:"Data — Data access", b:"Data access", s:"Turns requests into queries", d:"<h3>Data tier — Data access</h3><p><b>Tier:</b> Data (3 of 3)</p><p><b>Files:</b> <code>schema.ts</code>, <code>db.ts</code>, <code>client.ts</code>, <code>.prisma</code></p><p>Turns a request for records into a query, and the result into objects the app can use. Drizzle, Prisma, the Supabase client, the Firebase SDK.</p>"},
+ {n:"Data — Database", b:"Database", s:"Stores data so it survives restarts", d:"<h3>Data tier — Database</h3><p><b>Tier:</b> Data (3 of 3)</p><p><b>Files:</b> <code>.sql</code> migrations; Firestore documents</p><p>Stores data past server restarts, enforces its structure, answers many users at once. PostgreSQL, MySQL, SQLite; Firestore documents and collections.</p>"},
+ {n:"Auth & storage — with every tier", b:"Auth & storage", s:"Proves who you are; holds uploaded files", d:"<h3>Auth and storage</h3><p><b>Tier:</b> none — serves all three</p><p><b>Files:</b> <code>auth.ts</code>, <code>firestore.rules</code>, bucket settings</p><p>Auth verifies who a user is and what they may do. Storage stores uploaded files in buckets; the database stores each file's link. Row-level security and Firestore rules protect data even if app code is bypassed.</p>"},
+ {n:"Hosting — environment underneath", b:"Hosting", s:"The environment the tiers run in", d:"<h3>Hosting — environment, not a layer</h3><p><b>Files:</b> <code>package.json</code>, <code>vite.config.ts</code>, <code>.env</code>, <code>Dockerfile</code>, <code>firebase.json</code>, <code>.replit</code></p><p>Builds and hosts the project; supplies each environment's settings. The tiers run inside it. Secrets live in <code>.env</code> or the Secrets panel, never in source.</p>"},
+ {n:"Testing, Git, CI — tooling around", b:"Testing, Git, CI", s:"Tooling that checks and moves the code", d:"<h3>Testing, Git, CI — tooling, not layers</h3><p><b>Files:</b> <code>.test.ts</code>, <code>.spec.ts</code>, <code>eslint.config.js</code>, <code>.prettierrc</code>, <code>.github/workflows/*.yml</code></p><p>They check and move code; users never run them. Playwright and Cypress click through the real app; Section 6 adds persona agents. Git records versions; CI runs checks on every push.</p>"}
+];
+var lWrap=document.getElementById("layerRows"), lSide=document.getElementById("layerSide"), lDet=document.getElementById("layerDetail");
+if(lWrap && lSide){
+  var lPairs=lWrap.querySelectorAll(".jpair"), lSlots=lSide.querySelectorAll(".sidecol-slot");
+  var lTargets=[lPairs[0],lPairs[1],lPairs[1],lPairs[2],lPairs[2],lSlots[0],lSlots[1],lSlots[2]];
+  layers.forEach(function(L,i){
+    var b=document.createElement("button"); b.className = i<5 ? "jstep" : "sidecol"; b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.innerHTML = L.b + "<small>"+L.s+"</small>";
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#layerRows .jstep, #layerSide .sidecol"), function(c){ c.classList.remove("sel"); c.setAttribute("aria-pressed","false"); });
+      b.classList.add("sel"); b.setAttribute("aria-pressed","true"); lDet.innerHTML=L.d;
+    });
+    if(i===0) b.classList.add("sel");
+    var t=lTargets[i]; if(t) t.appendChild(b);
+  });
+  lDet.innerHTML = layers[0].d;
+}
+
+/* ---------- File-type explorer ---------- */
+var files = [
+ [".html","HyperText Markup Language","Presentation","The entry page; loads the JavaScript bundle (the built code file) in single-page apps","Page is blank or the wrong page loads"],
+ [".css","Cascading Style Sheets","Presentation","Style rules: layout, colour, spacing, fonts","Appearance, spacing, or layout is wrong"],
+ [".scss","Sassy CSS","Presentation","CSS with variables and nesting, compiled (converted) to CSS","Same as CSS, in Sass projects"],
+ [".js","JavaScript","Any","Logic in JavaScript — behaviour, handlers, server code","Behaviour is wrong and the project is JavaScript"],
+ [".jsx","JavaScript XML","Presentation","JavaScript with HTML-like markup for React components","A component renders wrong or not at all"],
+ [".ts","TypeScript","Any","TypeScript logic and types, without markup","Logic, data, or type errors outside components"],
+ [".tsx","TypeScript XML","Presentation","TypeScript plus JSX markup — the standard React component file in Next.js, Replit, and Lovable","A page or component looks or behaves wrong"],
+ [".vue","Vue single-file component","Presentation","One Vue component in a single file: template (HTML), script (JavaScript), and style (CSS) together — Vue\u2019s equivalent of a React .jsx / .tsx component file","Component faults in Vue projects"],
+ [".json","JavaScript Object Notation","Config / data","Structured data or settings — names and values, not code","Settings look wrong; check for a missing comma or bracket"],
+ [".yaml / .yml","YAML","Infrastructure","Settings as indented plain text: deployment, GitHub Actions and CI workflows, app config","Deployment, CI, or config settings are wrong"],
+ [".toml","TOML","Infrastructure","Settings in bracketed sections — [database], port = 5432. Python, Rust, Supabase","Platform or project settings are wrong"],
+ [".env","Environment file","Infrastructure","Variable names and values for one machine, including secrets","App cannot reach a service; a key is missing or wrong"],
+ [".md","Markdown","Documentation","Plain-text documentation such as README.md","You need the project's own setup notes"],
+ [".sql","Structured Query Language","Database","Table definitions, migrations, and queries","A column or table is missing or wrong"],
+ [".py","Python","API / logic","Server code in Python (FastAPI, Django, Flask)","Server faults in Python projects"],
+ [".php","PHP","API / logic","Server code in PHP (Laravel, WordPress)","Server faults in PHP projects"],
+ [".rb","Ruby","API / logic","Server code in Ruby (Rails)","Server faults in Rails projects"],
+ [".go","Go","API / logic","Server code in Go","Server faults in Go projects"],
+ [".java","Java","API / logic","Server code in Java (Spring)","Server faults in Java projects"],
+ [".cs","C#","API / logic","Server code in C# (.NET)","Server faults in .NET projects"],
+ [".svg","Scalable Vector Graphics","Presentation","Icons and illustrations as drawing instructions","An icon is missing or distorted"],
+ [".png .jpg .webp","Image files","Presentation","Photos and raster images, usually in <code>public/</code>","An image is missing, wrong, or very large and slow"],
+ [".lock","Lockfile","Infrastructure","Exact package (library) versions, e.g. <code>package-lock.json</code>. Generated — never hand-edit","Install faults; delete and reinstall"],
+ [".gitignore","Git ignore list","Infrastructure","Files Git must not commit, including <code>.env</code>","A secret was committed, or a needed file is missing from the repo"],
+ ["Dockerfile","Docker file (no extension)","Infrastructure","Instructions for building a container image: the app packaged with everything it needs to run","Container or deployment build faults"],
+ [".replit","Replit config","Infrastructure","Run command and deployment settings for Replit","The app will not start or deploy on Replit"],
+ [".rules","Security rules","Auth / database","Access rules, e.g. <code>firestore.rules</code>","Reads or writes are denied with a permission error"]
+];
+var fBtns=document.getElementById("fileBtns"), fDet=document.getElementById("fileDetail");
+if(fBtns){
+  files.forEach(function(F,i){
+    var b=document.createElement("button"); b.className="ibtn"; b.textContent=F[0]; b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(fBtns.children, function(c){ c.setAttribute("aria-pressed","false"); c.classList.remove("sel"); });
+      b.setAttribute("aria-pressed","true"); b.classList.add("sel");
+      fDet.innerHTML = "<h3><code>"+F[0]+"</code> — "+F[1]+"</h3><p><b>Layer:</b> "+F[2]+"</p><p><b>What it contains:</b> "+F[3]+"</p><p><b>Open it when:</b> "+F[4]+"</p>";
+    });
+    if(i===0){ b.classList.add("sel"); fDet.innerHTML = "<h3><code>"+F[0]+"</code> — "+F[1]+"</h3><p><b>Layer:</b> "+F[2]+"</p><p><b>What it contains:</b> "+F[3]+"</p><p><b>Open it when:</b> "+F[4]+"</p>"; }
+    fBtns.appendChild(b);
+  });
+}
+
+/* ---------- Platform switcher ---------- */
+var plats = {
+ antigravity: "<h3>Antigravity + Firebase</h3><div class='tree'>src/app/page.tsx · src/app/layout.tsx · src/app/api/.../route.ts\nsrc/components/ · src/lib/firebase-admin.ts\nfirebase.json · apphosting.yaml · firestore.rules\nfunctions/src/index.ts · .env.local</div><p><b>Layers:</b> Presentation in <code>src/app</code> + <code>src/components</code> · API in <code>route.ts</code> + Cloud Functions · Data in Firestore via the Firebase SDK / firebase-admin · Protection in <code>firestore.rules</code>.</p>",
+ replit: "<h3>Replit</h3><div class='tree'>client/ (index.html, src/App.tsx, components/, pages/, lib/)\nserver/ (index.ts, routes.ts, storage.ts, db.ts, auth.ts)\nshared/schema.ts — Drizzle schema + Zod + shared types\n.replit · replit.nix · vite.config.ts · tailwind.config.ts</div><p><b>Layers:</b> client, server, and one shared schema. Secrets go in the Secrets panel. <code>shared/schema.ts</code> is the single source of truth for the whole project.</p>",
+ lovable: "<h3>Lovable</h3><div class='tree'>src/pages/ · src/components/ · src/hooks/ · src/lib/\nsrc/integrations/supabase/ (client.ts, types.ts)\nsupabase/migrations/*.sql · supabase/functions/*/index.ts\napp/routes/ + *.server.ts (TanStack Start projects)</div><p><b>Layers:</b> Presentation in <code>src/pages</code> + <code>src/components</code> · Logic in <code>src/hooks</code> + <code>src/lib</code> · Server in Edge Functions · Data via <code>src/integrations/supabase</code> + migrations.</p>",
+ claude: "<h3>Claude Code</h3><div class='tree'>Works on the project folder on your own machine\nAny framework structure — it reads the files that are there\nCLAUDE.md · tests/ and reports/ saved in the project</div><p><b>Layers:</b> wherever the project puts them; no structure imposed. Strong for code review, persona testing, and one-defect-at-a-time fixes.</p>"
+};
+var pDet=document.getElementById("platDetail");
+if(pDet){
+  pDet.innerHTML = "<div class='detailbox'>"+plats.antigravity+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll(".plat-btn"), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".plat-btn"), function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      pDet.innerHTML = "<div class='detailbox'>"+plats[b.getAttribute("data-plat")]+"</div>";
+      checkOverflow();
+    });
+  });
+}
+
+/* ---------- Symptom finder ---------- */
+var syms = [
+ ["Blank page","Presentation / build","index.html, src/main.tsx, src/App.tsx","Browser Console for the first error; build errors in the terminal"],
+ ["Styling is wrong","Presentation","src/index.css, tailwind.config.ts, the component's .tsx","Class names in the component; theme values in the CSS file"],
+ ["Button does nothing","Presentation / logic","The component .tsx, its hook in src/hooks","Is the click handler attached? Console errors on click"],
+ ["Data not loading, empty list","API / data","API route.ts / server/routes.ts, query code, client.ts","Network tab: status code and response body"],
+ ["Login fails","Auth","auth.ts, .env / Secrets, rules files","Redirect URLs in the platform dashboard; 401 vs 403"],
+ ["Form saves wrong data","Logic / data","shared/schema.ts (validation), API handler, migration .sql","Compare the field names at each step — they must match exactly"],
+ ["404 on refresh","Infrastructure / routing","firebase.json rewrites, routing in App.tsx","Single-page apps need a rewrite that serves the entry page"],
+ ["Works locally, fails deployed","Infrastructure",".env vs Secrets panel, apphosting.yaml, .replit, package.json scripts","Build log first. Usual cause: a missing environment variable"],
+ ["CORS error in console","API","Server / Edge Function code, API URL in client code","CORS (cross-origin resource sharing) is the browser rule on calling another site's API. Check server response headers and the URL called"],
+ ["Type errors shown in the editor","Data / types","<code>types.ts</code>, <code>tsconfig.json</code>, the schema file","Types out of date after a migration — regenerate or update them"],
+ ["Database column missing","Database","<code>supabase/migrations/*.sql</code> vs <code>schema.ts</code> vs <code>types.ts</code>","All three must match; a migration that is written but not run has no effect"],
+ ["Slow page","Presentation / data","<code>public/</code> images, large components, query code","Oversized images first; then N+1 queries — one query per item instead of one for all"],
+ ["Permission denied on data","Auth / database","<code>firestore.rules</code>, row-level security policies","Test the rule with the signed-in user's ID, not an admin account"],
+ ["App will not start","Infrastructure","<code>package.json</code>, <code>.replit</code>, terminal output","The first error in the log, not the last"]
+];
+var sBtns=document.getElementById("symBtns"), sDet=document.getElementById("symDetail");
+if(sBtns){
+  syms.forEach(function(S,i){
+    var b=document.createElement("button"); b.className="ibtn"; b.textContent=S[0]; b.setAttribute("aria-pressed", i===0?"true":"false");
+    function render(){ sDet.innerHTML = "<h3>"+S[0]+"</h3><p><b>Likely layer:</b> "+S[1]+"</p><p><b>Files to open first:</b> "+S[2]+"</p><p><b>What to check / tool:</b> "+S[3]+"</p>"; }
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(sBtns.children, function(c){ c.setAttribute("aria-pressed","false"); c.classList.remove("sel"); });
+      b.setAttribute("aria-pressed","true"); b.classList.add("sel"); render(); checkOverflow();
+    });
+    if(i===0){ b.classList.add("sel"); render(); }
+    sBtns.appendChild(b);
+  });
+}
+
+/* ---------- Explorable steppers (debugging method, how a test runs) ---------- */
+function makeStepper(wrapId, detId, data){
+  var wrap=document.getElementById(wrapId), det=document.getElementById(detId);
+  if(!wrap||!det) return;
+  data.forEach(function(st,i){
+    var b=document.createElement("button"); b.className="jstep"; b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.innerHTML = st.n + "<small>"+st.s+"</small>";
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(wrap.children, function(c){ c.classList.remove("sel"); c.setAttribute("aria-pressed","false"); });
+      b.classList.add("sel"); b.setAttribute("aria-pressed","true"); det.innerHTML = st.d; checkOverflow();
+    });
+    if(i===0) b.classList.add("sel");
+    wrap.appendChild(b);
+  });
+  det.innerHTML = data[0].d;
+}
+var dbgData = [
+ {n:"1 · Reproduce", s:"Make the fault happen reliably", d:"<h3>1 · Reproduce</h3><p>Make the fault happen on demand, before changing anything. Note the steps, account, and data. A fault you cannot reproduce is a fault you cannot verify a fix for.</p>"},
+ {n:"2 · Read the error", s:"The exact message, in full", d:"<h3>2 · Read the error</h3><p>Read the exact message in full. Quote it word for word when searching or asking for help; it usually names the layer, file, or rule.</p>"},
+ {n:"3 · Locate the layer", s:"Console, Network, logs, or database", d:"<h3>3 · Locate the layer</h3><ul><li><b>Browser Console:</b> presentation and client logic.</li><li><b>Network tab:</b> request, status code, response — the client/server boundary.</li><li><b>Server logs:</b> API and logic faults.</li><li><b>Database panel</b> (Supabase, Firebase): is the data there, correctly shaped?</li></ul>"},
+ {n:"4 · Open its files", s:"Use the symptom finder", d:"<h3>4 · Open its files</h3><p>The symptom finder gives the short list. Stay in that layer until evidence points elsewhere.</p>"},
+ {n:"5 · Change one thing", s:"Then verify before changing more", d:"<h3>5 · Change one thing</h3><p>Change one thing. Verify. Then continue. Two changes at once hide which one worked.</p>"}
+];
+makeStepper("dbgSteps","dbgDetail",dbgData);
+var runData = [
+ {n:"1 · Persona cards", s:"Role, goal, constraints, test account", d:"<h3>1 · Persona cards</h3><p>Each run starts from a card: role, one goal, device, confidence, accessibility needs, test account, success criteria, stop rules. Fill in every field — vague cards, vague reports. Build it with the Persona builder.</p>"},
+ {n:"2 · Agent", s:"AI works in a real browser", d:"<h3>2 · Agent</h3><p>The agent takes the card into a real browser: reads, clicks, types, navigates. It notes confusion where it happens instead of continuing without reporting it.</p>"},
+ {n:"3 · App under test", s:"Staging build, seed data", d:"<h3>3 · App under test</h3><p>Runs happen against a staging or development build loaded with seed data — never the live app with real users\u2019 data. Test accounts only; the stop rules on the card prohibit payments, real logins, and destructive actions.</p>"},
+ {n:"4 · Evidence", s:"Video, screenshots, logs", d:"<h3>4 · Evidence</h3><p>Video or replay, screenshots at each problem, exact errors, console and network failures. Evidence makes a report checkable; a claim without a screenshot is an opinion.</p>"},
+ {n:"5 · Defect report", s:"What failed, where, how badly", d:"<h3>5 · Defect report</h3><p>Task completed: yes, no, or partly. Then each problem in order: what failed, where, the evidence, a severity — blocker, annoying, cosmetic.</p>"},
+ {n:"6 · Fix", s:"Team repairs the app", d:"<h3>6 · Fix</h3><p>Reproduce each defect first — agents can misreport. Rank confirmed defects; fix one at a time, worst first.</p>"},
+ {n:"7 · Retest", s:"Same persona, same task", d:"<h3>7 · Retest</h3><p>Same persona, same task, so runs compare. Keep failures that must never return as permanent Playwright tests.</p>"}
+];
+makeStepper("runSteps","runDetail",runData);
+
+/* ---------- Persona builder ---------- */
+function buildPersona(){
+  var app=document.getElementById("pbApp"), per=document.getElementById("pbPersona"), goal=document.getElementById("pbGoal"), start=document.getElementById("pbStart"), dev=document.getElementById("pbDevice"), out=document.getElementById("pbOut");
+  if(!out) return;
+  out.textContent = "You are testing "+(app.value||"[APP NAME]")+" as a specific user. Work only in the test environment.\n\nPERSONA: "+(per.value||"[role]")+"\nGOAL: "+(goal.value||"[one task, stated as an outcome]")+"\nSTART: "+(start.value||"[staging URL]")+" — sign in with the test account [username / where the password is stored]\nDEVICE: "+dev.value+"\n\nAttempt the goal step by step, the way this user would. If something is confusing, say so at the step where it happened instead of continuing without reporting it.\n\nREPORT BACK:\n- Task completed: yes / no / partly, and where it stopped\n- Every problem, in order, with the exact wording on screen\n- Every error, quoted exactly, with a screenshot or video timestamp\n- A severity for each problem: blocker / annoying / cosmetic\n\nDO NOT: pay for anything, delete data, change account settings, or use any account or data other than the test account.";
+}
+["pbApp","pbPersona","pbGoal","pbStart","pbDevice"].forEach(function(id){
+  var el=document.getElementById(id); if(el){ el.addEventListener("input", buildPersona); el.addEventListener("change", buildPersona); }
+});
+buildPersona();
+
+/* ---------- Prompt-spec meter ---------- */
+var specItems = [
+ "Context and users — what the app is, who uses it, and the one job it must do well",
+ "Figma source — the file link and the frame links; which frames are in scope, and which are reference only",
+ "Platform and constraints — the platform in use, and anything fixed",
+ "Pages, routes, and navigation — every route, and how a user moves between them",
+ "Components and tokens — reuse Figma components; tokens exactly, no hard-coded values",
+ "Data model and API — entities, fields, keys, relationships, and the queries the app must answer",
+ "Authentication and roles — who can sign in, what each role may see and do, enforced on server and database",
+ "States and edge cases: loading, empty, error, and success states for every screen, plus unusual inputs",
+ "Responsive and accessibility — phone and desktop; WCAG 2.2 AA (the accessibility standard): keyboard, visible focus, labels, contrast",
+ "What must not change: existing screens, data, or behaviour this build must not alter",
+ "Stages and verification — plan first, build in slices, compare screenshots, test, finish at a deployed URL"
+];
+var specList=document.getElementById("specList");
+if(specList){
+  specItems.forEach(function(t){
+    var row=document.createElement("label"); row.className="checkline";
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.className="spec-cb";
+    var sp=document.createElement("span"); sp.textContent=t;
+    row.appendChild(cb); row.appendChild(sp); specList.appendChild(row);
+    cb.addEventListener("change", updateSpec);
+  });
+  function updateSpec(){
+    var boxes=specList.querySelectorAll(".spec-cb"), done=0;
+    Array.prototype.forEach.call(boxes, function(b){ if(b.checked) done++; });
+    var pct=Math.round(done/boxes.length*100);
+    document.getElementById("specFill").style.width=pct+"%";
+    document.getElementById("specPct").textContent = pct+"% specified ("+done+" of "+boxes.length+" parts)";
+  }
+}
+
+/* ---------- Quizzes ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function(q){
+  var fb=q.querySelector(".feedback");
+  var origHTML = fb ? fb.innerHTML : "";
+  function setFeedback(correct){
+    if(!fb) return;
+    fb.innerHTML = origHTML;
+    if(!correct){
+      var node = fb.firstChild;
+      while(node && !(node.nodeType===3 && node.nodeValue.replace(/\s/g,"")!=="")) node = node.nextSibling;
+      if(node) node.nodeValue = node.nodeValue.replace(/^\s*(Correct idea|Right):\s*/,"");
+      fb.insertBefore(document.createTextNode("Not quite — the highlighted answer is the right one. "), fb.firstChild);
+    }
+    fb.classList.add("show");
+  }
+  Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(btn){
+    btn.addEventListener("click", function(){
+      var correct = btn.getAttribute("data-correct")==="1";
+      Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(b){ b.classList.remove("correct","wrong"); });
+      btn.classList.add(correct ? "correct" : "wrong");
+      if(!correct){ Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(b){ if(b.getAttribute("data-correct")==="1") b.classList.add("correct"); }); }
+      setFeedback(correct);
+      checkOverflow();
+    });
+  });
+});
+
+/* ---------- Copy buttons ---------- */
+function copyText(text, btn){
+  function done(){ var old=btn.textContent; btn.textContent="Copied ✓"; setTimeout(function(){ btn.textContent=old; },1800); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, function(){ fallback(); }); } else { fallback(); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ btn.textContent="Select the text and copy manually"; }
+    document.body.removeChild(ta);
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-copy-target]"), function(btn){
+  btn.addEventListener("click", function(){
+    var el=document.getElementById(btn.getAttribute("data-copy-target"));
+    if(el) copyText(el.textContent, btn);
+  });
+});
+
+/* ---------- in-deck links back to another screen (data-goto = 0-based slide index) ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(link){
+  link.addEventListener("click", function(e){
+    e.preventDefault();
+    var idx = parseInt(link.getAttribute("data-goto"), 10);
+    if(isNaN(idx)) return;
+    var browse = document.body.classList.contains("browse");
+    show(idx);
+    if(browse){ var el = slides[idx]; if(el) el.scrollIntoView({block:"start"}); }
+  });
+});
+
+/* ---------- init from hash ---------- */
+var startIdx = 0;
+if(location.hash){
+  var target=document.getElementById(location.hash.slice(1));
+  if(target){ var idx=slides.indexOf(target); if(idx>=0) startIdx=idx; }
+}
+show(startIdx, false);
+window.addEventListener("load", checkOverflow);
+})();
+</script>
+</body>
+</html>

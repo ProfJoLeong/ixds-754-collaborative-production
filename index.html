@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>IXDS 754 10-Week Playbook — Lecture Deck</title>
+<style>
+:root{
+  --navy:#0f2a44; --navy2:#163a5c; --teal:#0e7c7b; --teal-dark:#0a5e5d; --mustard:#e3b505; --mustard-dark:#9a7b02;
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef3f6; --ink:#17242f; --muted:#52606d; --line:#d3dde3;
+  --good:#157347; --bad:#b42318; --code-bg:#0f2a44; --code-ink:#e8f0f2;
+  --topbar-h:52px; --botbar-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1620; --surface:#15222f; --surface2:#1b2c3d; --ink:#e9eff3; --muted:#a9bcc9; --line:#2c4256; --code-bg:#08131f; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+button,[role="button"],select,summary,input,textarea{font:inherit}
+button{min-height:40px;cursor:pointer}
+a{color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ a{color:#5ec8c7} }
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--surface2);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;z-index:60}
+.topbar .brand{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand span{color:var(--mustard)}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+.tbtn[aria-pressed="true"]{background:var(--mustard);color:#14202b;border-color:var(--mustard);font-weight:700}
+.topbar .spacer{flex:1}
+#progressWrap{position:fixed;top:var(--topbar-h);left:0;right:0;height:5px;background:var(--line);z-index:59}
+#progressBar{height:100%;background:var(--teal);width:0%;transition:width .25s ease}
+/* ---------- Bottom bar ---------- */
+.botbar{position:fixed;left:0;right:0;bottom:0;min-height:var(--botbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:60}
+.nbtn{background:var(--teal);border:none;color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;min-height:42px}
+.nbtn:disabled{opacity:.4;cursor:default}
+.nbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4);font-weight:600}
+#counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+#slideTitleBar{flex:1;text-align:center;font-size:.85rem;color:#cfe0ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- Deck / slides ---------- */
+#deck{padding-top:calc(var(--topbar-h) + 5px);padding-bottom:calc(var(--botbar-h) + 14px)}
+.slide{display:none;max-width:1180px;margin:0 auto;padding:10px 14px 6px}
+.slide.active{display:block}
+.slide-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(15,42,68,.08);display:flex;flex-direction:column;overflow:hidden}
+body.lecture .slide-card{height:calc(100dvh - var(--topbar-h) - var(--botbar-h) - 34px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent}
+body.lecture .slide-card>*{flex:none}
+body.browse .slide{display:block;margin-bottom:22px}
+body.browse .slide-card{height:auto}
+.slide h1{font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15;margin:4px 22px 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h1{color:#fff} }
+.slide h2{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.2;margin:18px 22px 8px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h2{color:#fff} }
+.slide h3{font-size:1.02rem;margin:14px 0 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h3{color:#dbe7ee} }
+.lede{margin:0 22px 10px;color:var(--muted);font-size:1.02rem;max-width:62ch}
+.sprint-meta{margin:0 22px 8px;color:var(--muted);font-size:.95rem;font-weight:600}
+.slide-body{padding:2px 22px 22px;position:relative}
+.slide.has-overflow .slide-body{padding-bottom:48px}
+body.lecture .slide.has-overflow .slide-card{scrollbar-width:auto;scrollbar-color:var(--teal) var(--surface2)}
+.slide-card::-webkit-scrollbar{width:0}
+.slide.has-overflow .slide-card::-webkit-scrollbar{width:12px}
+.slide.has-overflow .slide-card::-webkit-scrollbar-track{background:var(--surface2);border-radius:6px}
+.slide.has-overflow .slide-card::-webkit-scrollbar-thumb{background:var(--teal);border-radius:6px;border:2px solid var(--surface2)}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.3em}
+li{margin-bottom:4px}
+.small{font-size:.88rem;color:var(--muted)}
+.callout{border-left:5px solid var(--mustard);background:#fdf6d8;color:#3d3405;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:.95rem}
+@media (prefers-color-scheme: dark){ .callout{background:#2e2a10;color:#f2e6ae} }
+.callout.teal{border-left-color:var(--teal);background:var(--surface2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){ .grid2,.grid3{grid-template-columns:1fr} }
+.panel{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0 14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-size:.85rem}
+tr:nth-child(even) td{background:var(--surface2)}
+.badge{display:inline-block;background:var(--mustard);color:#241d00;font-weight:800;font-size:.68rem;padding:2px 7px;border-radius:999px;vertical-align:middle;letter-spacing:.03em}
+.chip{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.8rem;margin:2px 2px 2px 0}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.82rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+/* cover */
+.cover-hero{background:var(--navy);color:#fff;border-radius:0;padding:34px 26px 26px}
+.cover-hero h1{color:#fff;margin:0 0 8px;font-size:clamp(1.9rem,5vw,3rem)}
+.cover-hero p{color:#cfe0ea;max-width:64ch}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 22px 22px}
+@media (max-width:760px){ .statgrid{grid-template-columns:1fr 1fr} }
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.7rem;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ .stat b{color:#5ec8c7} }
+/* interactive */
+.ibtn{background:var(--surface);border:2px solid var(--teal);color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:600;text-align:left}
+.ibtn:hover{background:var(--surface2)}
+.ibtn[aria-pressed="true"],.ibtn.sel{background:var(--teal);color:#fff}
+.ibtnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.detailbox{border:2px solid var(--teal);border-radius:12px;padding:14px 16px;background:var(--surface);min-height:90px}
+.detailbox h3{margin-top:0;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ .detailbox h3{color:#5ec8c7} }
+.journey{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.jstep{flex:1 1 120px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);text-align:center;font-weight:700;font-size:.88rem}
+.jstep small{display:block;font-weight:400;color:var(--muted)}
+.jstep.sel{border-color:var(--mustard);background:#fdf6d8;color:#3d3405}
+@media (prefers-color-scheme: dark){ .jstep.sel{background:#2e2a10;color:#f2e6ae} }
+.quiz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--surface)}
+.quiz p.q{font-weight:700;margin-bottom:8px}
+.qopts{display:grid;gap:8px}
+.qopt{background:var(--surface2);border:2px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-weight:600;width:100%}
+.qopt.correct{border-color:var(--good);background:#e6f4ec}
+.qopt.wrong{border-color:var(--bad);background:#fdecea}
+.feedback{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface2);font-size:.92rem}
+.feedback.show{display:block}
+.copybtn{background:var(--mustard);border:none;color:#241d00;font-weight:800;border-radius:8px;padding:8px 14px;min-height:40px}
+.copybtn:active{transform:translateY(1px)}
+label.f{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}
+input[type="text"],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:42px}
+textarea{min-height:64px}
+.meter{height:14px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.meterfill{height:100%;background:var(--teal);width:0%;transition:width .3s ease}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.checkline input{width:22px;height:22px;margin-top:2px;flex:none}
+/* menu + overview overlays */
+.overlay{position:fixed;inset:0;background:rgba(8,19,31,.72);z-index:80;display:none;overflow-y:auto;padding:70px 14px 30px}
+.overlay.open{display:block}
+.sheet{max-width:900px;margin:0 auto;background:var(--surface);border-radius:14px;padding:20px 22px}
+.sheet h2{margin-top:0;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .sheet h2{color:#fff} }
+.menu-list{display:grid;gap:6px}
+.menu-list button{text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ovcard{background:var(--surface2);border:2px solid var(--line);border-radius:10px;padding:12px;text-align:left}
+.ovcard.cur{border-color:var(--mustard)}
+.ovcard b{display:block;font-size:.95rem;margin-bottom:2px}
+.ovcard span{font-size:.78rem;color:var(--muted)}
+.closebtn{float:right;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700}
+.refitem{padding:9px 0;border-bottom:1px solid var(--line)}
+.refitem b{color:var(--navy)}
+.refitem a b{color:inherit}
+@media (prefers-color-scheme: dark){ .refitem b{color:#fff} }
+.refurl{font-size:.82rem;color:var(--muted);word-break:break-all}
+/* playbook extras */
+.gradebar{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:12px 0 6px}
+.gseg{border:none;color:#fff;font-weight:800;font-size:.85rem;padding:14px 4px;min-height:52px;text-align:center;line-height:1.25}
+.gseg small{display:block;font-weight:600;font-size:.72rem;opacity:.9}
+.gseg[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--mustard)}
+.dlbtn{display:inline-block;background:var(--teal);color:#fff;font-weight:800;border-radius:8px;padding:10px 16px;min-height:44px;text-decoration:none;border:none;cursor:pointer}
+.dlbtn:hover{background:var(--teal-dark)}
+.tplcard{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tplcard h3{margin:0}
+.tplcard .dlbtn{margin-top:auto;align-self:flex-start}
+.wkrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.wkbtn{width:100%;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 6px;background:var(--surface);font-weight:700;font-size:.82rem;text-align:center}
+@media (max-width:760px){ .wkrow{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:420px){ .wkrow{grid-template-columns:repeat(2,1fr)} }
+.wkbtn small{display:block;font-weight:400;color:var(--muted);font-size:.72rem;line-height:1.35;margin-top:2px;overflow-wrap:break-word}
+.wkbtn.sel{border-color:var(--mustard);background:#fdf6d8;color:#3d3405}
+.quickrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;font-size:.95rem}
+.quickrow a{border:2px solid var(--teal);border-radius:999px;padding:5px 14px;font-weight:700;text-decoration:none;background:var(--surface)}
+.quickrow a:hover{background:var(--surface2)}
+.fmtlinks{white-space:nowrap}
+.gloss-tools{margin:10px 0}
+.gloss-count{font-size:.85rem;color:var(--muted);margin-top:6px}
+@media (prefers-color-scheme: dark){ .wkbtn.sel{background:#2e2a10;color:#f2e6ae} }
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+@media (max-width:560px){ .brand-full{display:none} .topbar .brand{display:none} .tbtn{padding:6px 7px;font-size:.78rem} #slideTitleBar{display:none} .slide{padding:8px 8px 4px} .slide-body{padding:2px 14px 18px} .slide h1,.slide h2,.lede,.sprint-meta{margin-left:14px;margin-right:14px} .gradebar{flex-wrap:wrap} .gseg{flex:1 1 30%} }
+</style>
+</head>
+<body class="lecture">
+<header class="topbar">
+  <button class="tbtn" id="menuBtn" aria-haspopup="dialog">☰ Sections</button>
+  <div class="brand"><span class="brand-full">IXDS 754 · </span>10-Week <span>Playbook</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="modeBtn" aria-pressed="false" title="Toggle browse mode (scroll all screens)">Browse</button>
+  <button class="tbtn" id="ovBtn">Overview</button>
+  <button class="tbtn" id="fsBtn">Fullscreen</button>
+</header>
+<div id="progressWrap" aria-hidden="true"><div id="progressBar"></div></div>
+
+<main id="deck">
+
+<!-- 1 COVER -->
+<section class="slide" data-section="" data-title="Cover">
+ <div class="slide-card">
+  <div class="cover-hero">
+    <h1>The 10-Week Collaborative Production Playbook</h1>
+    <p>Build a full-stack application as a team. <b>Full-stack</b> means every layer together: the user interface, the server and the database. Every team starts in Figma, the design tool, then follows Path A: Antigravity to Firebase, or Path B: Replit.</p>
+    <p style="color:#fff;font-weight:600">One team, one product, four sprints. A <b>sprint</b> is a fixed period of work ending in something you can show: rapid prototype, functional alpha, validated beta, deployable MVP (Minimum Viable Product).</p>
+  </div>
+  <div class="slide-body">
+   <div class="statgrid" style="padding:0">
+    <div class="stat"><b>10</b>weeks, Jan 5 – Mar 11, Tue/Thu 8:00–10:30 PM, SCADnow Online</div>
+    <div class="stat"><b>4</b>sprints, each ending in a demoable deliverable</div>
+    <div class="stat"><b>2</b>delivery paths from one Figma start: A and B</div>
+    <div class="stat"><b>7</b>team templates, downloadable as Word files</div>
+    <div class="stat"><b>100%</b>15 + 20 + 30 + 25 across sprints, plus 10% journals</div>
+    <div class="stat"><b>1</b>One goal for every sprint</div>
+   </div>
+   <div class="callout"><b>One goal for every sprint:</b> End each sprint with something other people can open and try: a clickable prototype in Sprint 1, then a live deployed URL in Sprints 2–4. A <b>localhost</b> build runs only on your own computer, so screenshots or localhost alone do not count.</div>
+   <p class="small">Professor: Jo Leong (jleong@scad.edu) · Section N01, CRN 23572 · Office hours Tue/Thu 7:30–8:00 PM EST, by appointment · Required reading: <i>Learning Agile</i> (Stellman &amp; Greene).</p>
+   <p class="small">This deck is the overview. The <b>PDF guide (97 pages)</b> is the detailed source; Process Book specification: pp. 27–28.</p>
+   <p class="small">Use the arrow keys or spacebar to move between screens. Press <kbd>O</kbd> or <kbd>Esc</kbd> for the overview grid, and use Browse mode to read all screens as one scrolling page.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 CONTENTS -->
+<section class="slide" data-section="" data-title="Contents">
+ <div class="slide-card">
+  <h2 style="margin-top:18px">Contents</h2>
+  <div class="slide-body">
+   <div class="quickrow"><b>Quick access:</b> <a href="#s30-additional-readings-and-references-companion-primers" data-jump="Additional Readings and References: companion primers">Lecture decks</a> <span aria-hidden="true">·</span> <a href="#s30-additional-readings-and-references-companion-primers" data-jump="Additional Readings and References: companion primers">PDF primers</a> <span aria-hidden="true">·</span> <a href="#s24-template-downloads" data-jump="Template Downloads">Templates</a></div>
+   <div class="grid2">
+    <div class="panel"><ol>
+      <li><b>Course Overview</b> — term, stack, deadlines, and the five outcomes</li>
+      <li><b>Grading</b> — four sprints plus individual journals</li>
+      <li><b>Schedule</b> — ten weeks, four sprints, week by week</li>
+      <li><b>Working as a team</b> — charter, roles, and escalation, agreed in Week 1</li>
+      <li><b>Dual-Track Scrum</b> — discovery tests later work; delivery builds validated work</li>
+      <li><b>Tools of the course</b> — Figma first, then the stack for your path; Claude in the workflow</li>
+      <li><b>User Stories</b> — stories, acceptance criteria, INVEST</li>
+      <li><b>Development paths</b> — Path A vs Path B, side by side</li>
+    </ol></div>
+    <div class="panel"><ol start="9">
+      <li><b>From Figma to a live app</b> — nine steps, four mandatory UI (user interface) states</li>
+      <li><b>Deployment</b> — deploying the app on both paths (Sprints 2–4)</li>
+      <li><b>The four sprints</b> — deliverables and Definition of Done, with Choosing Your Stack after Sprint 1</li>
+      <li><b>Quality and evidence</b> — Accessibility; the Evidence Chain, AI Disclosure</li>
+      <li><b>Individual Journals</b> — your own record of the quarter</li>
+      <li><b>Glossary</b> — plain-language definitions, before the templates</li>
+      <li><b>Template downloads</b> — seven team documents as Word files, ending with the Portfolio Checklist</li>
+      <li><b>Additional Readings and References</b> — plus <b>Videos and courses</b> and the <b>Quick Review</b></li>
+    </ol></div>
+   </div>
+   <div class="callout"><b>Detailed source:</b> the PDF guide (97 pages) — a short submission checklist on each sprint page, with the common access/backup rule stated once (p. 6) and the Process Book specification on pp. 27–28. Companion reading: the <b><a href="primers/relational-databases-primer.pdf">Relational Databases Primer</a></b> and the <b><a href="primers/ixds-754-full-stack-applications-primer.pdf">Full-Stack Applications Primer</a></b>.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 COURSE OVERVIEW -->
+<section class="slide" data-section="1 · Course and calendar" data-title="Course Overview">
+ <div class="slide-card">
+  <h2 style="margin-top:18px">Course Overview</h2>
+  <p class="lede">Winter 2027, SCADnow Online. All teams start in Figma, then follow Path A or Path B.</p>
+  <div class="slide-body">
+   <p class="small" style="margin:0 0 12px">New to a term? Every course term is defined in the <a href="#s23-glossary" id="toGlossary">Glossary (screen 23)</a> — use its search box.</p>
+   <table>
+    <tr><th style="width:22%">Item</th><th>Details</th></tr>
+    <tr><td><b>Term and class</b></td><td>Winter 2027, Jan 5 – Mar 11; Tue/Thu 8:00–10:30 PM, SCADnow Online; Jo Leong, N01, CRN 23572</td></tr>
+    <tr><td><b>Sprint deliverables</b></td><td>Sprints 1–4: Rapid Prototype, Functional Alpha, Validated Beta, Deployable MVP</td></tr>
+    <tr><td><b>Sprint deadlines</b></td><td>Sprint 1 Sun Jan 17; Sprint 2 Sun Jan 31; Sprint 3 Sun Feb 21; Sprint 4 Sun Mar 7, 2027 — all 11:59 PM EST/EDT on Day 7 of the closing week</td></tr>
+    <tr><td><b>Journal deadlines</b></td><td>Journal 1 due Thu Feb 4, 2027 (Thursday of Week 5); Journal 2 due Thu Mar 11, 2027 (last day of Week 10) — submitted individually</td></tr>
+    <tr><td><b>Build stack</b></td><td>Figma is the common start. Path A: Figma – Antigravity – Git – Firebase. Path B: Figma – Replit – GitHub. GitHub contains repositories (the stored location of your project files and history), pull requests (proposed changes a teammate reviews before they merge) and Rulesets (branch-protection rules) on both paths; the team board (Teamwork or Jira) contains the sprint board</td></tr>
+    <tr><td><b>AI workflow</b></td><td>Path A: Implementation Plans (the step-by-step plan an agent writes for your approval before coding), MCP (Model Context Protocol) connections, SKILL.md files (project rules for agents), Git Worktrees (separate folders for parallel branches), /browser verification. Path B: Replit Agent in the browser, with Claude Code helping on the GitHub-synced codebase</td></tr>
+    <tr><td><b>Submissions</b></td><td>Each sprint page in the PDF guide includes a short submission checklist; the common access/backup rule is stated once there (p. 6) — follow it for every submission. Naming convention: <code>IXDS754_202720_&lt;Artifact-Name&gt;_v&lt;version&gt;.&lt;ext&gt;</code>, e.g. <code>IXDS754_202720_Sprint3-Beta-Release-Notes_v1.pdf</code></td></tr>
+   </table>
+   <h3>What you will be able to do — the five course outcomes</h3>
+   <ol>
+    <li>Use professional communication and collaboration strategies in interdisciplinary teams in agile, real-world contexts</li>
+    <li>Execute product development through the Scrum framework — sprints, stand-ups (short daily check-ins), backlogs (the ordered list of work still to build) and stakeholder reviews</li>
+    <li>Design and prototype functional MVPs that integrate user-centered, strategic and technical considerations</li>
+    <li>Manage the full product lifecycle, from research and validation through design, development, testing and deployment</li>
+    <li>Present deployable, portfolio-ready solutions through presentation, visual design and demonstrations</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<!-- 4 GRADING -->
+<section class="slide" data-section="1 · Course and calendar" data-title="Grading">
+ <div class="slide-card"><h2>Grading</h2>
+  <p class="lede">Select a segment to see what that sprint delivers and when it is due.</p>
+  <div class="slide-body">
+   <div class="gradebar" role="group" aria-label="Grading breakdown">
+    <button class="gseg" data-grade="0" style="background:var(--teal);flex:15" aria-pressed="true">15%<small>Sprint 1</small></button>
+    <button class="gseg" data-grade="1" style="background:var(--navy2);flex:20" aria-pressed="false">20%<small>Sprint 2</small></button>
+    <button class="gseg" data-grade="2" style="background:var(--navy);flex:30" aria-pressed="false">30%<small>Sprint 3</small></button>
+    <button class="gseg" data-grade="3" style="background:#7a5b00;flex:25" aria-pressed="false">25%<small>Sprint 4</small></button>
+    <button class="gseg" data-grade="4" style="background:#5b4a8a;flex:10" aria-pressed="false">10%<small>Journals</small></button>
+   </div>
+   <div class="detailbox" id="gradeDetail"></div>
+   <div class="callout">Sprint 3 counts for 30% of the course grade. Plan from the four Sunday sprint deadlines — and note that the journals are completed individually, not as a team: Journal 1 due Thu Feb 4, 2027 (Thursday of Week 5), Journal 2 due Thu Mar 11, 2027 (last day of Week 10).</div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 WEEK EXPLORER -->
+<section class="slide" data-section="1 · Course and calendar" data-title="Schedule">
+ <div class="slide-card"><h2>Schedule</h2>
+  <p class="lede">Ten weeks, four sprints. Every sprint ends in a demoable deliverable. Pick a week to see its theme, focus, and deliverable.</p>
+  <div class="slide-body">
+   <div class="wkrow" id="weekBtns" role="group" aria-label="Weeks of the term"></div>
+   <div class="detailbox" id="weekDetail"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 WORKING AS A TEAM -->
+<section class="slide" data-section="2 · Method and tools" data-title="Working as a team">
+ <div class="slide-card"><h2>Working as a team</h2>
+  <p class="lede">Most team problems are not caused by lack of skill — they are caused by process decisions that have not been made. Decide these five things in the first week and write them down.</p>
+  <div class="slide-body">
+   <h3>The Team Charter has five components</h3>
+   <ul>
+    <li><b>Mission and product goal</b> — one sentence the whole team can repeat</li>
+    <li><b>Roles and accountabilities</b> — who decides what</li>
+    <li><b>Working agreements</b> — meeting schedule, tools (including your team board (Teamwork or Jira)), file and branch naming</li>
+    <li><b>Communication response times</b> — replies within 4 hours in class time, 24 hours outside class</li>
+    <li><b>Conflict path</b> — the escalation path below, agreed before it is needed</li>
+   </ul>
+   <table>
+    <tr><th>Role</th><th>Owns</th><th>Accountable for</th></tr>
+    <tr><td>Product Owner</td><td>Backlog order, stakeholder contact</td><td>The right thing gets built</td></tr>
+    <tr><td>Scrum Master</td><td>Sprint meetings, blockers, keeping the board up to date</td><td>Meetings and board updates happen as agreed</td></tr>
+    <tr><td>UX (user experience) Lead</td><td>Research, Figma, usability testing</td><td>Evidence supporting design decisions</td></tr>
+    <tr><td>Tech Lead</td><td>Technical decisions, the stack choice, code quality and code reviews</td><td>What is built is feasible, reliable and maintainable</td></tr>
+    <tr><td>Design Engineer</td><td>Design-to-code connection, tokens, UI states</td><td>What is released matches what was designed</td></tr>
+    <tr><td>Developers</td><td>Build on the chosen path (Antigravity or Replit), GitHub pull requests</td><td>Working, reviewed, merged code</td></tr>
+    <tr><td>QA — quality assurance (rotating)</td><td>Acceptance checks, defect triage</td><td>Nothing is called done untested</td></tr>
+   </table>
+   <p><b>Generalizing specialists:</b> everyone has a main role and can cover a second one. That is a <b>T-shaped</b> team: deep skill in one area (the vertical bar of the T), broad working knowledge across the others (the horizontal bar). Work does not stop when one person is absent. In Week 1 you also complete the Development Readiness Matrix (skills scored 1–5, weekly hours, backup partner) and a technical fail-safe plan: the primary method, plus the approved fallback if it cannot be used. The Charter declares the delivery path — A or B — confirmed again in Week 3.</p>
+   <div class="callout teal"><b>Escalation, in order:</b> (1) resolve it peer-to-peer within 24 hours; (2) Scrum Master mediates within 48 hours; (3) bring it to the professor with the options already written down.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 DUAL-TRACK SCRUM -->
+<section class="slide" data-section="2 · Method and tools" data-title="Dual-Track Scrum">
+ <div class="slide-card"><h2>Dual-Track Scrum</h2>
+  <p class="lede">The two tracks run <b>at the same time</b>, offset from each other. <b>Discovery works on later sprints</b>, testing upcoming ideas with users. <b>Delivery builds only what discovery has validated.</b> Discovery is usually about one sprint earlier than delivery, but work can move between them at any time: a validated idea can move to delivery at once, and a problem found in delivery returns to discovery.</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Discovery track — in Figma</h3><ul>
+      <li>Interview and observe users; map the problem before solving it</li>
+      <li>Sketch, prototype and test the next sprint's features</li>
+      <li>Write the stories and acceptance criteria delivery will build from</li>
+      <li>Reject or rework ideas that fail testing, while they are still prototypes</li>
+    </ul></div>
+    <div class="panel"><h3>Delivery track — on your chosen path</h3><ul>
+      <li>Build the current sprint's validated stories as working software — in Antigravity on Path A, in Replit on Path B</li>
+      <li>Work in small pull requests, reviewed before they merge to main</li>
+      <li>Demo working software at every sprint review — never slides alone</li>
+      <li>Send defects and user feedback to discovery</li>
+    </ul></div>
+   </div>
+   <div class="callout teal"><b>Example:</b> in Sprint 2, delivery builds the functional alpha. At the same time, discovery tests the Sprint 3 feature in Figma with users and writes its stories and acceptance criteria — the testable conditions that show a story is finished correctly. If it fails, discovery reworks or rejects it before Sprint 3. Delivery never spends build time on it.</div>
+   <h3>How the tracks are scheduled over 10 weeks</h3>
+   <table>
+    <tr><th style="width:20%">Sprint</th><th>Discovery track</th><th>Delivery track</th></tr>
+    <tr><td><b>Sprint 1</b> (Weeks 1–2)</td><td>Discovery-heavy: research, product definition, and the rapid Figma prototype testing the riskiest assumption</td><td>Setup only: charter, roles, team board, repository and build workspace — no app build yet</td></tr>
+    <tr><td><b>Sprint 2</b> (Weeks 3–4)</td><td>Tests the beta features planned for Sprint 3; writes their stories and acceptance criteria</td><td>Builds the functional alpha: the vertical slice discovery validated in Sprint 1, deployed live</td></tr>
+    <tr><td><b>Sprint 3</b> (Weeks 5–7)</td><td>Validates the beta with users and stakeholders; records findings and defects; refines the final MVP scope</td><td>Builds the integrated beta: the Sprint 2 slice plus the remaining core features discovery validated in Sprint 2</td></tr>
+    <tr><td><b>Sprint 4</b> (Weeks 8–10)</td><td>Prepares the final presentation: Process Book (PDF pp. 27–28), vision video, and the evidence the team will defend</td><td>Converts the beta into the release candidate and the deployable MVP; closes P1 and P2 defects</td></tr>
+   </table>
+   <h3>The Product Trio leads discovery</h3>
+   <p>Three roles share the discovery decisions: the <b>Product Owner</b> (value and priorities), the <b>UX Lead</b> (users and evidence) and the <b>Tech Lead</b> (feasibility). No single role can overrule the other two on its own — a feature needs a user reason, a business reason and a feasible method.</p>
+   <div class="callout"><b>The one-step rule:</b> prompt the agent one step at a time, and check the result before the next step. A small checked step is easy to correct; a long sequence of unchecked steps is not. Keep it distinct from the sprint goal — <i>one goal for every sprint</i> — and from Dual-Track Scrum above. An untested story still returns to discovery.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 TOOLS -->
+<section class="slide" data-section="2 · Method and tools" data-title="Tools of the Course">
+ <div class="slide-card"><h2>Tools of the Course</h2>
+  <div class="slide-body">
+   <table>
+    <tr><th style="width:22%">Tool</th><th>Purpose</th></tr>
+    <tr><td><b>Figma</b></td><td>Main tool for discovery and the team&rsquo;s reference for design: components, design tokens (named values for colour, type and spacing, shared between Figma and code), Auto Layout, interactive prototypes, Dev Mode handoff specs</td></tr>
+    <tr><td><b>Google Antigravity</b> (Path A)</td><td>Main delivery tool on Path A: an agent-first workspace where agents plan, write, execute and verify full-stack code, with /browser verification and walkthrough artifacts. Claude is available from its model picker</td></tr>
+    <tr><td><b>Replit</b> (Path B)</td><td>Main delivery tool on Path B: build in the browser with Replit Agent — no local install — with built-in hosting, database and authentication. Replit remains the runtime and host; the project syncs to GitHub, and Claude Code helps on that synced codebase</td></tr>
+    <tr><td><b>Git / GitHub</b></td><td>Version control and review on both paths: Git branches and worktrees, GitHub pull requests, Conventional Commits, and Rulesets protecting main (required reviews and status checks)</td></tr>
+    <tr><td><b>Team board (Teamwork or Jira)</b></td><td>Project management — choose one in Week 1: the sprint board, tasks linked to Git branches, milestones and time logs</td></tr>
+   </table>
+   <h3>How Path A connects: MCP, SKILL.md and worktrees</h3>
+   <p><b>Figma MCP</b> connects Antigravity agents directly to your Figma files, so they read exact component structures, tokens, colors and copy instead of guessing from screenshots. GitHub and tracker MCP connections do the same for issues and tickets.</p>
+   <p><b>SKILL.md files</b> in the repository give every teammate&rsquo;s agent the same rules: design system (token mapping, components, WCAG (Web Content Accessibility Guidelines) 2.2 AA), engineering standards (structure, API conventions, mandatory UI states), and Scrum and quality assurance (Given-When-Then format, commit syntax, pre-merge checklist). See the <b><a href="primers/ixds-754-skill-md-primer.pdf">Writing SKILL.md Files Primer</a></b> for formats, structure, and copy-ready examples of the three course skills.</p>
+   <p><b>Git Worktrees</b> give each branch — and each parallel agent — its own working directory on shared Git history, so experiments never overwrite a teammate's build.</p>
+   <p>See the <b><a href="primers/ixds-754-git-github-primer.pdf">Git and GitHub Primer</a></b> for the basic model (repository, commit, branch, remote), the daily workflow and commit syntax, branching and worktrees, pull requests, merge conflicts, and recovery — including what to do if a secret is committed.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 9 PATH A CYCLE + CLAUDE -->
+<section class="slide" data-section="2 · Method and tools" data-title="Antigravity Cycle and Claude">
+ <div class="slide-card"><h2>Antigravity Cycle &amp; Claude</h2>
+  <div class="slide-body">
+   <h3>The Antigravity working cycle (Path A)</h3>
+   <table>
+    <tr><th style="width:18%">Phase</th><th>Do this</th></tr>
+    <tr><td><b>1 · Plan</b></td><td>Have the agent produce an Implementation Plan from the story and its criteria; comment on the plan and approve it before any code changes</td></tr>
+    <tr><td><b>2 · Build</b></td><td>Let the agent implement the approved plan in small steps, one story at a time, in its own worktree</td></tr>
+    <tr><td><b>3 · Verify</b></td><td>Run /browser verification yourself: test each step of the flow, check console errors, viewports and every UI state, and attach the Walkthrough Artifact — the agent&rsquo;s record of what it checked — to the pull request</td></tr>
+    <tr><td><b>4 · Checkpoint</b></td><td>Commit and merge only the verified state, with a Conventional Commit message (a standard format such as <code>feat:</code> or <code>fix:</code>) carrying the ticket ID</td></tr>
+   </table>
+   <div class="callout"><b>Two-turn rule:</b> if an AI fix has not worked after two attempts, stop prompting, read the error yourself, and change approach — repeated prompting wastes time that could be used for sprint work.</div>
+   <h3>Using Claude as part of the workflow</h3>
+   <p>On Path A, Claude is used as part of the Antigravity workflow: select Claude from the model picker inside Antigravity, alongside Gemini, and work through the Implementation Plan, SKILL.md rules, Git worktree and /browser verification. Record work in the Evidence Chain and AI Disclosure.</p>
+   <table>
+    <tr><th style="width:24%">Model in the picker</th><th>Use it for</th></tr>
+    <tr><td>Gemini models</td><td>Large amounts of routine work: initial project setup, routine implementation, repetitive edits and first drafts</td></tr>
+    <tr><td>Claude Opus 5.5</td><td>Planning and complex reasoning: the Implementation Plan, architecture decisions, difficult debugging</td></tr>
+    <tr><td>Claude Sonnet 5.5</td><td>Validation and independent reviews: reviewing a plan or a build against the acceptance criteria, at a faster pace</td></tr>
+   </table>
+   <p><b>Validate across model families.</b> Plan or build with one family, validate with the other: a different-family reviewer is less likely to repeat the builder&rsquo;s errors. Draft the plan with Claude Opus 5.5, build with Gemini, then check against the acceptance criteria with Claude Sonnet 5.5 before /browser verification. Note the models in the pull request.</p>
+   <p class="small">Path B teams: Claude Code helps instead on the GitHub-synced codebase — planning, code review, debugging, refactoring and checking work against the acceptance criteria — while Replit remains the runtime and host. Record Claude Code use in the pull request and AI Disclosure.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 USER STORIES -->
+<section class="slide" data-section="3 · Backlog and paths" data-title="User Stories">
+ <div class="slide-card"><h2>User Stories</h2>
+  <p class="lede">A story says what and why. Its acceptance criteria state the limits and how to test them. Together they are the sprint&rsquo;s quality standard.</p>
+  <div class="slide-body">
+   <div class="callout teal"><b>The formula:</b> As a [user], I want [goal], so that [benefit].<br><b>Worked example:</b> As a returning student, I want my saved courses to appear on my home screen, so that I can resume where I left off without searching again.</div>
+   <p>Frame it as a hypothesis: <i>We believe building this capability for this persona will achieve this measurable outcome. We will know it is true when we observe this validation signal.</i></p>
+   <h3>Acceptance criteria in Given-When-Then form</h3>
+   <ul>
+    <li><b>Given</b> a signed-in student with two saved courses, <b>When</b> the home screen loads, <b>Then</b> both courses appear, most recent first</li>
+    <li><b>Given</b> a signed-in student with no saved courses, <b>When</b> the home screen loads, <b>Then</b> an empty state explains how to save a first course</li>
+    <li><b>Given</b> a failed network request, <b>When</b> the home screen loads, <b>Then</b> an error state offers a retry — never a blank screen</li>
+   </ul>
+   <p>Add the rule-oriented criteria beside the scenarios: input validation, data formats, and WCAG 2.2 AA requirements such as 4.5:1 text contrast, 24×24 pixel minimum targets and keyboard tab order. A story is ready only when story, criteria, Figma frame link and target branch are all on the ticket — the <b>Definition of Ready</b>.</p>
+   <h3>A story is ready to build when it is INVEST</h3>
+   <table>
+    <tr><th style="width:30%">Letter</th><th>Test</th></tr>
+    <tr><td><b>I</b> — Independent</td><td>It can be built and demoed without waiting on another story</td></tr>
+    <tr><td><b>N</b> — Negotiable</td><td>It states the outcome, not the exact implementation</td></tr>
+    <tr><td><b>V</b> — Valuable</td><td>A named user is better off when it is released</td></tr>
+    <tr><td><b>E</b> — Estimable</td><td>The team can size it; if not, it needs discovery first</td></tr>
+    <tr><td><b>S</b> — Small</td><td>It fits inside one sprint — ideally inside a few days</td></tr>
+    <tr><td><b>T</b> — Testable</td><td>Its criteria can be checked pass or fail, with no opinion involved</td></tr>
+   </table>
+   <p class="small"><b>Board rules:</b> one story, one card, moving Backlog – In Progress – In Review – Done on the team board. A card moves to Done only when every criterion passes and the work is merged.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 11 PATH CHOOSER -->
+<section class="slide" data-section="3 · Backlog and paths" data-title="Development paths">
+ <div class="slide-card"><h2>Development paths</h2>
+  <p class="lede">Start in Figma, then Path A or Path B — after discovery, each team builds, verifies and hosts on one path. Select each path to compare them.</p>
+  <div class="slide-body">
+   <div class="ibtnrow" role="group" aria-label="Choose a path">
+    <button class="ibtn path-btn" data-path="a" aria-pressed="true">Path A — Antigravity to Firebase</button>
+    <button class="ibtn path-btn" data-path="b" aria-pressed="false">Path B — Replit</button>
+   </div>
+   <div id="pathDetail"></div>
+   <h3>Common to both paths</h3>
+   <ul>
+    <li>Discovery in Figma, one sprint earlier than delivery; four sprint deadlines: Jan 17, Jan 31, Feb 21, Mar 7</li>
+    <li>Evidence Chain, seven team documents, AI Disclosure, WCAG 2.2 AA standard, retrospective and attribution</li>
+    <li>A GitHub repository is required on both paths, for the pull-request record and portfolio transfer</li>
+    <li>A live deployed URL at the end of every sprint from Sprint 2 on — never localhost presented as a live release</li>
+   </ul>
+   <div class="callout"><b>Path selection:</b> declare your path in the Team Charter in Week 1; confirm it in Week 3 when the workflow setup is completed. No switching after the Sprint 2 Alpha without instructor approval — switching takes about a sprint of re-setup work.</div>
+   <p class="small"><b>Cost and setup:</b> a subscription is required for the platform used on the chosen path. Path A also needs Blaze billing and a budget alert. Path B: Replit Core $20 a month plus Agent credits; the former free Starter tier is no longer offered to new builders.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 12 NINE STEPS -->
+<section class="slide" data-section="3 · Backlog and paths" data-title="From Figma to a Live App">
+ <div class="slide-card"><h2>From Figma to a Live App</h2>
+  <div class="slide-body">
+   <div class="journey" id="stepFlow">
+    <div class="jstep">1 · Component<small>Build the UI from named Figma components, not individual frames that are not reused</small></div>
+    <div class="jstep">2 · Token<small>Colors, type and spacing become design tokens with the same names in code</small></div>
+    <div class="jstep">3 · Layout<small>Auto Layout rules correspond directly to Flexbox and Grid behaviour</small></div>
+    <div class="jstep">4 · Interaction<small>Prototype the flows, including what happens between screens</small></div>
+    <div class="jstep">5 · Prototype<small>Test the clickable prototype with users before building begins</small></div>
+    <div class="jstep">6 · Connect<small><b>Path A</b>: Figma MCP, so agents read the real component structure. <b>Path B</b>: link the Figma file, components and tokens on the story ticket</small></div>
+    <div class="jstep">7 · Build<small><b>Path A</b>: Antigravity, story by story, from an approved plan in a worktree. <b>Path B</b>: Replit Agent in the browser, syncing to GitHub</small></div>
+    <div class="jstep">8 · Verify<small>Compare the running app against the Figma design and every criterion, state by state</small></div>
+    <div class="jstep">9 · Deploy<small>Merge through a reviewed pull request and deploy the verified build — demo from the deployed version</small></div>
+   </div>
+   <h3>Design and build every mandatory UI state</h3>
+   <p><span class="chip"><b>Empty</b></span> <span class="chip"><b>Loading</b></span> <span class="chip"><b>Error</b></span> <span class="chip"><b>Success</b></span></p>
+   <p>Those four states are mandatory for every feature in the playbook — in Figma and in code, verified in the running app. Add Disabled and Hover / Focus states wherever the interaction calls for them. Most student apps only design the success state; reviewers and users all find the others within minutes.</p>
+   <table>
+    <tr><th style="width:16%">State</th><th>What the user sees</th></tr>
+    <tr><td><b>Loading</b></td><td>The app is fetching or saving and cannot show the result yet. The user sees a spinner, a skeleton outline of the coming content, or a short “loading” message — showing that the app is working, never a blank or frozen screen.</td></tr>
+    <tr><td><b>Empty</b></td><td>There is nothing to show yet — no saved courses, no bookings, no results. The user sees a short explanation of why the screen is empty and the action that adds content, such as “Save a course and it will appear here,” with the button to do it.</td></tr>
+    <tr><td><b>Error</b></td><td>Something went wrong — a failed network request, invalid input, a save that did not go through. The user sees a plain-language message saying what happened and how to fix it or try again, with a retry action — never a blank screen or a raw error code.</td></tr>
+    <tr><td><b>Success</b></td><td>The content has loaded, or the action worked. The user sees the real content, or a clear confirmation — “Booking saved” — so they know the action completed and what happened to their data.</td></tr>
+   </table>
+   <div class="callout teal"><b>Handoff happens throughout the term, not at one time.</b> Discovery stays one sprint earlier, so designer and builder use the same components and tokens all term — read through MCP on <b>Path A</b>, recorded on the story ticket on <b>Path B</b>. There is no single handoff of all the design at one time.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 DEPLOYMENT -->
+<section class="slide" data-section="3 · Backlog and paths" data-title="Deployment">
+ <div class="slide-card"><h2>Deployment</h2>
+  <p class="lede">This is the Sprints 2–4 part of the one goal for every sprint — Sprint 1 ends with a clickable prototype instead. Antigravity does not host apps; its preview runs on localhost. Path A needs a Firebase project and billing set up before Sprint 4. Path B hosts inside Replit from the start.</p>
+  <div class="slide-body">
+   <h3>Path A — Firebase&rsquo;s Blaze plan</h3>
+   <p>The Spark plan covers a static frontend only: Cloud Functions, phone authentication and App Hosting are not available on it. A full-stack MVP needs the pay-as-you-go <a href="https://firebase.google.com/pricing" target="_blank" rel="noopener noreferrer">Blaze</a> plan with billing linked; at class scale the bill is usually near zero, but a card is required. Follow that link for Firebase&rsquo;s current plan pricing.</p>
+   <p><b>The stack is decided later.</b> Next.js, Angular, a React SPA (single-page application) or a Node API (Application Programming Interface) are your team&rsquo;s choices: Antigravity can create the initial project structure for any of them, but does not pick one. Read the <b><a href="primers/ixds-754-full-stack-applications-primer.pdf">Full-Stack Applications Primer</a></b> first. The choice, and how each option deploys, is on the <b>Choosing Your Stack</b> screen after Sprint 1. Your path is decided earlier, in the Week 1 charter; the stack is not.</p>
+   <p class="small">What Blaze costs at class scale: App Hosting includes 10 GiB outgoing bandwidth a month, then $0.20 per GiB uncached or $0.15 cached; 5 GB storage included, then $0.10 per GB. Firestore keeps the free daily amounts — 50,000 reads, 20,000 writes, 1 GiB stored — then bills per operation. Firebase's own example: about $0.01 a month for 10,000 visits. Set a budget alert in Week 3 and name who monitors it.</p>
+   <h3>Path A: deploy in six steps</h3>
+   <p>First run in Sprint 2; routine by Sprint 4.</p>
+   <ol>
+    <li>Decide the route in Week 3: App Hosting by default, Cloud Run if the team runs its own API; data and sign-in are Firestore and Firebase Authentication either way</li>
+    <li>Create the Firebase project and upgrade it to Blaze; link billing, set the budget alert, and confirm deploy access for whoever needs it</li>
+    <li>Configure Firestore and Authentication, test the security rules, and keep secrets out of Git</li>
+    <li>Deploy the verified build: only what passed /browser verification on a reviewed pull request</li>
+    <li>Verify on the live address: core flow, sign-in, a real data write and read-back, all four UI states, and a phone-width viewport — localhost passing is not evidence</li>
+    <li>Record the deployment: live URL, source commit and rollback point, in that sprint's release notes</li>
+   </ol>
+   <h3>Path B — Replit hosts it</h3>
+   <p>Publish with Replit's built-in hosting, database and authentication — no separate Firebase project. Sync to GitHub after every session, and verify on the live Replit address: core flow, sign-in, data write and read-back, all four UI states, phone-width viewport. Record the live URL and source commit.</p>
+   <div class="callout"><b>Demo rule:</b> a sprint demo runs from the live deployment. If it is not ready, say so and fall back to the local build and recorded walkthrough — never present localhost as a live release.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 SPRINT 1 -->
+<section class="slide" data-section="4 · The four sprints" data-title="Sprint 1 — Rapid Prototype">
+ <div class="slide-card"><h2>Sprint 1: Rapid Prototype</h2>
+  <p class="sprint-meta">Weeks 1–2 · Due Sun Jan 17, 2027 · 15%</p>
+  <p class="lede">Week 1: Working as a team. Week 2: Turning Evidence into a Testable Product. Sprint 1 Final: Product Definition and Rapid Prototype.</p>
+  <div class="slide-body">
+   <h3>Deliverables</h3>
+   <ul>
+    <li>Team Charter, Team Roles and Project Proposal — due Day 7 of Week 1, after peer review of responsibilities, communication expectations, decision-making, escalation and fail-safes</li>
+    <li>Detailed project proposal and schedule, from the selected team project (Week 2)</li>
+    <li>Product definition: Product Goal, epics, prioritized stories, MVP scope and the riskiest assumption, with a product-opportunity statement supported by at least one research artifact, sketch, user model or story map</li>
+    <li>Rapid prototype in Figma that tests the most important assumption, shared for peer review</li>
+    <li>Team board (Teamwork or Jira) set up, GitHub repository and build workspace set up on the declared path (Antigravity workspace with SKILL.md files committed on Path A; Replit project synced to GitHub, with Claude Code helping on the synced code, on Path B)</li>
+   </ul>
+   <h3>Definition of Done — Sprint 1</h3>
+   <ul>
+    <li>Charter agreed and stored where the whole team can reach it</li>
+    <li>Every member can open the team board, the Figma file and the repository, and knows their role</li>
+    <li>The prototype's core flow runs start to finish with no incomplete flows</li>
+    <li>At least one round of user or stakeholder feedback is recorded</li>
+    <li>Agreed communication response times and meeting schedule are in use, not just written</li>
+   </ul>
+   <div class="callout"><b>Warning:</b> teams that skip the charter to “start designing” must renegotiate roles when the Sprint 3 deadline is near, when delay costs the most time. The charter is a half-session task; do it in Week 1.</div>
+   <p class="small"><b>In the PDF guide:</b> the Sprint 1 submission checklist and the tighter Sprint 1 requirements in full.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 15 CHOOSING YOUR STACK (after Sprint 1) -->
+<section class="slide" data-section="4 · The four sprints" data-title="Choosing Your Stack">
+ <div class="slide-card"><h2>Choosing Your Stack</h2>
+  <p class="lede">Your path was decided earlier — <b>Path A</b> or <b>Path B</b>, declared in the Week 1 Team Charter and confirmed in Week 3. The stack is a separate, later decision: you do not deploy until Sprint 2, so there is no need to choose it during Sprint 1.</p>
+  <div class="slide-body">
+   <div class="callout"><b>Read first, decide second.</b> Work through the <b><a href="primers/ixds-754-full-stack-applications-primer.pdf">Full-Stack Applications Primer</a></b> before choosing. It explains the layers of a full-stack application — frontend, server and database — and what each option below actually involves.</div>
+   <p>These are <b>your team&rsquo;s choices</b>. Antigravity can create the initial project structure for any of them; it does not pick one, and provides no team with a default stack. The Tech Lead recommends, the Product Trio agrees, and the decision is recorded in Week 3.</p>
+   <h3>Path A — stack options and how each deploys</h3>
+   <table>
+    <tr><th>Your stack — your choice</th><th>Deploy it this way</th></tr>
+    <tr><td>Next.js or Angular — the course default</td><td>Firebase App Hosting on <a href="https://firebase.google.com/pricing" target="_blank" rel="noopener noreferrer">Blaze</a>. Server-rendered and full-stack in one route, from Google, as Antigravity is</td></tr>
+    <tr><td>React SPA (single-page application) + Express / Node API (Application Programming Interface)</td><td>Firebase Hosting for the frontend, Cloud Run for the API, Firestore for data — via the Cloud Run MCP server</td></tr>
+   </table>
+   <h3>Path B — no separate stack choice</h3>
+   <p><b>Path B</b> teams do not choose from this table: Replit provides the build environment, hosting, database and authentication as one platform. Your Week 3 work is confirming the workflow setup and the GitHub sync, not selecting a stack.</p>
+   <p class="small">Either way, the deployment steps themselves are on the Deployment screen: first live deployment in Sprint 2, routine by Sprint 4.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 16 SPRINT 2 -->
+<section class="slide" data-section="4 · The four sprints" data-title="Sprint 2 — Functional Alpha">
+ <div class="slide-card"><h2>Sprint 2: Functional Alpha</h2>
+  <p class="sprint-meta">Weeks 3–4 · Due Sun Jan 31, 2027 · 20%</p>
+  <p class="lede">Week 3: Setting Up the Collaboration Workflow. Week 4: Proving the Product with a Functional Alpha. Sprint 2 Final: Functional Alpha.</p>
+  <div class="slide-body">
+   <p><b>One vertical slice, working end to end:</b> one small feature built through <i>every</i> layer — screen, logic and database — so it truly works start to finish. Example: a “save a booking” flow that saves the booking and reads it back. That shows the stack works together; ten finished-looking pages that store nothing do not show that the system works.</p>
+   <h3>Deliverables</h3>
+   <ul>
+    <li>Collaboration workflow, presented in Week 3: development platforms, online collaboration workflow, contingency plans and fallbacks, and the Alpha Definition of Done</li>
+    <li>Architecture summary (Week 4): the selected vertical slice, target environment, representative components, navigation structure, state or data assumptions and highest technical risk</li>
+    <li>A functional vertical slice: one complete user flow through interface, server and database, deployed live</li>
+    <li>At least one pull request or integration record for the working alpha flow, reviewed before merge</li>
+    <li>Team board showing the sprint's stories at Done, with criteria checked</li>
+   </ul>
+   <h3>Definition of Done — Sprint 2</h3>
+   <ul>
+    <li>The slice works on the deployed version, not only on a developer's machine</li>
+    <li>Every acceptance criterion for the slice's stories passes</li>
+    <li>All four mandatory UI states exist for the slice's screens</li>
+    <li>Code reached main through a pull request reviewed by a teammate</li>
+    <li>No known P1 defect is open (P1 = blocker: crash, data loss, or a core flow unusable)</li>
+    <li>The demo can be run by any team member, not only its builder</li>
+   </ul>
+   <div class="callout"><b>Failure mode — GitHub Rulesets deadlock (about 1 in 10 teams):</b> a ruleset requiring reviews can lock out the only reviewer, and an empty bypass list blocks even repository owners from self-approving. Prevention: agree a review response time, keep a named second reviewer on every pull request (PR), and know who can adjust the ruleset before you need them to.</div>
+   <p class="small"><b>In the PDF guide:</b> the Sprint 2 submission checklist and the tighter Sprint 2 requirements in full.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 16 SPRINT 3 -->
+<section class="slide" data-section="4 · The four sprints" data-title="Sprint 3 — Beta Validation">
+ <div class="slide-card"><h2>Beta Validation</h2>
+  <p class="sprint-meta">Weeks 5–7 · Due Sun Feb 21, 2027 · 30%</p>
+  <p class="lede">Week 5: Designing the Product Quality System. Week 6: Integrating, Diagnosing, and Prioritizing the Beta. Week 7: Defending the Beta with Evidence. At 30%, this sprint has the largest share of the grade. Individual Journal 1 is due Thu Feb 4, 2027 (Thursday of Week 5).</p>
+  <div class="slide-body">
+   <h3>Deliverables</h3>
+   <ul>
+    <li>Beta quality system (Week 5): Beta Definition of Done, measurable acceptance criteria, usability protocol, test cases, accessibility review and issue-triage structure</li>
+    <li>Integration-risk report (Week 6): at least one dependency, coordination, technical and quality risk, with the evidence needed to resolve each, plus a root-cause account of one recurring validation finding — kept in the risk register (see the PDF guide)</li>
+    <li>Usability testing with <b>five users minimum</b>, with a session record for each user; accessibility checks are separate from this round</li>
+    <li>Integrated Beta: the Sprint 2 slice plus the remaining core features, working together in one build</li>
+    <li>Beta release notes and a stakeholder review, with a beta-readiness argument: strongest evidence, largest unresolved risk, recommended final MVP scope, and decisions requested</li>
+    <li>Findings matrix and defect triage log, worked at the P1–P4 priorities</li>
+   </ul>
+   <h3>How evidence validates the beta</h3>
+   <p>Evidence validates the beta — not how finished it looks, and not the team&rsquo;s opinion. Users try the core flows. The team checks results against each story&rsquo;s acceptance criteria and records defects and task success or failure, item by item, in the findings matrix and triage log. Then it decides what to keep, change or drop. If users cannot complete a core task, the beta is not validated yet, however finished it looks.</p>
+   <h3>Definition of Done — Sprint 3</h3>
+   <ul>
+    <li>Features are integrated in the one Beta build — no separate per-member demos</li>
+    <li>Stakeholder feedback is answered in the findings matrix, item by item</li>
+    <li>All P1 defects are fixed; P2 defects are fixed or explicitly scheduled</li>
+    <li>Scope decisions are explicit: anything removed, reduced or deferred is named, with the reason for the decision</li>
+    <li>The Beta can be explained and supported: every major decision is linked to evidence</li>
+    <li>Release notes state what the Beta does, and what it does not yet do</li>
+   </ul>
+   <div class="callout"><b>Failure mode — features do not combine (about 2 in 10 teams fail here):</b> features built separately do not combine in the final week. Prevention: merge to main at least twice a week from Week 5, reconcile worktrees with fetch and rebase before each pull request, and schedule a mid-sprint integration period in Week 6.</div>
+   <p class="small"><b>In the PDF guide:</b> the Sprint 3 submission checklist, session-record requirements and risk register in full.</p>
+   <p><b>Presenting the Beta to stakeholders:</b> use Evidence – Impact – Tradeoff. State the finding, state what it affects, then state the decision you took and why. Reviewers give more credit for a well-explained tradeoff than for a success with no explanation.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 17 SPRINT 4 -->
+<section class="slide" data-section="4 · The four sprints" data-title="Ship the MVP">
+ <div class="slide-card"><h2>Ship the MVP</h2>
+  <p class="sprint-meta">Weeks 8–9 package due Sun Mar 7, 2027 · 25% · Week 10: final presentation; Journal 2 due Thu Mar 11, 2027</p>
+  <p class="lede">Week 8: Converting the Beta into a Release Candidate. Week 9: Shipping the Product and the Story. Week 10: Defending, Reflecting, and Transferring the Work (Tue Mar 9 and Thu Mar 11) — final presentation, with Journal 2 due Thu Mar 11, 2027, the last day of Week 10. The Sprint 4 package itself is due Sun Mar 7.</p>
+  <div class="slide-body">
+   <h3>Deliverables</h3>
+   <ul>
+    <li>Release-candidate plan (Week 8): fixed MVP scope — the feature list is set and no longer changes — critical defects, release criteria, deployment method, backup demonstration and release risks</li>
+    <li>Deployable MVP, live at a stable address, with repository documentation and technical handoff (handoff detail in the PDF guide)</li>
+    <li>Process Book (specification in the PDF guide, pp. 27–28) and vision video, built in parallel with the release work</li>
+    <li>Completed Retrospective &amp; Attribution record (Template G), due <b>with the Sprint 4 package on Sunday March 7, 2027</b></li>
+    <li>Week 10 is the final presentation, with Journal 2 due Thu Mar 11, 2027 (last day of Week 10) — Template G is not a Week 10 submission</li>
+   </ul>
+   <h3>Definition of Done</h3>
+   <ul>
+    <li>MVP deployed and re-tested from the live address</li>
+    <li>All P1 and P2 defects closed</li>
+    <li>Process Book and video match the released product — eight chapters: 1 Project Foundation; 2 Research and Planning; 3 Design Development; 4 Technical Development; 5 Collaboration and Problem-Solving; 6 Testing and Refinement; 7 Final Product and Handoff; 8 Reflection and Attribution (PDF pp. 27–28). Individual reflection stays in Journal 2</li>
+    <li>Sprint 4 final presentation fallbacks rehearsed (below)</li>
+    <li>AI use disclosed for the submission</li>
+   </ul>
+   <div class="callout"><b>Failure mode — no demo fallback (about 3 in 10 teams):</b> the live demo fails during the Sprint 4 final presentation. Use the three-level fallback plan: (1) the live cloud deployment; (2) a local copy that runs without a network; (3) a pre-recorded 4K walkthrough video. Practise changing to the next level — changing levels is part of the demo. The vision video itself runs 90–150 seconds on the Problem–Agitate–Solve structure, with synchronized captions.</div>
+   <p class="small"><b>In the PDF guide:</b> the Sprint 4 submission checklist, Process Book specification (pp. 27–28), Sprint 4 handoff, performance/content review, defense prompts and the vision-video checklist.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 18 ACCESSIBILITY REQUIREMENT -->
+<section class="slide" data-section="5 · Quality, evidence, portfolio" data-title="Accessibility">
+ <div class="slide-card"><h2>Accessibility</h2>
+  <p class="lede">Accessibility is a requirement, not a final addition. The quality system is built in Week 5, on the Week 4 Alpha. Week 5 starts systematic checking; every sprint after Sprint 2 includes the checks below.</p>
+  <div class="slide-body">
+   <h3>The standard: WCAG 2.2 AA, in four principles</h3>
+   <table>
+    <tr><th style="width:18%">Principle</th><th>What your app must do</th></tr>
+    <tr><td><b>Perceivable</b></td><td>Text alternatives for images, sufficient color contrast, content that adapts to zoom and screen size</td></tr>
+    <tr><td><b>Operable</b></td><td>Everything reachable and usable by keyboard alone, with a visible focus indicator that is not obscured, and no time limits that prevent completion</td></tr>
+    <tr><td><b>Understandable</b></td><td>Labels on every form field, plain-language errors that say how to fix the problem, no redundant entry demanded of the user</td></tr>
+    <tr><td><b>Robust</b></td><td>Valid, semantic markup that assistive technology — screen readers and similar tools — can parse — correct document language included</td></tr>
+   </table>
+   <p>Check these WCAG 2.2 criteria alongside contrast and keyboard navigation: Focus Not Obscured, Target Size (minimum 24×24 CSS pixels), Dragging Alternatives, Accessible Authentication, Redundant Entry and Consistent Help.</p>
+   <p>See the <b><a href="primers/ixds-754-wcag-22-primer.pdf">WCAG 2.2 Primer</a></b> for the levels, the nine criteria new in 2.2, testing method, and Figma-side checks.</p>
+   <h3>The 96% rule: six failure categories to check first</h3>
+   <p>Industry audits of home pages keep finding the same six categories, together accounting for about 96% of detected errors. Check these before less common errors:</p>
+   <table>
+    <tr><th>Failure category</th><th style="width:16%">Share of pages affected</th><th>Your check</th></tr>
+    <tr><td>Low text contrast</td><td>83.9%</td><td>Contrast checker on every text/background pair</td></tr>
+    <tr><td>Missing alt text</td><td>53.1%</td><td>Every meaningful image described; decorative images marked as such</td></tr>
+    <tr><td>Missing form labels</td><td>51%</td><td>Click each label — focus must move to its field</td></tr>
+    <tr><td>Empty links</td><td>44.3%</td><td>Every link has readable text or an accessible name</td></tr>
+    <tr><td>Missing document language</td><td>30.1%</td><td>Language set on the page so screen readers pronounce correctly</td></tr>
+    <tr><td>Empty buttons</td><td>25.5%</td><td>Icon buttons have an accessible name</td></tr>
+   </table>
+   <h3>Defect priorities, used in every triage</h3>
+   <ul>
+    <li><b>P1 — Blocker:</b> app crash, data loss, or a core flow unusable</li>
+    <li><b>P2 — Critical:</b> major feature broken, no easy workaround</li>
+    <li><b>P3 — Major:</b> functional with a workaround, or a WCAG 2.2 AA contrast or focus failure</li>
+    <li><b>P4 — Minor:</b> a cosmetic issue or a copy typo</li>
+   </ul>
+   <p class="small">Log every defect reproducibly: environment and viewport, steps to reproduce, expected versus actual behavior, and evidence attached. Automated scanners find only part of the problems, so use them with keyboard-only testing. Accessibility checks are separate from Sprint 3 usability testing (five users minimum, a session record for each).</p>
+  </div>
+ </div>
+</section>
+
+<!-- 19 EVIDENCE + PORTFOLIO -->
+<section class="slide" data-section="5 · Quality, evidence, portfolio" data-title="Evidence and Disclosure">
+ <div class="slide-card"><h2>Evidence and Disclosure</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Four rules</h3><ul>
+      <li><b>Provide evidence for claims</b> — link the pull request, the test result, the finding</li>
+      <li><b>AI use is disclosed</b> — use AI only as an assignment permits, disclose how it was used and which tools, verify its output, and show your own contribution. If an assignment does not explicitly permit AI, assume it is prohibited and ask first</li>
+      <li><b>Credit the team</b> — credit is agreed and recorded, not taken by one person</li>
+      <li><b>Version control is the record</b> — work that is not committed is not part of the record</li>
+    </ul></div>
+    <div class="panel"><h3>The final retrospective — Template G, due Sun Mar 7 with the Sprint 4 package</h3><ul>
+      <li><b>Appreciations</b> — who helped, specifically</li>
+      <li><b>Problems</b> — where time was lost and disagreements occurred</li>
+      <li><b>What helpeds</b> — what made the team’s work faster</li>
+      <li><b>Process experiments</b> — what to try next time</li>
+      <li><b>Attribution</b> — agree the record while members remember the details, auditing team-board logs and GitHub pull requests</li>
+    </ul></div>
+   </div>
+   <h3>The Evidence Chain</h3>
+   <p><b>Story → acceptance criteria → pull request → test result → demo.</b> A reviewer should be able to follow those links in under a minute. If a link is missing, add it before the review, not during it.</p>
+   <p>For your portfolio, see the <b>Portfolio Checklist</b> at the end of Template downloads — a template to work through on your own afterwards.</p>
+   <div class="callout teal"><b>The seven team documents — keep all seven up to date:</b> 1. Team Charter · 2. Communication Guide · 3. Development Readiness Matrix · 4. User Story / Acceptance Criteria form · 5. Defect Triage form · 6. Beta Release Notes / Stakeholder Review · 7. Retrospective &amp; Attribution record. All seven are under Template downloads as downloadable Word files.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 22 JOURNALS -->
+<section class="slide" data-section="6 · Individual Journals" data-title="Individual Journals">
+ <div class="slide-card"><h2>Individual Journals</h2>
+  <p class="lede">Your journal is your own record of the quarter, updated during the quarter — your individual role and contributions, the problems you solved, and your reflections. It is not a team document.</p>
+  <div class="slide-body">
+   <h3>Journal submissions</h3>
+   <table>
+    <tr><th style="width:24%">Submission</th><th>What you submit</th></tr>
+    <tr><td><b>Journal 1 — due Thu Feb 4, 2027</b><br>(Thursday of Week 5)</td><td>Your journal entries to date, from the start of the quarter to Week 5</td></tr>
+    <tr><td><b>Journal 2 — due Thu Mar 11, 2027</b><br>(last day of Week 10)</td><td>Your journal entries to date, covering the full quarter, plus the final reflection — see the PDF guide for what it must cover</td></tr>
+   </table>
+   <p>Together they count for <b>10%</b>: Journal 1 due Thu Feb 4, 2027 (Thursday of Week 5), Journal 2 due Thu Mar 11, 2027 (last day of Week 10). Write entries during the quarter, during the quarter — not created only for the deadline.</p>
+   <h3>What to record</h3>
+   <ul>
+    <li><b>Your individual role and contributions</b> — what you worked on, what you were responsible for, and what you produced</li>
+    <li><b>Problems solved</b> — the problem, what you tried, and what happened, including problems you attempted but did not solve</li>
+    <li><b>Reflections</b> — what you learned, and what you would do differently</li>
+   </ul>
+   <h3>How often, and with images</h3>
+   <p>Make <b>3–4 entries a week</b>, every week of the quarter, and date every entry. Include <b>images whenever possible</b>: screenshots of work in progress, Figma frames, pull requests, test results, and whiteboard or session photos. Give every image a caption saying what the image shows.</p>
+   <h3>Suggested structure for each entry</h3>
+   <table>
+    <tr><th style="width:26%">Part</th><th>Write this</th></tr>
+    <tr><td>Date</td><td>The date of the entry</td></tr>
+    <tr><td>What I worked on / my role</td><td>What you worked on, and the role you played in it</td></tr>
+    <tr><td>Problem solved (or attempted)</td><td>The problem, what you tried, and the outcome</td></tr>
+    <tr><td>Reflection</td><td>What you learned, and what you would do differently</td></tr>
+    <tr><td>Image(s)</td><td>An image of the work, with a caption saying what it shows</td></tr>
+   </table>
+   <div class="callout">Keep it up to date: three or four short entries a week, written each week, give a more accurate record than a long account written in Week 10 — and only the dated entries count as the record.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 23 SAMPLE ENTRY + BUILDER -->
+<section class="slide" data-section="6 · Individual Journals" data-title="Journal Entry Builder">
+ <div class="slide-card"><h2>Journal Entry Builder</h2>
+  <div class="slide-body">
+   <button class="copybtn" id="sampleBtn" aria-expanded="false">Show the sample entry</button>
+   <div id="sampleBox" style="display:none;margin-top:12px">
+    <div class="detailbox">
+     <h3>Sample entry — imitate the structure, not the content</h3>
+     <p><b>Date:</b> Wed Feb 10, 2027 — Week 6</p>
+     <p><b>What I worked on / my role:</b> Connected our enrolment form to the database for Sprint 3 integration — I was responsible for the save flow and checked the records it created.</p>
+     <p><b>Problem solved (or attempted):</b> Test enrolments were saving twice — duplicate rows for the same person. The form could be resubmitted while saving, and the table had no unique check on email. I disabled the submit button after the first click, added a unique constraint on email, cleared the duplicates and retested five times — one row each time.</p>
+     <p><b>Reflection:</b> I assumed the bug was in the form, because that was what I could see. Checking the table first would have found it sooner — next time I will check the data before rewriting the interface.</p>
+     <p><b>Image(s):</b> Screenshot of the enrolments table, before and after the fix. Caption: “Before: two rows for one test enrolment. After: one row, with the unique constraint on email in place.”</p>
+    </div>
+   </div>
+   <h3>Build an entry</h3>
+   <p class="small">Fill in the five parts; the entry is shown below, ready to copy into your journal. Nothing is saved — copy it before you leave this screen.</p>
+   <label class="f" for="jbDate">Date</label>
+   <input type="text" id="jbDate" placeholder="e.g. Wed Feb 10, 2027 — Week 6">
+   <label class="f" for="jbRole">What I worked on / my role</label>
+   <textarea id="jbRole" placeholder="What you worked on, and the role you played in it"></textarea>
+   <label class="f" for="jbProblem">Problem solved (or attempted)</label>
+   <textarea id="jbProblem" placeholder="The problem, what you tried, and the outcome"></textarea>
+   <label class="f" for="jbReflect">Reflection</label>
+   <textarea id="jbReflect" placeholder="What you learned, and what you would do differently"></textarea>
+   <label class="f" for="jbImage">Image(s) and caption</label>
+   <input type="text" id="jbImage" placeholder="Describe the image and write its caption">
+   <label class="f" for="jbOut">Your entry</label>
+   <pre id="jbOut" tabindex="0"></pre>
+   <button class="copybtn" id="jbCopy">Copy entry</button>
+   <span class="small" id="jbCopied" role="status"></span>
+  </div>
+ </div>
+</section>
+
+<!-- 23 GLOSSARY (before Template downloads) -->
+<section class="slide" data-section="7 · Template downloads" data-title="Glossary">
+ <div class="slide-card"><h2>Glossary</h2>
+  <p class="lede">Standard terms used across the course, in plain words. Use the search box to find any term.</p>
+  <div class="slide-body">
+   <div class="gloss-tools">
+    <label class="f" for="glossSearch" style="margin-top:0">Search the glossary</label>
+    <input type="text" id="glossSearch" placeholder="Type part of a term or its meaning — for example: branch, test, screen" autocomplete="off">
+    <p class="gloss-count" id="glossCount" role="status"></p>
+   </div>
+   <table id="glossTable">
+    <tr><th style="width:24%">Term</th><th>Meaning in this course</th></tr>
+    <tr><td><b>Acceptance criteria</b></td><td>The testable conditions that show a story is finished correctly</td></tr>
+    <tr><td><b>Agile</b></td><td>A way of working in short cycles: build a small part, get feedback, adjust — instead of planning everything once at the start</td></tr>
+    <tr><td><b>AI Disclosure</b></td><td>The statement in each submission saying which AI tools were used, for what, and what you checked yourself</td></tr>
+    <tr><td><b>Alpha</b></td><td>The first working version of one flow — Sprint 2&rsquo;s Functional Alpha</td></tr>
+    <tr><td><b>Alt text</b></td><td>A short written description of an image, read aloud by screen readers and shown if the image fails to load</td></tr>
+    <tr><td><b>API</b></td><td>Application Programming Interface: the defined way one piece of software asks another for data or actions</td></tr>
+    <tr><td><b>Attribution</b></td><td>The agreed record of who did what on shared work, so every team member&rsquo;s account matches</td></tr>
+    <tr><td><b>Authentication</b></td><td>Checking who a user is, usually by sign-in, before letting them use protected parts of the app</td></tr>
+    <tr><td><b>Backlog</b></td><td>The ordered list of everything the team still intends to build</td></tr>
+    <tr><td><b>Beta</b></td><td>A fuller version of the product, tested with users — Sprint 3&rsquo;s Validated Beta</td></tr>
+    <tr><td><b>Branch</b></td><td>A separate version of the work inside the repository, so changes do not change the main version until they are ready</td></tr>
+    <tr><td><b>Claude Code</b></td><td>On Path B, Claude helping on the GitHub-synced codebase with planning, review, debugging and refactoring (reorganising code without changing what it does)</td></tr>
+    <tr><td><b>Codebase</b></td><td>All the code files that make up your project, taken together</td></tr>
+    <tr><td><b>Commit</b></td><td>A saved version of changes, with a message explaining what changed and why</td></tr>
+    <tr><td><b>Component</b></td><td>A reusable part of an interface — a button, a card, a form — designed once in Figma and built once in code, then used many times</td></tr>
+    <tr><td><b>Database</b></td><td>The organised place where the app stores its data — users, courses, orders — so the data remains stored after the page closes</td></tr>
+    <tr><td><b>Definition of Ready / Done</b></td><td>The team&rsquo;s agreed checklists: Ready lists what a story needs before work can start on it; Done lists what must be true before work can be called finished</td></tr>
+    <tr><td><b>Deploy / live URL</b></td><td>To deploy is to publish the app to a host; the live URL is the web address where anyone can open that published version</td></tr>
+    <tr><td><b>Design token</b></td><td>A named design value — colour, spacing, font size — used in Figma and code under the same name</td></tr>
+    <tr><td><b>Dev Mode</b></td><td>Figma&rsquo;s developer view: measurements, design tokens and code properties taken from the design, ready for building</td></tr>
+    <tr><td><b>Dual-Track Scrum</b></td><td>Discovery (testing ideas with users) and delivery (building software) running at the same time, offset: discovery works on later sprints, usually about a sprint; delivery builds validated work</td></tr>
+    <tr><td><b>Epic</b></td><td>A large piece of work that is too big for one sprint, broken down into several user stories</td></tr>
+    <tr><td><b>Evidence Chain</b></td><td>The linked record supporting any claim about the work: story &rarr; acceptance criteria &rarr; pull request &rarr; test result &rarr; demo</td></tr>
+    <tr><td><b>Frontend and backend</b></td><td>Frontend: the part of the app the user sees and uses, running in the browser. Backend: the server and database that support it, which the user never sees directly</td></tr>
+    <tr><td><b>Full-stack</b></td><td>Covering every layer: what the user sees (the frontend), the server logic, and the database</td></tr>
+    <tr><td><b>Given-When-Then</b></td><td>The format for acceptance criteria: Given a starting situation, When an action happens, Then this result must follow</td></tr>
+    <tr><td><b>Hosting</b></td><td>The service that keeps your published app running on the internet so anyone can open its live URL — Firebase on Path A, Replit on Path B</td></tr>
+    <tr><td><b>Implementation Plan</b></td><td>The step-by-step plan an agent writes, and you approve, before it changes any code</td></tr>
+    <tr><td><b>Localhost</b></td><td>The address of the app running only on your own computer; other people cannot open it</td></tr>
+    <tr><td><b>MCP</b></td><td>Model Context Protocol: the open standard connecting AI agents to Figma, GitHub and trackers, so they read real project data instead of incomplete information</td></tr>
+    <tr><td><b>Merge</b></td><td>Combining the changes from one branch into another branch</td></tr>
+    <tr><td><b>Migration</b></td><td>Moving data, code or a whole app from one system to another — for example from Replit&rsquo;s database to your own — without losing what is stored</td></tr>
+    <tr><td><b>MVP</b></td><td>Minimum Viable Product: the smallest usable product you can release and learn from — Sprint 4&rsquo;s Deployable MVP</td></tr>
+    <tr><td><b>P1&ndash;P4</b></td><td>Defect priorities used in triage: P1 Blocker, P2 Critical, P3 Major, P4 Minor — defined in full on the accessibility and quality screen</td></tr>
+    <tr><td><b>Persona</b></td><td>A short, evidence-based description of one kind of user — their goals, habits and frustrations — used to keep design decisions based on a real type of user</td></tr>
+    <tr><td><b>Prototype</b></td><td>An early, clickable model of the product, usually in Figma, used to test the idea with users before building the final product</td></tr>
+    <tr><td><b>Pull request (PR)</b></td><td>A proposed code change, reviewed by a teammate before it merges into the main branch</td></tr>
+    <tr><td><b>Regression</b></td><td>A fault where something that used to work stops working after a later change — checked by re-running earlier tests</td></tr>
+    <tr><td><b>Replit</b></td><td>Path B&rsquo;s browser-based build platform, with built-in hosting, database and authentication, synced to GitHub</td></tr>
+    <tr><td><b>Repository</b></td><td>The stored location for your project&rsquo;s files and their full change history, here on GitHub</td></tr>
+    <tr><td><b>Retrospective</b></td><td>The team meeting at the end of each sprint that reviews how the work went — what helped, what hindered — and agrees what to change next sprint</td></tr>
+    <tr><td><b>Ruleset</b></td><td>GitHub&rsquo;s branch-protection rules governing merges to main — for example, requiring a reviewed pull request first</td></tr>
+    <tr><td><b>Screen reader</b></td><td>Software that reads a page aloud and lets a blind user navigate by keyboard — your app must give it labels, headings and alt text to read</td></tr>
+    <tr><td><b>Scrum</b></td><td>The framework this course follows: work in sprints, with named roles (Product Owner, Scrum Master, developers), regular meetings, and a review at the end of each sprint</td></tr>
+    <tr><td><b>SDK</b></td><td>Software Development Kit: a prepared set of tools and code libraries a platform provides so you can build with it — for example the Firebase SDK</td></tr>
+    <tr><td><b>SKILL.md</b></td><td>A file stored in the repository that sets out project rules, so every AI agent working on the project behaves consistently</td></tr>
+    <tr><td><b>Sprint</b></td><td>A fixed period of work, here two to three weeks, ending with something you can show working</td></tr>
+    <tr><td><b>Stakeholder</b></td><td>Anyone affected by or interested in the product who is not on the build team — for example a client, a manager or a user group</td></tr>
+    <tr><td><b>Stand-up</b></td><td>A short daily team meeting — traditionally held standing — where each person says what they did, what they will do next, and what is blocking them</td></tr>
+    <tr><td><b>Staging, preview and production</b></td><td>Three versions of the app: staging and preview are test copies you check before release; production is the real, live version your users open</td></tr>
+    <tr><td><b>Tab order</b></td><td>The order in which pressing the Tab key moves focus through a page — it must follow the visual order so keyboard users can follow the order</td></tr>
+    <tr><td><b>T-shaped</b></td><td>A team member with deep skill in one area and broad working knowledge across the others — expert in their own role, and able to cover a second role when needed</td></tr>
+    <tr><td><b>Triage</b></td><td>Sorting reported defects by seriousness (P1 to P4) and deciding what gets fixed now, what is scheduled, and what is left</td></tr>
+    <tr><td><b>User story</b></td><td>A short sentence from a user&rsquo;s point of view: As a [user], I want [goal], so that [benefit]</td></tr>
+    <tr><td><b>Vertical slice</b></td><td>One complete user flow built through every layer — interface, server and database — end to end, instead of building one layer at a time</td></tr>
+    <tr><td><b>WCAG AA</b></td><td>The accessibility level this course builds to: the AA success criteria of the Web Content Accessibility Guidelines (WCAG) 2.2, covering contrast, keyboard use, labels and more</td></tr>
+    <tr><td><b>Worktree (Git worktree)</b></td><td>A second branch checked out into its own folder, on shared Git history, so parallel work never overwrites a teammate&rsquo;s files</td></tr>
+   </table>
+   <p class="small" id="glossNone" style="display:none">No term matches that search. Try a shorter word, or clear the box to see all glossary terms.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 24 TEMPLATES INTRO -->
+<section class="slide" data-section="7 · Template downloads" data-title="Template Downloads">
+ <div class="slide-card"><h2>Template Downloads</h2>
+  <p class="lede">Each team document is a Word template your team completes. Download the editable .docx; the forms are not reproduced as screens here.</p>
+  <div class="slide-body">
+   <p>The next two screens summarise each template: purpose, first completion, and who completes it. <b>All seven are group documents.</b> The final Retrospective &amp; Attribution record (Template G) is due <b>with the Sprint 4 package on Sunday March 7, 2027</b>. Naming convention: see the Course Overview screen; the template download filenames below are unchanged.</p>
+   <table>
+    <tr><th style="width:10%">Template</th><th>Document</th><th>First completed</th></tr>
+    <tr><td>A</td><td>Team Charter</td><td>Week 1</td></tr>
+    <tr><td>B</td><td>Communication Guide</td><td>Week 1</td></tr>
+    <tr><td>C</td><td>Development Readiness Matrix</td><td>Week 1; revisited at the end of every sprint</td></tr>
+    <tr><td>D</td><td>User Story / Acceptance Criteria</td><td>One form per story, from Week 2</td></tr>
+    <tr><td>E</td><td>Defect Triage</td><td>Each triage session, from Week 4</td></tr>
+    <tr><td>F</td><td>Beta Release Notes / Stakeholder Review</td><td>Sprint 3 — due Sun Feb 21, 2027</td></tr>
+    <tr><td>G</td><td>Retrospective &amp; Attribution</td><td>End of every sprint; final record due with the Sprint 4 package, Sun Mar 7, 2027</td></tr>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- 25 TEMPLATES A-D -->
+<section class="slide" data-section="7 · Template downloads" data-title="Template downloads A–D">
+ <div class="slide-card"><h2>Template downloads A–D</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="tplcard"><h3>Template A — Team Charter</h3>
+     <p>The team's initial agreement: mission and product goal, roles and accountabilities, working agreements, communication response times, the conflict and escalation path, the fail-safe plan, and the declared delivery path.</p>
+     <p class="small"><b>First completed:</b> Week 1, due Day 7 of Week 1 · <b>Completed by:</b> the whole team (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-team-charter-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>Template B — Communication Guide</h3>
+     <p>How the team communicates day to day: which channel is used for each kind of message, meeting schedule, response-time expectations, and how decisions and blockers are announced so messages are not sent to the wrong place.</p>
+     <p class="small"><b>First completed:</b> Week 1 · <b>Completed by:</b> the whole team (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-communication-guide-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>Template C — Development Readiness Matrix</h3>
+     <p>The team's record of skills: each member's skills scored 1–5, weekly hours available, and a named backup partner for every critical skill — plus the technical fail-safe plan if the primary method cannot be used.</p>
+     <p class="small"><b>First completed:</b> Week 1; revisited at the end of every sprint · <b>Completed by:</b> the whole team (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-development-readiness-matrix-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>Template D — User Story / Acceptance Criteria</h3>
+     <p>One form per story: the story in As-a / I-want / So-that form, the hypothesis for it, and its acceptance criteria in Given-When-Then form, with the Figma frame link and target branch — the Definition of Ready recorded on the form.</p>
+     <p class="small"><b>First completed:</b> one form per story, from Week 2 · <b>Completed by:</b> the team, story by story (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-user-story-acceptance-criteria-template.docx" download>Download Word file (.docx)</a></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 26 TEMPLATES E-G -->
+<section class="slide" data-section="7 · Template downloads" data-title="Template downloads E–G">
+ <div class="slide-card"><h2>Template downloads E–G</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="tplcard"><h3>Template E — Defect Triage</h3>
+     <p>The defect log and triage record: every defect logged reproducibly — environment and viewport, steps to reproduce, expected versus actual behavior, evidence attached — and prioritized P1 Blocker to P4 Minor.</p>
+     <p class="small"><b>First completed:</b> each triage session, from Week 4 · <b>Completed by:</b> the team, with rotating QA (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-defect-triage-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>Template F — Beta Release Notes / Stakeholder Review</h3>
+     <p>What the Beta does — and what it does not yet do — with the beta-readiness argument for the stakeholder review: strongest evidence, largest unresolved risk, recommended final MVP scope, and decisions requested.</p>
+     <p class="small"><b>First completed:</b> Sprint 3, due Sun Feb 21, 2027 · <b>Completed by:</b> the whole team (group)</p>
+     <a class="dlbtn" href="templates/ixds-754-beta-release-notes-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>Template G — Retrospective &amp; Attribution</h3>
+     <p>The team's record of each sprint: appreciations, problems, what helped, process experiments, AI Disclosure, and the agreed attribution of who did what — audited against team-board logs and GitHub pull requests.</p>
+     <p class="small"><b>First completed:</b> end of every sprint · <b>Completed by:</b> the whole team (group) · <b>Final record due with the Sprint 4 package, Sunday March 7, 2027</b></p>
+     <a class="dlbtn" href="templates/ixds-754-retrospective-attribution-template.docx" download>Download Word file (.docx)</a></div>
+    <div class="tplcard"><h3>All seven templates</h3>
+     <p>There is no single combined download for these templates: download the seven Word files separately from these two screens, or obtain them from the course files.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 27 PORTFOLIO CHECKLIST (final template, after Template downloads) -->
+<section class="slide" data-section="7 · Template downloads" data-title="Portfolio Checklist">
+ <div class="slide-card"><h2>Portfolio Checklist</h2>
+  <p class="lede">What you should include in your portfolio — as a template to work through on your own afterwards, once the course work is done. Mark each part complete as you add it. Every claim needs a supporting artifact.</p>
+  <div class="slide-body">
+   <div class="meter" aria-hidden="true"><div class="meterfill" id="pfFill"></div></div>
+   <p class="small" id="pfCount">0 of 8 parts complete</p>
+   <div id="pfList"></div>
+   <div class="callout">Use the agreed attribution block from the team's Retrospective &amp; Attribution record, so every member's account of the shared work matches.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 27 REFERENCES 1 -->
+<section class="slide" data-section="8 · Additional Readings and References" data-title="Additional Readings and References: Agile, Scrum, product, design">
+ <div class="slide-card"><h2>Additional Readings and References</h2>
+  <p class="lede">Books and official documentation used for the method. Where a tool and the documentation disagree, follow the documentation.</p>
+  <div class="slide-body">
+   <h3>Agile, Scrum and product · Design</h3>
+   <div class="refitem"><b>Learning Agile</b> — Andrew Stellman and Jennifer Greene (O'Reilly Media). The course's required reading: Scrum, XP, Lean and Kanban, and the team practices the four-sprint schedule follows. Book, about 420 pages.<br><a href="https://www.oreilly.com">oreilly.com</a></div>
+   <div class="refitem"><b>The Scrum Guide</b> — Ken Schwaber and Jeff Sutherland. The definition of Scrum: accountabilities, events and artifacts, including the Sprint, Sprint Planning, Daily Scrum, Sprint Review and Sprint Retrospective. Free, about 13 pages.<br><a href="https://scrumguides.org">scrumguides.org</a></div>
+   <div class="refitem"><b>Manifesto for Agile Software Development</b> — The 2001 Agile Manifesto: four values and twelve principles. The values support the guide's rules on evidence, iteration and team agreements. Free, two short pages.<br><a href="https://agilemanifesto.org">agilemanifesto.org</a></div>
+   <div class="refitem"><b>Inspired: How to Create Tech Products Customers Love</b> — Marty Cagan (Silicon Valley Product Group). Product discovery and empowered product teams: how strong teams decide what to build before they build it.<br><a href="https://www.svpg.com/books">svpg.com/books</a></div>
+   <div class="refitem"><b>Continuous Discovery Habits</b> — Teresa Torres (Product Talk). Discovery as a weekly habit: customer interviews, opportunity solution trees and assumption tests — the discovery track of Dual-Track Scrum.<br><a href="https://www.producttalk.org">producttalk.org</a></div>
+   <div class="refitem"><b>Figma Help Center</b> — Figma's official help: files, frames, components, variants, variables, prototyping and Dev Mode, with step-by-step articles for every feature used in Weeks 1–4.<br><a href="https://help.figma.com">help.figma.com</a></div>
+   <div class="refitem"><b>Figma Dev Mode</b> — Figma's official Dev Mode page: inspecting designs, measurements, design tokens and code properties — the interface between the Figma file and the build on both paths.<br><a href="https://www.figma.com/dev-mode">figma.com/dev-mode</a></div>
+   <div class="refitem"><b>Guide to the Figma MCP server</b> — Figma's official guide to connecting the Figma MCP server, which lets an agent in Antigravity read the design directly — frames, components and variables — on Path A.<br><a href="https://help.figma.com">help.figma.com</a></div>
+   <div class="refitem"><b>Nielsen Norman Group — 10 Usability Heuristics</b> — Jakob Nielsen's ten heuristics for interaction design, from the NN/g articles library: research-based articles and videos on usability testing, user interviews, journey mapping and heuristic evaluation.<br><a href="https://www.nngroup.com">nngroup.com</a></div>
+  </div>
+ </div>
+</section>
+
+<!-- 28 REFERENCES 2 -->
+<section class="slide" data-section="8 · Additional Readings and References" data-title="Additional Readings and References: accessibility and platform documentation">
+ <div class="slide-card"><h2>Additional Readings and References</h2>
+  <div class="slide-body">
+   <h3>Accessibility · Official platform documentation</h3>
+   <div class="refitem"><b>Refactoring UI</b> — Adam Wathan and Steve Schoger. Visual design for people who build: hierarchy, spacing, typography and colour, taught as before-and-after examples. Book and videos; paid.<br><a href="https://refactoringui.com">refactoringui.com</a></div>
+   <div class="refitem"><b>Web Content Accessibility Guidelines (WCAG) 2.2</b> — The W3C standard this course builds and tests against: the four principles (Perceivable, Operable, Understandable, Robust) and the AA success criteria, including Focus Not Obscured and Target Size.<br><a href="https://www.w3.org/TR/WCAG22/">w3.org/TR/WCAG22</a></div>
+   <div class="refitem"><b>Google Antigravity documentation</b> — Path A build environment: agents, Implementation Plans, MCP connections, SKILL.md files, Worktrees and the /browser tool. Official Google documentation.<br><a href="https://antigravity.google/docs">antigravity.google/docs</a></div>
+   <div class="refitem"><b>Firebase documentation</b> — Path A hosting and data: App Hosting, Cloud Run, Firestore, Authentication and the Blaze plan. Official Google documentation for the deployment steps in this deck.<br><a href="https://firebase.google.com/docs">firebase.google.com/docs</a></div>
+   <div class="refitem"><b>Replit documentation</b> — Path B build environment: Replit Agent, hosting, database, authentication and GitHub sync. Official Replit documentation.<br><a href="https://docs.replit.com">docs.replit.com</a></div>
+   <div class="refitem"><b>Claude Code documentation</b> — Anthropic's official documentation for Claude Code: the tool Path B teams use on the GitHub-synced codebase for planning, review, debugging and checks against the acceptance criteria.<br><a href="https://code.claude.com/docs">code.claude.com/docs</a></div>
+   <div class="refitem"><b>Lovable documentation</b> — An additional example platform. Lovable is not one of the two course paths; its documentation shows the same layers organised in a different structure.<br><a href="https://docs.lovable.dev">docs.lovable.dev</a></div>
+   <div class="refitem"><b>Supabase documentation</b> — The open-source Firebase alternative named in the primers: Postgres database, authentication, storage and edge functions. Official documentation.<br><a href="https://supabase.com/docs">supabase.com/docs</a></div>
+   <div class="refitem"><b>GitHub Docs — Pull requests</b> — GitHub's official documentation on pull requests: templates, code owners, reviews and merge rules — the review step of the Evidence Chain on both paths.<br><a href="https://docs.github.com/en/pull-requests">docs.github.com/en/pull-requests</a></div>
+   <div class="refitem"><b>GitHub Docs — Rulesets</b> — GitHub's official documentation on rulesets: the branch rules that protect main and require a reviewed pull request before anything merges.<br><a href="https://docs.github.com">docs.github.com — rulesets</a></div>
+   <div class="refitem"><b>GitHub Docs — GitHub Pages quickstart</b> — GitHub's official quickstart for publishing a site with GitHub Pages: a method a team can use for a process-book or documentation site.<br><a href="https://docs.github.com/en/pages">docs.github.com/en/pages</a></div>
+  </div>
+ </div>
+</section>
+
+<!-- 29 REFERENCES 3 -->
+<section class="slide" data-section="8 · Additional Readings and References" data-title="Additional Readings and References: companion primers">
+ <div class="slide-card"><h2>Additional Readings and References</h2>
+  <div class="slide-body">
+   <h3>Lecture decks</h3>
+   <p class="small" style="margin-bottom:4px">HTML decks used in lectures. The PDF primers below are the reading versions.</p>
+   <div class="refitem"><a href="decks/scrum-overview.html"><b>Scrum Overview</b></a> — 10 screens. Roles, events, artifacts, backlog and board, dual-track Scrum, and the four sprints.</div>
+   <div class="refitem"><a href="decks/vibe-coding-full-stack-overview.html"><b>Vibe Coding / Full-Stack Overview</b></a> — 19 screens. Building full-stack applications with AI agents: workflow, layers, four platforms, verification, and security.</div>
+   <div class="refitem"><a href="decks/relational-databases.html"><b>Relational Databases</b></a> — 66 screens. Tables, keys, relationships, and normal forms.</div>
+   <div class="refitem"><a href="decks/full-stack-applications.html"><b>Full-Stack Applications</b></a> — 49 screens. Layers of a full-stack application and platform choices.</div>
+   <div class="refitem"><a href="decks/git-and-github-overview.html"><b>Git and GitHub Overview</b></a> — 24 screens. Repository, commit, branch, remote, and daily workflow.</div>
+   <div class="refitem"><a href="decks/ideo-human-centered-design.html"><b>IDEO Human-Centered Design</b></a> — 24 screens. Human-centered design and its quality criteria.</div>
+   <h3>Companion primers for this course</h3>
+   <h3>Process and teamwork</h3>
+   <div class="refitem"><b>Scrum Primer</b> — Roles, events, artifacts, and the four-sprint schedule. <span class="fmtlinks"><a href="decks/scrum-overview.html">HTML overview</a> · <a href="primers/ixds-754-scrum-primer.pdf">PDF primer</a></span></div>
+   <div class="refitem"><a href="primers/teamwork-primer.pdf"><b>Teamwork Primer</b></a> — Setting up and running the team board in Teamwork.</div>
+   <div class="refitem"><a href="primers/jira-primer.pdf"><b>Jira Primer</b></a> — Setting up and running the team board in Jira.</div>
+   <h3>Design</h3>
+   <div class="refitem"><a href="primers/figma-primer.pdf"><b>Figma Primer</b></a> — Design workflow, prototyping, and handoff.</div>
+   <div class="refitem"><b>IDEO Quality-Bar Handout</b> — Human-centered design quality criteria. <span class="fmtlinks"><a href="decks/ideo-human-centered-design.html">HTML overview</a> · <a href="primers/ideo-quality-bar-handout.pdf">PDF primer</a></span></div>
+   <h3>Build</h3>
+   <div class="refitem"><b>Full-Stack Applications Primer</b> — Layers of a full-stack application and platform choices. <span class="fmtlinks"><a href="decks/full-stack-applications.html">HTML overview</a> · <a href="primers/ixds-754-full-stack-applications-primer.pdf">PDF primer</a></span></div>
+   <div class="refitem"><b>Vibe Coding / Full-Stack Overview</b> — Building full-stack applications with AI agents; the Antigravity, Replit, and Claude Code primers below are the platform reading. <span class="fmtlinks"><a href="decks/vibe-coding-full-stack-overview.html">HTML overview</a> · <a href="primers/ixds-754-full-stack-applications-primer.pdf">PDF primer</a></span></div>
+   <div class="refitem"><b>Relational Databases Primer</b> — Tables, keys, relationships, and normal forms. <span class="fmtlinks"><a href="decks/relational-databases.html">HTML overview</a> · <a href="primers/relational-databases-primer.pdf">PDF primer</a></span></div>
+   <div class="refitem"><a href="primers/antigravity-primer.pdf"><b>Antigravity Primer</b></a> — Building with Antigravity and Firebase.</div>
+   <div class="refitem"><a href="primers/replit-primer.pdf"><b>Replit Primer</b></a> — Building, hosting, and publishing with Replit.</div>
+   <div class="refitem"><a href="primers/claude-code-primer.pdf"><b>Claude Code Primer</b></a> — Using Claude Code on the project codebase.</div>
+   <div class="refitem"><a href="primers/ixds-754-skill-md-primer.pdf"><b>Writing SKILL.md Files Primer</b></a> — Skill formats by platform and copy-ready examples.</div>
+   <div class="refitem"><b>Git and GitHub Primer</b> — Repository, commit, branch, remote, and daily workflow. <span class="fmtlinks"><a href="decks/git-and-github-overview.html">HTML overview</a> · <a href="primers/ixds-754-git-github-primer.pdf">PDF primer</a></span></div>
+   <h3>Quality and testing</h3>
+   <div class="refitem"><a href="primers/authentication-and-security-primer.pdf"><b>Authentication and Security Primer</b></a> — Sign-in, authorization, secrets, and security testing.</div>
+   <div class="refitem"><a href="primers/ixds-754-wcag-22-primer.pdf"><b>WCAG 2.2 Primer</b></a> — Levels A/AA/AAA, new 2.2 criteria, and testing method.</div>
+   <div class="refitem"><a href="primers/testing-with-real-users-primer.pdf"><b>Testing with Real Users Primer</b></a> — Planning, running, and using usability test evidence.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 31 VIDEOS AND COURSES -->
+<section class="slide" data-section="8 · Additional Readings and References" data-title="Videos and courses">
+ <div class="slide-card"><h2>Videos and courses</h2>
+  <p class="lede">Official channels and full courses to watch during the sprints.</p>
+  <div class="slide-body">
+   <div class="refitem"><b>Figma — official YouTube channel</b> — Figma's own tutorials and conference talks: components, variables, Dev Mode and prototyping. All levels.<br><a href="https://www.youtube.com/@figma">youtube.com/@figma</a></div>
+   <div class="refitem"><b>Replit — official YouTube channel</b> — Replit's own walkthroughs: Agent builds, deployment and the platform features Path B teams use. All levels.<br><a href="https://www.youtube.com/@Replit">youtube.com/@Replit</a></div>
+   <div class="refitem"><b>Firebase — official YouTube channel</b> — Firebase's own channel: App Hosting, Firestore and Authentication walkthroughs and release talks for Path A. All levels.<br><a href="https://www.youtube.com/@Firebase">youtube.com/@Firebase</a></div>
+   <div class="refitem"><b>Google for Developers — official YouTube channel</b> — Google's developer channel, including Antigravity walkthroughs and agent-workflow sessions for Path A. All levels.<br><a href="https://www.youtube.com/@GoogleDevelopers">youtube.com/@GoogleDevelopers</a></div>
+   <div class="refitem"><b>Full Stack Web Development with Next.js and Firebase — Google Drive Clone</b> — freeCodeCamp.org. A complete build — authentication, file upload and storage — on the Path A stack. Single course video, about 3 hours. Beginner to intermediate.<br><a href="https://www.freecodecamp.org">freecodecamp.org</a></div>
+   <div class="refitem"><b>Learn Full Stack Development with Next.js and Supabase — Twitter Clone</b> — freeCodeCamp.org. Next.js, TypeScript, Tailwind CSS and Supabase authentication and data, built as one project. Single course video, about 6 hours. Beginner to intermediate.<br><a href="https://www.freecodecamp.org">freecodecamp.org</a></div>
+   <div class="refitem"><b>Build a Full Stack AI Note-Taking App with Next.js and Supabase</b> — freeCodeCamp.org. Next.js App Router with Supabase authentication and database, Prisma, and deployment. Single course video, about 3 hours. Intermediate.<br><a href="https://www.freecodecamp.org">freecodecamp.org</a></div>
+   <div class="refitem"><b>Scrum.org — official YouTube channel</b> — Scrum.org's own videos: short Scrum Tapas explainers and webcasts on the Sprint events, the Definition of Done and facilitation. All levels.<br><a href="https://www.youtube.com">youtube.com — Scrum.org</a></div>
+   <div class="refitem"><b>Agile Alliance — conference session recordings</b> — Recorded sessions from the Agile Alliance's annual conference: agile planning, testing and team practices from practitioners. Some sessions are member-only.<br><a href="https://www.agilealliance.org">agilealliance.org</a></div>
+   <div class="callout teal"><b>A note on updates.</b> Platform documentation, plans and video catalogues change during a quarter. Where anything in this guide and a live source disagree, follow the official documentation for the version in use.</div>
+  </div>
+ </div>
+</section>
+
+
+<!-- 30 QUICK CHECK -->
+<section class="slide" data-section="9 · Check yourself" data-title="Quick Review">
+ <div class="slide-card"><h2>Quick Review</h2>
+  <p class="lede">Four questions covering the rules students most often misunderstand.</p>
+  <div class="slide-body">
+   <div class="quiz" data-quiz>
+    <p class="q">1. A story is placed on the sprint board but was never tested with users. Under Dual-Track Scrum, what happens?</p>
+    <div class="qopts">
+     <button class="qopt" data-correct="false">Build it anyway — the sprint cannot wait</button>
+     <button class="qopt" data-correct="true">It returns to discovery — delivery only builds what a previous sprint validated</button>
+     <button class="qopt" data-correct="false">The Product Owner decides alone whether it is released</button>
+    </div>
+    <div class="feedback">Discovery works on later sprints of delivery — usually about a sprint: delivery may only build stories discovery validated in a previous sprint. An untested story returns to discovery. (That is how Dual-Track Scrum is scheduled — not the one-step rule, which is about prompting the agent one step at a time and checking before the next step.)</div>
+   </div>
+   <div class="quiz" data-quiz>
+    <p class="q">2. Your Path A app needs Cloud Functions and App Hosting. Which Firebase plan is required?</p>
+    <div class="qopts">
+     <button class="qopt" data-correct="false">Spark — it covers every Firebase feature</button>
+     <button class="qopt" data-correct="true">Blaze — Spark covers a static frontend only</button>
+     <button class="qopt" data-correct="false">No plan — Antigravity hosts the app itself</button>
+    </div>
+    <div class="feedback">Full stack means Blaze. Spark excludes Cloud Functions, phone authentication and App Hosting — and Antigravity does not host apps at all; its preview is localhost.</div>
+   </div>
+   <div class="quiz" data-quiz>
+    <p class="q">3. Which statement about the Individual Journals is correct?</p>
+    <div class="qopts">
+     <button class="qopt" data-correct="false">The team writes one journal together at the end of each sprint</button>
+     <button class="qopt" data-correct="false">They are part of the Template G Retrospective template</button>
+     <button class="qopt" data-correct="true">They are individual: 3–4 dated entries a week — Journal 1 due Thu Feb 4, 2027 (Thursday of Week 5), Journal 2 due Thu Mar 11, 2027 (last day of Week 10) — worth 10%</button>
+    </div>
+    <div class="feedback">Journals are your individual record — your own role and contributions, problems solved, and reflections, with captioned images whenever possible. Journal 1 is due Thu Feb 4, 2027 (Thursday of Week 5); Journal 2 is due Thu Mar 11, 2027 (last day of Week 10). Template G (Retrospective &amp; Attribution) is a group document, due with the Sprint 4 package on Sun Mar 7.</div>
+   </div>
+   <div class="quiz" data-quiz>
+    <p class="q">4. The live demo fails during the Sprint 4 final presentation. What is the rehearsed fallback order?</p>
+    <div class="qopts">
+     <button class="qopt" data-correct="true">Live cloud deployment → local copy that runs without a network → pre-recorded 4K walkthrough video</button>
+     <button class="qopt" data-correct="false">Slides of the Figma prototype → a verbal description of the app</button>
+     <button class="qopt" data-correct="false">Restart the demo repeatedly</button>
+    </div>
+    <div class="feedback">The three-level fallback plan — and practising changing between levels is part of the demo.</div>
+   </div>
+   <p class="small">End of the screens. Press <kbd>O</kbd> for the overview, or switch to Browse mode to read all screens as one page.</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn">← Prev</button>
+  <div id="counter" aria-live="polite">1 / 32</div>
+  <div id="slideTitleBar"></div>
+  <button class="nbtn" id="nextBtn">Next →</button>
+</nav>
+
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sheet"><button class="closebtn" data-close>Close ✕</button><h2>Sections</h2><div class="menu-list" id="menuList"></div></div>
+</div>
+<div class="overlay" id="ovOverlay" role="dialog" aria-modal="true" aria-label="Overview">
+  <div class="sheet" style="max-width:1100px"><button class="closebtn" data-close>Close ✕</button><h2>Overview — all screens</h2><div class="ovgrid" id="ovGrid"></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+var cur = 0;
+var counter = document.getElementById("counter");
+var titleBar = document.getElementById("slideTitleBar");
+var bar = document.getElementById("progressBar");
+var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+
+function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+slides.forEach(function(s,i){ s.id = "s" + (i+1) + "-" + slug(s.getAttribute("data-title")||("slide-"+(i+1))); });
+
+function checkOverflow(){
+  slides.forEach(function(s){
+    if(document.body.classList.contains("browse")){ s.classList.remove("has-overflow"); return; }
+    if(!s.classList.contains("active")) return;
+    var body = s.querySelector(".slide-body"); if(!body) return;
+    var card = s.querySelector(".slide-card"); if(!card) return;
+    var over = card.scrollHeight > card.clientHeight + 4;
+    s.classList.toggle("has-overflow", over);
+  });
+}
+
+function show(i, push){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  var browse = document.body.classList.contains("browse");
+  slides.forEach(function(s,j){ s.classList.toggle("active", browse || j===cur); });
+  counter.textContent = (cur+1) + " / " + slides.length;
+  titleBar.textContent = slides[cur].getAttribute("data-title")||"";
+  bar.style.width = ((cur+1)/slides.length*100) + "%";
+  prevBtn.disabled = cur===0; nextBtn.disabled = cur===slides.length-1;
+  var card = slides[cur].querySelector(".slide-card"); if(card) card.scrollTop = 0;
+  if(push !== false){ try{ history.replaceState(null,"","#"+slides[cur].id); }catch(e){} }
+  requestAnimationFrame(checkOverflow);
+  setTimeout(checkOverflow, 120);
+}
+function next(){ if(cur < slides.length-1) show(cur+1); }
+function prev(){ if(cur > 0) show(cur-1); }
+nextBtn.addEventListener("click", next);
+prevBtn.addEventListener("click", prev);
+
+document.addEventListener("keydown", function(e){
+  if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
+  if(document.body.classList.contains("browse")) return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); next(); }
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); prev(); }
+  else if(e.key==="Home"){ e.preventDefault(); show(0); }
+  else if(e.key==="End"){ e.preventDefault(); show(slides.length-1); }
+  else if(e.key==="o"||e.key==="O"){ toggleOverlay(ovOverlay); }
+  else if(e.key==="Escape"){ toggleOverlay(ovOverlay); }
+});
+window.addEventListener("resize", checkOverflow);
+
+/* overlays */
+var ovOverlay = document.getElementById("ovOverlay"), menuOverlay = document.getElementById("menuOverlay");
+function toggleOverlay(el){ el.classList.toggle("open"); }
+function closeOverlays(){ ovOverlay.classList.remove("open"); menuOverlay.classList.remove("open"); }
+document.getElementById("ovBtn").addEventListener("click", function(){ toggleOverlay(ovOverlay); });
+document.getElementById("menuBtn").addEventListener("click", function(){ toggleOverlay(menuOverlay); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){ b.addEventListener("click", closeOverlays); });
+[ovOverlay, menuOverlay].forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) closeOverlays(); }); });
+
+/* menu + overview build */
+var menuList = document.getElementById("menuList"), ovGrid = document.getElementById("ovGrid");
+var seen = {};
+slides.forEach(function(s,i){
+  var sec = s.getAttribute("data-section")||"";
+  if(!seen[sec]){ seen[sec]=i; var mb=document.createElement("button"); mb.textContent = sec ? (sec + "  —  starts at screen " + (i+1)) : ((s.getAttribute("data-title")||"") + "  —  screen " + (i+1)); mb.addEventListener("click", function(){ closeOverlays(); show(i); }); menuList.appendChild(mb); }
+  var card=document.createElement("button"); card.className="ovcard"+(i===cur?" cur":"");
+  card.innerHTML = "<b>"+(i+1)+". "+(s.getAttribute("data-title")||"")+"</b>";
+  card.addEventListener("click", function(){ closeOverlays(); show(i); });
+  ovGrid.appendChild(card);
+});
+
+/* browse mode */
+var modeBtn = document.getElementById("modeBtn");
+modeBtn.addEventListener("click", function(){
+  var browse = document.body.classList.toggle("browse");
+  document.body.classList.toggle("lecture", !browse);
+  modeBtn.setAttribute("aria-pressed", browse ? "true":"false");
+  modeBtn.textContent = browse ? "Lecture" : "Browse";
+  show(cur, false);
+  if(!browse){ window.scrollTo(0,0); }
+});
+
+/* fullscreen */
+document.getElementById("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", function(){ setTimeout(checkOverflow,150); });
+
+/* ---------- Grading breakdown ---------- */
+var grades = [
+ "<h3>Sprint 1 — 15% · Due Sun Jan 17, 2027</h3><p><b>Product Definition and Rapid Prototype.</b> Team Charter, roles and project proposal (Day 7 of Week 1); product definition with goal, epics, prioritized stories, MVP scope and riskiest assumption; a rapid Figma prototype that tests the most important assumption.</p>",
+ "<h3>Sprint 2 — 20% · Due Sun Jan 31, 2027</h3><p><b>Functional Alpha.</b> The collaboration workflow presented in Week 3, an architecture summary, and one functional vertical slice — one complete user flow through interface, server and database — deployed live, with reviewed pull requests supporting it.</p>",
+ "<h3>Sprint 3 — 30% · Due Sun Feb 21, 2027</h3><p><b>Validated Beta</b> — the Sprint 3 deliverable. Beta quality system, integration-risk report, the integrated Beta build, beta release notes and a stakeholder review. Usability testing: five users minimum, a session record for each; accessibility checks separate. Individual Journal 1 is due Thu Feb 4, 2027 (Thursday of Week 5), inside this sprint.</p>",
+ "<h3>Sprint 4 — 25% · Due Sun Mar 7, 2027</h3><p><b>Deployable MVP and Documentation Package.</b> Release-candidate plan, the MVP live at a stable address, Process Book (PDF pp. 27–28) and vision video, and the completed Retrospective &amp; Attribution record (Template G), due with this package on Sun Mar 7. Week 10 is the final presentation, with Journal 2 due Thu Mar 11, 2027, the last day of Week 10.</p>",
+ "<h3>Journals — 10% · Journal 1 due Thu Feb 4, 2027 · Journal 2 due Thu Mar 11, 2027</h3><p><b>Your own record of the quarter.</b> Journal 1 due Thu Feb 4, 2027 (Thursday of Week 5; entries to date); Journal 2 due Thu Mar 11, 2027, the last day of Week 10 (the full quarter, plus the final reflection — see the PDF guide). Three to four dated entries a week: your role and contributions, problems solved, reflections — with images whenever possible, each one captioned.</p>"
+];
+var gDet = document.getElementById("gradeDetail");
+if(gDet){
+  gDet.innerHTML = grades[0];
+  Array.prototype.forEach.call(document.querySelectorAll(".gseg"), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".gseg"), function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      gDet.innerHTML = grades[parseInt(b.getAttribute("data-grade"),10)];
+      checkOverflow();
+    });
+  });
+}
+
+/* ---------- Week explorer ---------- */
+var weeks = [
+ {w:"Week 1", d:"Tue Jan 5 · Thu Jan 7", t:"Working as a team", f:"Charter, roles, proposal", s:"Sprint 1", g:"Sprint 1 due: Sun Jan 17 — 15%"},
+ {w:"Week 2", d:"Tue Jan 12 · Thu Jan 14", t:"Turning Evidence into a Testable Product", f:"Product definition, rapid prototype", s:"Sprint 1", g:"Sprint 1 due: Sun Jan 17 — 15%"},
+ {w:"Week 3", d:"Tue Jan 19 · Thu Jan 21", t:"Setting Up the Collaboration Workflow", f:"Platforms, workflow, fallbacks; path confirmed; Firebase budget alert set (Path A)", s:"Sprint 2", g:"Sprint 2 due: Sun Jan 31 — 20%"},
+ {w:"Week 4", d:"Tue Jan 26 · Thu Jan 28", t:"Proving the Product with a Functional Alpha", f:"Architecture, vertical slice, alpha; defect triage begins", s:"Sprint 2", g:"Sprint 2 due: Sun Jan 31 — 20%"},
+ {w:"Week 5", d:"Tue Feb 2 · Thu Feb 4", t:"Designing the Product Quality System", f:"Quality system, testing, accessibility review begins; Journal 1 due Thu Feb 4, 2027 (individual, Thursday of Week 5)", s:"Sprint 3", g:"Sprint 3 due: Sun Feb 21 — 30%"},
+ {w:"Week 6", d:"Tue Feb 9 · Thu Feb 11", t:"Integrating, Diagnosing, and Prioritizing the Beta", f:"Integration, triage, prioritization; mid-sprint integration period", s:"Sprint 3", g:"Sprint 3 due: Sun Feb 21 — 30%"},
+ {w:"Week 7", d:"Tue Feb 16 · Thu Feb 18", t:"Defending the Beta with Evidence", f:"Beta review; release notes and stakeholder review", s:"Sprint 3", g:"Sprint 3 due: Sun Feb 21 — 30%"},
+ {w:"Week 8", d:"Tue Feb 23 · Thu Feb 25", t:"Converting the Beta into a Release Candidate", f:"Feature list fixed, release-candidate plan, Process Book (PDF pp. 27–28), vision video", s:"Sprint 4", g:"Sprint 4 due: Sun Mar 7 — 25%"},
+ {w:"Week 9", d:"Tue Mar 2 · Thu Mar 4", t:"Shipping the Product and the Story", f:"Release testing, presentation rehearsal, technical handoff; Template G due with the Sprint 4 package Sun Mar 7", s:"Sprint 4", g:"Sprint 4 due: Sun Mar 7 — 25%"},
+ {w:"Week 10", d:"Tue Mar 9 · Thu Mar 11", t:"Defending, Reflecting, and Transferring the Work", f:"Final presentation (Tue Mar 9 and Thu Mar 11 classes); Journal 2 due Thu Mar 11, 2027 (individual, last day of Week 10)", s:"Sprint 4", g:"Journal 2 due: Thu Mar 11, 2027"}
+];
+var wBtns = document.getElementById("weekBtns"), wDet = document.getElementById("weekDetail");
+if(wBtns){
+  function renderWeek(i){
+    var W = weeks[i];
+    wDet.innerHTML = "<h3>"+W.w+" · "+W.d+" — "+W.t+"</h3><p><b>Focus:</b> "+W.f+"</p><p><b>Sprint:</b> "+W.s+" &nbsp;·&nbsp; <b>Due:</b> "+W.g+"</p>";
+  }
+  weeks.forEach(function(W,i){
+    var b=document.createElement("button"); b.className="wkbtn"; b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.innerHTML = W.w + "<small>"+W.d+"</small>";
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(wBtns.children, function(c){ c.classList.remove("sel"); c.setAttribute("aria-pressed","false"); });
+      b.classList.add("sel"); b.setAttribute("aria-pressed","true"); renderWeek(i); checkOverflow();
+    });
+    if(i===0) b.classList.add("sel");
+    wBtns.appendChild(b);
+  });
+  renderWeek(0);
+}
+
+/* ---------- Path chooser ---------- */
+var paths = {
+ a: "<div class='detailbox'><h3><b>Path A</b> — Antigravity to Firebase</h3><p><b>Build:</b> locally in Antigravity, from an approved Implementation Plan, in Git worktrees.</p><p><b>Host, data, sign-in:</b> Firebase App Hosting on Blaze by default, or Hosting plus Cloud Run, with Firestore.</p><p><b>Claude's role:</b> used as part of the Antigravity workflow — select Claude from the model picker alongside Gemini.</p><p><b>Pros:</b> professional local Git workflow; code and a repository you own; model choice (Claude and Gemini) for cross-model validation; Figma MCP; plan and /browser artifacts; deploy anywhere; no hosting subscription — Firebase is pay-as-you-go, near-zero at class scale.</p><p><b>Cons:</b> local install and setup; no built-in hosting — a Firebase Blaze project, billing and a budget alert are needed for full-stack; more separate tools to manage (Figma, Antigravity, GitHub, team board, Firebase); quota limits can interrupt agent work.</p></div>",
+ b: "<div class='detailbox'><h3><b>Path B</b> — Replit</h3><p><b>Build:</b> in the browser with Replit Agent — nothing to install.</p><p><b>Host, data, sign-in:</b> Replit's built-in hosting, database and authentication.</p><p><b>Claude's role:</b> Claude Code helps on the GitHub-synced codebase (planning, review, debugging, refactoring, criteria checks); Replit remains runtime and host.</p><p><b>Pros:</b> zero-install browser workspace; built-in hosting, database and authentication — a live URL with the least setup; faster first demo; collaboration in one place; Claude Code helps with planning, review, debugging and refactoring on the synced codebase.</p><p><b>Cons:</b> less transferable local workflow; subscription plus Agent credits (effort-based, harder to predict); Claude Code is a second tool to manage; GitHub sync must be done deliberately, or the evidence record becomes incomplete; hosting lasts only while the subscription does — cancel and apps may go offline, custom domains are removed, and free Starter keeps one app for 30 days; code exports via GitHub, but Replit Authentication and the database need migration (moving to another system without losing data) to host elsewhere.</p></div>"
+};
+var pDet = document.getElementById("pathDetail");
+if(pDet){
+  pDet.innerHTML = paths.a;
+  Array.prototype.forEach.call(document.querySelectorAll(".path-btn"), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".path-btn"), function(x){ x.setAttribute("aria-pressed","false"); x.classList.remove("sel"); });
+      b.setAttribute("aria-pressed","true"); b.classList.add("sel");
+      pDet.innerHTML = paths[b.getAttribute("data-path")];
+      checkOverflow();
+    });
+  });
+  document.querySelector(".path-btn").classList.add("sel");
+}
+
+/* ---------- Portfolio checklist ---------- */
+var pfItems = [
+ "Problem — the problem the product solves, and for whom",
+ "My role — what you were responsible for, in the shared work",
+ "Research — the evidence supporting the decisions: interviews, tests, findings",
+ "Design system — components, tokens, and the states you designed",
+ "Build — what you built, with the pull requests that show it",
+ "Testing evidence — criteria results, triage outcomes, usability findings",
+ "Outcome — what was released, at the live address, and what it achieved",
+ "Reflection — what you learned and what you would do differently"
+];
+var pfList = document.getElementById("pfList"), pfFill = document.getElementById("pfFill"), pfCount = document.getElementById("pfCount");
+if(pfList){
+  pfItems.forEach(function(t){
+    var row=document.createElement("label"); row.className="checkline";
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.className="pf-cb";
+    var span=document.createElement("span"); span.textContent=t;
+    row.appendChild(cb); row.appendChild(span); pfList.appendChild(row);
+  });
+  pfList.addEventListener("change", function(){
+    var boxes = pfList.querySelectorAll(".pf-cb"), done = 0;
+    Array.prototype.forEach.call(boxes, function(b){ if(b.checked) done++; });
+    pfFill.style.width = (done/boxes.length*100) + "%";
+    pfCount.textContent = done + " of " + boxes.length + " parts complete" + (done===boxes.length ? " — the case study is complete." : "");
+  });
+}
+
+/* ---------- Sample entry reveal ---------- */
+var sampleBtn = document.getElementById("sampleBtn"), sampleBox = document.getElementById("sampleBox");
+if(sampleBtn){
+  sampleBtn.addEventListener("click", function(){
+    var open = sampleBox.style.display !== "none";
+    sampleBox.style.display = open ? "none" : "block";
+    sampleBtn.setAttribute("aria-expanded", open ? "false" : "true");
+    sampleBtn.textContent = open ? "Show the sample entry" : "Hide the sample entry";
+    checkOverflow();
+  });
+}
+
+/* ---------- Journal entry builder ---------- */
+function buildEntry(){
+  var out = document.getElementById("jbOut"); if(!out) return;
+  var d=document.getElementById("jbDate").value, r=document.getElementById("jbRole").value, p=document.getElementById("jbProblem").value, f=document.getElementById("jbReflect").value, im=document.getElementById("jbImage").value;
+  out.textContent = "Date: " + (d||"[date of the entry]") + "\n\nWhat I worked on / my role: " + (r||"[what you worked on, and the role you played in it]") + "\n\nProblem solved (or attempted): " + (p||"[the problem, what you tried, and the outcome]") + "\n\nReflection: " + (f||"[what you learned, and what you would do differently]") + "\n\nImage(s): " + (im||"[an image of the work, with a caption saying what it shows]");
+}
+["jbDate","jbRole","jbProblem","jbReflect","jbImage"].forEach(function(id){
+  var el=document.getElementById(id); if(el){ el.addEventListener("input", buildEntry); }
+});
+buildEntry();
+var jbCopy = document.getElementById("jbCopy");
+if(jbCopy){
+  jbCopy.addEventListener("click", function(){
+    var out = document.getElementById("jbOut"), msg = document.getElementById("jbCopied");
+    function done(){ msg.textContent = "Copied — paste it into your journal."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(out.textContent).then(done, function(){ msg.textContent = "Copy failed — select the entry text and copy it manually."; }); }
+    else{ msg.textContent = "Select the entry text and copy it manually."; }
+  });
+}
+
+/* ---------- Quick Review quizzes ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function(q){
+  var fb = q.querySelector(".feedback");
+  Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(opt){
+    opt.addEventListener("click", function(){
+      var correct = opt.getAttribute("data-correct")==="true";
+      Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(o){ o.classList.remove("correct","wrong"); });
+      opt.classList.add(correct ? "correct" : "wrong");
+      if(!correct){
+        Array.prototype.forEach.call(q.querySelectorAll(".qopt"), function(o){ if(o.getAttribute("data-correct")==="true") o.classList.add("correct"); });
+      }
+      if(fb) fb.classList.add("show");
+      checkOverflow();
+    });
+  });
+});
+
+/* ---------- Glossary search ---------- */
+var glossSearch = document.getElementById("glossSearch"), glossTable = document.getElementById("glossTable"), glossCount = document.getElementById("glossCount"), glossNone = document.getElementById("glossNone");
+if(glossSearch && glossTable){
+  var glossRows = Array.prototype.slice.call(glossTable.querySelectorAll("tr")).slice(1);
+  function glossFilter(){
+    var q = glossSearch.value.trim().toLowerCase(), shown = 0;
+    glossRows.forEach(function(r){
+      var hit = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+      r.style.display = hit ? "" : "none";
+      if(hit) shown++;
+    });
+    glossCount.textContent = q ? (shown + " of " + glossRows.length + " terms match \u201C" + glossSearch.value.trim() + "\u201D") : (glossRows.length + " terms");
+    if(glossNone) glossNone.style.display = shown === 0 ? "block" : "none";
+    checkOverflow();
+  }
+  glossSearch.addEventListener("input", glossFilter);
+  glossFilter();
+}
+
+/* ---------- Jump to glossary from Course Overview ---------- */
+var toGlossary = document.getElementById("toGlossary");
+if(toGlossary){
+  toGlossary.addEventListener("click", function(e){
+    e.preventDefault();
+    var idx = -1;
+    slides.forEach(function(s,i){ if(s.getAttribute("data-title")==="Glossary") idx = i; });
+    if(idx < 0) return;
+    if(document.body.classList.contains("browse")){
+      try{ history.replaceState(null,"","#"+slides[idx].id); }catch(err){}
+      var el = document.getElementById(slides[idx].id);
+      if(el) el.scrollIntoView();
+    } else {
+      show(idx);
+    }
+  });
+}
+
+/* ---------- Quick-access jumps (Contents screen) ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("[data-jump]"), function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var title = a.getAttribute("data-jump"), idx = -1;
+    slides.forEach(function(s,i){ if(s.getAttribute("data-title")===title) idx = i; });
+    if(idx < 0) return;
+    if(document.body.classList.contains("browse")){
+      try{ history.replaceState(null,"","#"+slides[idx].id); }catch(err){}
+      var el = document.getElementById(slides[idx].id);
+      if(el) el.scrollIntoView();
+    } else {
+      show(idx);
+    }
+  });
+});
+
+/* ---------- Deep link: open at the hashed screen ---------- */
+var startIdx = 0;
+if(location.hash){
+  var target = document.getElementById(location.hash.slice(1));
+  if(target){ var idx = slides.indexOf(target); if(idx >= 0) startIdx = idx; }
+}
+show(startIdx, false);
+if(location.hash){ try{ history.replaceState(null,"","#"+slides[startIdx].id); }catch(e){} }
+})();
+</script>
+</body>
+</html>

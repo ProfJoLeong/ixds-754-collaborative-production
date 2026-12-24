@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>IXDS 754 Vibe Coding and Full-Stack Applications — Lecture Deck</title>
+<style>
+:root{
+  --navy:#0f2a44; --navy2:#163a5c; --teal:#0e7c7b; --teal-dark:#0a5e5d; --mustard:#e3b505;
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef3f6; --ink:#17242f; --muted:#52606d; --line:#d3dde3;
+  --topbar-h:52px; --botbar-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1620; --surface:#15222f; --surface2:#1b2c3d; --ink:#e9eff3; --muted:#a9bcc9; --line:#2c4256; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+button{font:inherit;min-height:40px;cursor:pointer}
+a{color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ a{color:#5ec8c7} }
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--surface2);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;z-index:60}
+.topbar .brand{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand span{color:var(--mustard)}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+.tbtn[aria-pressed="true"]{background:var(--mustard);color:#14202b;border-color:var(--mustard);font-weight:700}
+.topbar .spacer{flex:1}
+#progressWrap{position:fixed;top:var(--topbar-h);left:0;right:0;height:5px;background:var(--line);z-index:59}
+#progressBar{height:100%;background:var(--teal);width:0%;transition:width .25s ease}
+/* ---------- Bottom bar ---------- */
+.botbar{position:fixed;left:0;right:0;bottom:0;min-height:var(--botbar-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:60}
+.nbtn{background:var(--teal);border:none;color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;min-height:42px}
+.nbtn:disabled{opacity:.4;cursor:default}
+.nbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4);font-weight:600}
+#counter{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+#slideTitleBar{flex:1;text-align:center;font-size:.85rem;color:#cfe0ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- Deck / slides ---------- */
+#deck{padding-top:calc(var(--topbar-h) + 5px);padding-bottom:calc(var(--botbar-h) + 14px)}
+.slide{display:none;max-width:1180px;margin:0 auto;padding:10px 14px 6px}
+.slide.active{display:block}
+.slide-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(15,42,68,.08);display:flex;flex-direction:column;overflow:hidden}
+body.lecture .slide-card{height:calc(100dvh - var(--topbar-h) - var(--botbar-h) - 34px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent}
+body.lecture .slide-card>*{flex:none}
+body.browse .slide{display:block;margin-bottom:22px}
+body.browse .slide-card{height:auto}
+.slide h2{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.2;margin:18px 22px 8px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h2{color:#fff} }
+.slide h3{font-size:1.02rem;margin:14px 0 6px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .slide h3{color:#dbe7ee} }
+.lede{margin:0 22px 10px;color:var(--muted);font-size:1.02rem;max-width:62ch}
+.slide-body{padding:2px 22px 22px;position:relative}
+.slide.has-overflow .slide-body{padding-bottom:48px}
+body.lecture .slide.has-overflow .slide-card{scrollbar-width:auto;scrollbar-color:var(--teal) var(--surface2)}
+.slide-card::-webkit-scrollbar{width:0}
+.slide.has-overflow .slide-card::-webkit-scrollbar{width:12px}
+.slide.has-overflow .slide-card::-webkit-scrollbar-track{background:var(--surface2);border-radius:6px}
+.slide.has-overflow .slide-card::-webkit-scrollbar-thumb{background:var(--teal);border-radius:6px;border:2px solid var(--surface2)}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.3em}
+li{margin-bottom:4px}
+.small{font-size:.88rem;color:var(--muted)}
+.callout{border-left:5px solid var(--mustard);background:#fdf6d8;color:#3d3405;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:.95rem}
+@media (prefers-color-scheme: dark){ .callout{background:#2e2a10;color:#f2e6ae} }
+.callout.teal{border-left-color:var(--teal);background:var(--surface2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){
+  .grid2,.grid3,.grid6{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+}
+.panel{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h3{margin-top:0}
+.panel p:last-child,.panel ul:last-child{margin-bottom:0}
+.chiprow{margin:12px 0 0}
+.chip{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.85rem;margin:2px 2px 2px 0}
+.panel .chip-label{font-weight:700;font-size:.9rem;margin:12px 0 4px;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .panel .chip-label{color:#dbe7ee} }
+.panel .chiprow{margin:0 0 10px}
+/* cover */
+.cover-hero{background:var(--navy);color:#fff;padding:34px 26px 26px}
+.cover-hero h1{color:#fff;margin:0 0 10px;font-size:clamp(1.9rem,5vw,3rem);line-height:1.15}
+.cover-hero p{color:#cfe0ea;max-width:64ch;font-size:1.05rem}
+.cover-hero p:last-child{margin-bottom:0}
+.covergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){ .covergrid{grid-template-columns:1fr 1fr} }
+.coverbox{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.coverbox h3{margin:0 0 4px;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){ .coverbox h3{color:#5ec8c7} }
+.coverbox p{margin:0;font-size:.92rem;color:var(--muted)}
+.returnlink{margin:16px 0 10px;font-weight:600}
+.returnlink a{display:inline-block;padding:6px 2px;min-height:32px}
+/* sequence steps */
+.journey{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.jstep{flex:1 1 120px;border:2px solid var(--line);border-radius:10px;padding:12px 10px;background:var(--surface);text-align:center;font-weight:700;font-size:.95rem}
+.jstep small{display:block;font-weight:400;color:var(--muted);margin-top:5px;font-size:.85rem;line-height:1.45}
+.jarrow{align-self:center;color:var(--teal-dark);font-weight:700;font-size:1.1rem;flex:none}
+@media (prefers-color-scheme: dark){ .jarrow{color:#5ec8c7} }
+@media (max-width:760px){ .journey{flex-direction:column} .jarrow{transform:rotate(90deg)} }
+/* layer diagram (screen 4) */
+.layerframe{border:2px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.frame-label{font-weight:700;color:var(--navy);margin:0 0 12px;font-size:.95rem}
+@media (prefers-color-scheme: dark){ .frame-label{color:#dbe7ee} }
+.layerrow{display:flex;gap:10px;align-items:stretch}
+.layerbands{flex:1;display:grid;gap:10px}
+.layerband{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.layerband h3{margin:0 0 3px}
+.layerband p{margin:0;color:var(--muted);font-size:.95rem}
+.layerarrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--teal-dark);font-weight:700;font-size:.82rem;flex:none;width:34px}
+@media (prefers-color-scheme: dark){ .layerarrow{color:#5ec8c7} }
+.layerarrow .glyph{font-size:1.5rem;line-height:1}
+.layerarrow .word{writing-mode:vertical-rl;letter-spacing:.04em}
+/* table (screen 10) */
+.tablewrap{overflow-x:auto;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-size:.85rem}
+th.rowlabel{background:var(--surface2);color:var(--navy);font-size:.9rem;white-space:nowrap}
+@media (prefers-color-scheme: dark){ th.rowlabel{color:#dbe7ee} }
+tr:nth-child(even) td{background:var(--surface2)}
+/* summary + links (screen 19) */
+.summarylist{margin:0;padding-left:1.3em}
+.summarylist li{margin-bottom:7px}
+.summarylist li:last-child{margin-bottom:0}
+.linklist{list-style:none;margin:0 0 6px;padding:0}
+.linklist li{margin:0;border-bottom:1px solid var(--line)}
+.linklist a{display:block;padding:10px 2px;min-height:40px;font-weight:600}
+/* menu + overview overlays */
+.overlay{position:fixed;inset:0;background:rgba(8,19,31,.72);z-index:80;display:none;overflow-y:auto;padding:70px 14px 30px}
+.overlay.open{display:block}
+.sheet{max-width:900px;margin:0 auto;background:var(--surface);border-radius:14px;padding:20px 22px}
+.sheet h2{margin-top:0;color:var(--navy)}
+@media (prefers-color-scheme: dark){ .sheet h2{color:#fff} }
+.menu-list{display:grid;gap:6px}
+.menu-list button{text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;color:var(--ink)}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ovcard{background:var(--surface2);border:2px solid var(--line);border-radius:10px;padding:12px;text-align:left;color:var(--ink)}
+.ovcard.cur{border-color:var(--mustard)}
+.ovcard b{display:block;font-size:.95rem}
+.closebtn{float:right;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+@media (max-width:560px){
+  .topbar .brand{display:none}
+  .tbtn{padding:6px 7px;font-size:.78rem}
+  #slideTitleBar{display:none}
+  .slide{padding:8px 8px 4px}
+  .slide-body{padding:2px 14px 18px}
+  .slide h2,.lede{margin-left:14px;margin-right:14px}
+  .cover-hero{padding:26px 18px 20px}
+  .grid4,.covergrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body class="lecture">
+<header class="topbar">
+  <button class="tbtn" id="menuBtn" aria-haspopup="dialog">☰ Sections</button>
+  <div class="brand">IXDS 754 · Vibe Coding <span>Overview</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="modeBtn" aria-pressed="false" title="Toggle browse mode (scroll all screens)">Browse</button>
+  <button class="tbtn" id="ovBtn">Overview</button>
+  <button class="tbtn" id="fsBtn">Fullscreen</button>
+</header>
+<div id="progressWrap" aria-hidden="true"><div id="progressBar"></div></div>
+
+<main id="deck">
+
+<!-- 1 COVER -->
+<section class="slide" data-section="1 · Concepts" data-title="Vibe Coding and Full-Stack Applications">
+ <div class="slide-card">
+  <div class="cover-hero">
+    <h1>Vibe Coding and Full-Stack Applications</h1>
+    <p>Describe the application you want. An AI agent writes the code. You check the result and remain responsible for it.</p>
+    <p>Full-stack means every layer together: what the user sees, the server that answers, and the database that stores records.</p>
+  </div>
+  <div class="slide-body" style="padding-top:18px">
+   <div class="covergrid">
+    <div class="coverbox"><h3>Concepts</h3><p>What vibe coding is and how the work proceeds</p></div>
+    <div class="coverbox"><h3>Layers</h3><p>Frontend, backend, data, sign-in, hosting</p></div>
+    <div class="coverbox"><h3>Platforms</h3><p>Four platforms compared</p></div>
+    <div class="coverbox"><h3>Method</h3><p>Prompting, Git, verification, security, costs</p></div>
+   </div>
+   <p class="returnlink"><a href="../index.html">Return to the Playbook</a></p>
+   <p class="small">IXDS 754 · Winter 2027 · Compiled December 2026. Platform features change; check the official documentation for current details. Detailed reading: the PDF primers linked on the final screen.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 WHAT VIBE CODING IS -->
+<section class="slide" data-section="1 · Concepts" data-title="What Vibe Coding Is">
+ <div class="slide-card">
+  <h2>What Vibe Coding Is</h2>
+  <p class="lede">Vibe coding: you describe the intended result in plain language, and an AI agent writes and edits the code. An agent is an AI assistant that does multi-step work: it reads project files, edits code, runs commands, and reports what it did.</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>It is</h3>
+     <ul>
+      <li>Stating intent: the user, the task, and the result required.</li>
+      <li>Directing an agent through planned steps.</li>
+      <li>Reviewing evidence: the running app, tests, and the list of code changes.</li>
+     </ul>
+    </div>
+    <div class="panel"><h3>It is not</h3>
+     <ul>
+      <li>Typing code line by line yourself.</li>
+      <li>Autocomplete, which only suggests the next line while you type.</li>
+      <li>Accepting output without checking it.</li>
+     </ul>
+    </div>
+   </div>
+   <div class="callout">The agent writes the code. You remain responsible for whether the application is correct, secure, and usable.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 THE WORKFLOW -->
+<section class="slide" data-section="1 · Concepts" data-title="The Workflow">
+ <div class="slide-card">
+  <h2>The Workflow</h2>
+  <div class="slide-body">
+   <div class="journey">
+    <div class="jstep">Prompt<small>State one step and how it will be checked.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Plan<small>The agent states files, approach, and risks. You approve or correct the plan.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Build<small>The agent edits files and runs commands.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Verify<small>Run the app. Check tests, screenshots, and the code changes.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Deploy<small>Publish the checked build to a live address.</small></div>
+   </div>
+   <div class="callout teal">Then repeat: the check results become the next prompt. One step at a time keeps each change small enough to review and to undo.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 FULL-STACK LAYERS -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Full-Stack Layers">
+ <div class="slide-card">
+  <h2>Full-Stack Layers</h2>
+  <p class="lede">Three layers. Each layer communicates only with the layer next to it, so a fault can usually be traced to one layer.</p>
+  <div class="slide-body">
+   <div class="layerframe">
+    <p class="frame-label">Hosting — the environment the three layers run in. Hosting serves the built files and runs the server code. It is not a fourth layer of application code.</p>
+    <div class="layerrow">
+     <div class="layerarrow" aria-hidden="true"><span class="word">request</span><span class="glyph">↓</span></div>
+     <div class="layerbands">
+      <div class="layerband"><h3>Presentation</h3><p>Pages and components in the browser: what the user sees and uses.</p></div>
+      <div class="layerband"><h3>Application</h3><p>Server code: receives requests, applies the application rules, decides what is allowed.</p></div>
+      <div class="layerband"><h3>Data</h3><p>The database: stores records so they remain after the server restarts.</p></div>
+     </div>
+     <div class="layerarrow" aria-hidden="true"><span class="glyph">↑</span><span class="word">response</span></div>
+    </div>
+   </div>
+   <p class="small">A Save action passes down through the layers as a request; the response returns through the same layers. The browser does not connect to the database directly.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5 FRONTEND -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Frontend">
+ <div class="slide-card">
+  <h2>Frontend</h2>
+  <p class="lede">The frontend is the presentation layer: the part that runs in the browser. Anything sent to the browser can be read by any visitor, so secrets are never stored in frontend code.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3>HTML</h3><p>Structure: headings, text, forms, buttons.</p></div>
+    <div class="panel"><h3>CSS</h3><p>Appearance: layout, colour, type, spacing.</p></div>
+    <div class="panel"><h3>JavaScript</h3><p>Behaviour: responds to input and updates the page.</p></div>
+   </div>
+   <p style="margin-top:14px">A component is a reusable piece of interface — a button, a card, a whole page — defined once and used many times. Frameworks organise the interface into components:</p>
+   <div class="grid4">
+    <div class="panel"><h3>React</h3><p>Components in JavaScript or TypeScript files. Routing and data fetching come from libraries you choose.</p></div>
+    <div class="panel"><h3>Vue</h3><p>One file per component: template, script, and style together.</p></div>
+    <div class="panel"><h3>Svelte</h3><p>Components are converted to direct JavaScript when the app is built.</p></div>
+    <div class="panel"><h3>Angular</h3><p>A complete framework with fixed conventions, written in TypeScript.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 BACKEND AND APIS -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Backend and APIs">
+ <div class="slide-card">
+  <h2>Backend and APIs</h2>
+  <p class="lede">The backend is the server-side code and data. It is private: it holds secrets, checks permissions, and decides what data is returned.</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>API</h3>
+     <p>API means Application Programming Interface: the defined routes (addresses) at which the frontend asks the backend for data or actions.</p>
+     <p>Example route: <code>/api/projects</code></p>
+    </div>
+    <div class="panel"><h3>Request and response</h3>
+     <p>Request: the browser sends a method (GET to read, POST to create), an address, and usually a body of data.</p>
+     <p>Response: the server returns a status code and usually JSON. JSON is a plain-text data format made of names and values, readable by every layer.</p>
+     <p class="chip-label">Response status codes</p>
+     <p class="chiprow">
+      <span class="chip">200 OK</span>
+      <span class="chip">201 Created</span>
+      <span class="chip">400 Invalid data</span>
+      <span class="chip">401 Not signed in</span>
+      <span class="chip">403 Signed in, not allowed</span>
+      <span class="chip">500 Server error</span>
+     </p>
+     <p>Example body: <code>{"title": "Poster", "done": false}</code></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 DATA -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Data">
+ <div class="slide-card">
+  <h2>Data</h2>
+  <p class="lede">The database stores records so they remain after the server restarts, and answers requests from many users at once. Two common forms:</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Relational database</h3>
+     <ul>
+      <li>Data in tables: rows and columns with defined types.</li>
+      <li>Tables are connected by keys, so related records can be combined in one query. A query is a request for records that match stated conditions.</li>
+      <li>Example: PostgreSQL, queried in SQL, the language used to read and write relational data.</li>
+     </ul>
+    </div>
+    <div class="panel"><h3>Document database</h3>
+     <ul>
+      <li>Data in documents: JSON-like records grouped in collections.</li>
+      <li>Each document can hold its own fields, so records in one collection do not need identical structure.</li>
+      <li>Example: Firestore, the database supplied with Firebase.</li>
+     </ul>
+    </div>
+   </div>
+   <div class="callout teal">Choose by the shape of the data and the questions the app must answer. The platform often decides for you: screen 10 shows which database each platform supplies.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 AUTHENTICATION AND AUTHORIZATION -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Authentication and Authorization">
+ <div class="slide-card">
+  <h2>Authentication and Authorization</h2>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Authentication</h3><p>Verifies who the user is. Sign-in creates a session, usually a cookie or token the browser sends with each request so the server can identify the user.</p></div>
+    <div class="panel"><h3>Authorization</h3><p>Decides what that signed-in user may see or change. It is checked on the server and in the database, not only by hiding buttons in the frontend.</p></div>
+   </div>
+   <p style="margin-top:14px">401 means not signed in (authentication). 403 means signed in but not allowed (authorization).</p>
+   <div class="callout">Row-level security (RLS): database policies decide, row by row, which records a signed-in user may read or change — even if the application code has a fault.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 HOSTING AND DEPLOYMENT -->
+<section class="slide" data-section="2 · Full-stack layers" data-title="Hosting and Deployment">
+ <div class="slide-card">
+  <h2>Hosting and Deployment</h2>
+  <p class="lede">Deployment moves a tested build to the host, where it receives a live URL — a public web address anyone can open. A URL is the address of a page or app on the web.</p>
+  <div class="slide-body">
+   <div class="grid2">
+    <div class="panel"><h3>Development</h3>
+     <ul>
+      <li>Where you build and test: your computer, or the platform preview.</li>
+      <li>Test data. Changes are visible only to you and your team.</li>
+      <li>A preview that works does not prove the published app works.</li>
+     </ul>
+    </div>
+    <div class="panel"><h3>Production</h3>
+     <ul>
+      <li>The published app at its live URL, used by real visitors.</li>
+      <li>Real data, kept separate from development data.</li>
+      <li>Editing changes nothing live until you deploy again.</li>
+     </ul>
+    </div>
+   </div>
+   <div class="callout teal">Always verify the live URL after deploying, on desktop and phone widths — not only the preview.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 FOUR PLATFORMS COMPARED -->
+<section class="slide" data-section="3 · Platforms and design" data-title="Four Platforms Compared">
+ <div class="slide-card">
+  <h2>Four Platforms Compared</h2>
+  <p class="lede">Many more platforms exist. These four are the ones covered in this course. Figma is a design tool, not a coding platform, and is covered on the next screen.</p>
+  <div class="slide-body">
+   <div class="tablewrap">
+   <table>
+    <thead>
+     <tr><th></th><th>Antigravity + Firebase</th><th>Replit</th><th>Lovable</th><th>Claude Code</th></tr>
+    </thead>
+    <tbody>
+     <tr>
+      <th class="rowlabel">Where code lives</th>
+      <td>In a project folder on your computer, edited in the Antigravity editor with its agent.</td>
+      <td>In a cloud project on Replit's servers; you work in a browser. Nothing to install.</td>
+      <td>In a Lovable project you open in a browser; the app is React and TypeScript.</td>
+      <td>In your own project folder, in whatever structure the project already uses. It imposes no structure.</td>
+     </tr>
+     <tr>
+      <th class="rowlabel">Hosting</th>
+      <td>Firebase supplies hosting, sign-in, database, and storage. Antigravity itself does not host the app.</td>
+      <td>Included: publishing creates the live address from the same project.</td>
+      <td>Included with the project: a hosted app with database.</td>
+      <td>Not supplied. You arrange hosting yourself.</td>
+     </tr>
+     <tr>
+      <th class="rowlabel">Database</th>
+      <td>Firestore (documents and collections), protected by Firestore security rules.</td>
+      <td>Built-in PostgreSQL (relational), with separate development and production databases.</td>
+      <td>PostgreSQL through Supabase, with SQL migration files and row-level security.</td>
+      <td>Not supplied. The project uses the database it already has, or one you add.</td>
+     </tr>
+     <tr>
+      <th class="rowlabel">Best fit</th>
+      <td>Students who want an editor and agent on their own computer, with Firebase as the backend.</td>
+      <td>Fastest route from a prompt to a hosted, shareable app, with building, data, and publishing in one project.</td>
+      <td>Building a full-stack web app from prompts and a Figma design in the browser.</td>
+      <td>Working in an existing codebase: explaining, reviewing, fixing one defect at a time, and preparing pull requests.</td>
+     </tr>
+    </tbody>
+   </table>
+   </div>
+   <p class="small">Compiled December 2026. Features change; check the official documentation of each platform for current details.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 11 FIGMA FIRST -->
+<section class="slide" data-section="3 · Platforms and design" data-title="Figma First">
+ <div class="slide-card">
+  <h2>Figma First</h2>
+  <p class="lede">Start from the design. The Figma file is the specification for the build, but an agent can use only the information it can read.</p>
+  <div class="slide-body">
+   <div class="grid4">
+    <div class="panel"><h3>Named frames</h3><p>One frame per screen, named for what it is: Home, Login, Dashboard.</p></div>
+    <div class="panel"><h3>Components</h3><p>Reusable components and variants, not copied layers, so one button is the same button everywhere.</p></div>
+    <div class="panel"><h3>Tokens</h3><p>Design tokens are named values for colour, type, and spacing. The build uses the token values exactly.</p></div>
+    <div class="panel"><h3>States</h3><p>Design loading, empty, error, and success states, not only the success state. Add notes for behaviour the design does not show: what happens on click, who may see the screen.</p></div>
+   </div>
+   <div class="callout">A screenshot gives the agent the least information: it shows appearance, but not components, tokens, spacing values, or states. Supply the design data itself where the platform offers a way to read it.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 PROMPTING WITH SPECIFICATIONS -->
+<section class="slide" data-section="4 · Working method" data-title="Prompting with Specifications">
+ <div class="slide-card">
+  <h2>Prompting with Specifications</h2>
+  <p class="lede">A prompt is the instruction you give the agent. Write it as a specification: a missing part requires the agent to guess.</p>
+  <div class="slide-body">
+   <div class="grid4">
+    <div class="panel"><h3>Context</h3><p>What the app is, who uses it, which files and frames to use.</p></div>
+    <div class="panel"><h3>Constraints</h3><p>What must not change: existing screens, data, behaviour, libraries.</p></div>
+    <div class="panel"><h3>Acceptance criteria</h3><p>The conditions that must hold for the step to count as done, stated so they can be checked. Example: "An empty title is rejected with a message."</p></div>
+    <div class="panel"><h3>Small steps</h3><p>One step, one check. A prompt asking for five features can produce five separate errors, with no single change to undo.</p></div>
+   </div>
+   <div class="grid2" style="margin-top:12px">
+    <div class="panel"><h3>Too vague</h3><p>"Build my app from this Figma link." The agent guesses the data, the roles, and the states.</p></div>
+    <div class="panel"><h3>Specific</h3><p>"Build the Dashboard frame. Use the Figma tokens exactly. Students see only their own team's work. Show a screenshot beside the frame when done."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 CONTEXT FILES AND SKILLS -->
+<section class="slide" data-section="4 · Working method" data-title="Context Files and Skills">
+ <div class="slide-card">
+  <h2>Context Files and Skills</h2>
+  <p class="lede">A prompt applies to one conversation. Context files are instruction files stored in the project; the agent reads them in later conversations, and teammates who copy the project receive the same files.</p>
+  <div class="slide-body">
+   <div class="grid3">
+    <div class="panel"><h3><code>CLAUDE.md</code></h3><p>Project instructions Claude Code reads at the start of every session: how to run the app, conventions, hard rules.</p></div>
+    <div class="panel"><h3><code>AGENTS.md</code></h3><p>The same purpose in an open format read by several agents, including Antigravity.</p></div>
+    <div class="panel"><h3><code>SKILL.md</code></h3><p>One repeatable procedure, stored in a skill folder and loaded only when a task matches its description.</p></div>
+   </div>
+   <div class="callout teal">Rules needed in every session go in the context file. A procedure needed only sometimes becomes a skill. Replit uses <code>replit.md</code> for the same purpose as the context file.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 GIT IN THE AGENT WORKFLOW -->
+<section class="slide" data-section="4 · Working method" data-title="Git in the Agent Workflow">
+ <div class="slide-card">
+  <h2>Git in the Agent Workflow</h2>
+  <p class="lede">Git is the version-control system: it records each saved version of the project so any version can be restored or compared. GitHub hosts a shared copy of the repository — the project folder tracked by Git.</p>
+  <div class="slide-body">
+   <div class="journey">
+    <div class="jstep">Branch<small>A separate line of work for one task, so the main version stays usable.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Review the diff<small>The diff is the list of changed lines. Read it before accepting the agent's work.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Commit<small>Save one small, complete, checked step with a message naming it.</small></div>
+    <span class="jarrow" aria-hidden="true">→</span>
+    <div class="jstep">Pull request<small>Propose merging the branch into the main version, with the diff and check results, for a person to review.</small></div>
+   </div>
+   <div class="callout">Commit after each checked step. A fault found later can then be undone by returning to the last version that passed its checks. Never merge agent work nobody has read.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 VERIFICATION -->
+<section class="slide" data-section="4 · Working method" data-title="Verification">
+ <div class="slide-card">
+  <h2>Verification</h2>
+  <p class="lede">Verification means checking the result yourself and keeping the evidence: a test run, a screenshot, a diff.</p>
+  <div class="slide-body">
+   <div class="grid4">
+    <div class="panel"><h3>Run it</h3><p>Open the app and use the controls. Test the deployed live URL, not only the preview.</p></div>
+    <div class="panel"><h3>Unhappy paths</h3><p>Test what goes wrong: empty lists, invalid input, failed sign-in, no connection. Design and check the empty and error states, not only success.</p></div>
+    <div class="panel"><h3>Second user</h3><p>Sign in as a second test user and confirm they cannot see or change the first user's records. Use test accounts and sample data, never real personal data.</p></div>
+    <div class="panel"><h3>Accessibility</h3><p>Complete the main task by keyboard only. Check visible focus, labelled controls, and text contrast at phone and desktop widths.</p></div>
+   </div>
+   <div class="callout">"Fixed" is a claim, not a result. If the agent reports done without showing a check, ask for the evidence and run the check yourself.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 16 SECURITY AND SECRETS -->
+<section class="slide" data-section="4 · Working method" data-title="Security and Secrets">
+ <div class="slide-card">
+  <h2>Security and Secrets</h2>
+  <p class="lede">A secret is a credential that grants access: an API key, a password, a database connection value.</p>
+  <div class="slide-body">
+   <div class="grid4">
+    <div class="panel"><h3>Never commit keys</h3><p>Store secrets in environment variables or the platform Secrets panel, never in code, prompts, or screenshots. List secret files in <code>.gitignore</code> so Git does not record them.</p></div>
+    <div class="panel"><h3>Exposed means replaced</h3><p>If a key reaches a commit, prompt, or log, issue a new key and revoke the old one. Deleting the line does not undo the exposure.</p></div>
+    <div class="panel"><h3>Rules and permissions</h3><p>Enforce who may read or change data in server code and database rules (screen 8), and give the agent the least access the task requires.</p></div>
+    <div class="panel"><h3>AI security review</h3><p>Ask the agent to review the change for security problems before merging — for example with a <code>/security-review</code> command where the platform provides one. Read the findings; the review does not replace your own check.</p></div>
+   </div>
+   <div class="callout teal">Anything sent to the browser can be read by any visitor. A key that grants real access belongs on the server only.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 17 COSTS AND LIMITS -->
+<section class="slide" data-section="5 · Costs, choice, summary" data-title="Costs and Limits">
+ <div class="slide-card">
+  <h2>Costs and Limits</h2>
+  <p class="lede">A subscription is required for the chosen platform. No prices are given here: plans and prices change, so check the official documentation before deciding.</p>
+  <div class="slide-body">
+   <div class="grid4">
+    <div class="panel"><h3>Credits and quotas</h3><p>Agent work is limited by credits or a quota: an allowance of agent work in a period. A long task uses more than a small edit, and building and running the app can draw on the same allowance.</p></div>
+    <div class="panel"><h3>Lock-in and export</h3><p>Lock-in means moving to another platform requires rebuilding parts of the app. Before depending on a platform, check that code and data can be exported, and test the export. Secrets and deployment settings are usually not included and must be recreated.</p></div>
+    <div class="panel"><h3>Code you cannot explain</h3><p>If you cannot explain what the generated code does, you cannot check it, repair it, or defend it. Ask the agent to explain each part, and keep steps small enough to follow.</p></div>
+    <div class="panel"><h3>Limits change</h3><p>Features, quotas, and terms change. This screen was compiled in December 2026; check the official documentation for current details.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 18 CHOOSING A PLATFORM -->
+<section class="slide" data-section="5 · Costs, choice, summary" data-title="Choosing a Platform">
+ <div class="slide-card">
+  <h2>Choosing a Platform</h2>
+  <p class="lede">Choose on criteria, not on first impressions. The four platforms differ mainly in where the code lives and what is supplied for you (screen 10).</p>
+  <div class="slide-body">
+   <div class="grid6">
+    <div class="panel"><h3>Where code lives</h3><p>On your computer, or in a cloud project you open in a browser?</p></div>
+    <div class="panel"><h3>Supplied or arranged</h3><p>Are hosting, database, and sign-in included, or do you supply them?</p></div>
+    <div class="panel"><h3>Export</h3><p>Can code and data be taken out and run elsewhere? Test it.</p></div>
+    <div class="panel"><h3>Cost model</h3><p>Subscription, credits, or quota — and what happens when the allowance is used up?</p></div>
+    <div class="panel"><h3>Team review</h3><p>Can teammates read diffs, comment, and merge through pull requests?</p></div>
+    <div class="panel"><h3>Existing code</h3><p>Must the agent work in a project that already exists, with its own structure?</p></div>
+   </div>
+   <div class="callout teal">Decide after a prototype: build the same small app — one screen, sign-in, saved data, deployed live URL — on the platform you are considering, then judge it against these criteria. Changing platform later means moving code, data, and settings.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 19 SUMMARY AND READING -->
+<section class="slide" data-section="5 · Costs, choice, summary" data-title="Summary and Reading">
+ <div class="slide-card">
+  <h2>Summary and Reading</h2>
+  <div class="slide-body">
+   <div class="panel">
+    <ul class="summarylist">
+     <li>Describe intent; the agent writes code; you remain responsible for correctness.</li>
+     <li>Prompt, plan, build, verify, deploy — one checked step at a time.</li>
+     <li>Every app has presentation, application, and data layers, running in a hosting environment.</li>
+     <li>Four platforms are covered here; they differ in where code lives and what is supplied.</li>
+     <li>Done means evidence: the running app, failure cases, a second user, and a diff you have read.</li>
+    </ul>
+   </div>
+   <h3>PDF primers</h3>
+   <ul class="linklist">
+    <li><a href="../primers/ixds-754-full-stack-applications-primer.pdf">Full-Stack Applications Primer (PDF)</a></li>
+    <li><a href="../primers/antigravity-primer.pdf">Antigravity Primer (PDF)</a></li>
+    <li><a href="../primers/replit-primer.pdf">Replit Primer (PDF)</a></li>
+    <li><a href="../primers/claude-code-primer.pdf">Claude Code Primer (PDF)</a></li>
+   </ul>
+   <p class="returnlink"><a href="../index.html">Return to the Playbook</a></p>
+   <p class="small">Compiled December 2026. Platform features, plans, and prices change; check the official documentation for current details.</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="nbtn ghost" id="prevBtn">← Prev</button>
+  <div id="counter" aria-live="polite">1 / 19</div>
+  <div id="slideTitleBar"></div>
+  <button class="nbtn" id="nextBtn">Next →</button>
+</nav>
+
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sheet"><button class="closebtn" data-close>Close ✕</button><h2>Sections</h2><div class="menu-list" id="menuList"></div></div>
+</div>
+<div class="overlay" id="ovOverlay" role="dialog" aria-modal="true" aria-label="Overview">
+  <div class="sheet" style="max-width:1100px"><button class="closebtn" data-close>Close ✕</button><h2>Overview — all screens</h2><div class="ovgrid" id="ovGrid"></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+var cur = 0;
+var counter = document.getElementById("counter");
+var titleBar = document.getElementById("slideTitleBar");
+var bar = document.getElementById("progressBar");
+var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+
+function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+slides.forEach(function(s,i){ s.id = "s" + (i+1) + "-" + slug(s.getAttribute("data-title")||("slide-"+(i+1))); });
+
+function checkOverflow(){
+  slides.forEach(function(s){
+    if(document.body.classList.contains("browse")){ s.classList.remove("has-overflow"); return; }
+    if(!s.classList.contains("active")) return;
+    var card = s.querySelector(".slide-card"); if(!card) return;
+    var over = card.scrollHeight > card.clientHeight + 4;
+    s.classList.toggle("has-overflow", over);
+  });
+}
+
+function show(i, push){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  var browse = document.body.classList.contains("browse");
+  slides.forEach(function(s,j){ s.classList.toggle("active", browse || j===cur); });
+  counter.textContent = (cur+1) + " / " + slides.length;
+  titleBar.textContent = slides[cur].getAttribute("data-title")||"";
+  bar.style.width = ((cur+1)/slides.length*100) + "%";
+  prevBtn.disabled = cur===0; nextBtn.disabled = cur===slides.length-1;
+  var card = slides[cur].querySelector(".slide-card"); if(card) card.scrollTop = 0;
+  if(push !== false){ try{ history.replaceState(null,"","#"+slides[cur].id); }catch(e){} }
+  requestAnimationFrame(checkOverflow);
+  setTimeout(checkOverflow, 120);
+}
+function next(){ if(cur < slides.length-1) show(cur+1); }
+function prev(){ if(cur > 0) show(cur-1); }
+nextBtn.addEventListener("click", next);
+prevBtn.addEventListener("click", prev);
+
+document.addEventListener("keydown", function(e){
+  if(e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
+  if(document.body.classList.contains("browse")) return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); next(); }
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); prev(); }
+  else if(e.key==="Home"){ e.preventDefault(); show(0); }
+  else if(e.key==="End"){ e.preventDefault(); show(slides.length-1); }
+  else if(e.key==="o"||e.key==="O"){ toggleOverlay(ovOverlay); }
+  else if(e.key==="Escape"){ toggleOverlay(ovOverlay); }
+});
+window.addEventListener("resize", checkOverflow);
+
+/* overlays */
+var ovOverlay = document.getElementById("ovOverlay"), menuOverlay = document.getElementById("menuOverlay");
+function toggleOverlay(el){ el.classList.toggle("open"); }
+function closeOverlays(){ ovOverlay.classList.remove("open"); menuOverlay.classList.remove("open"); }
+document.getElementById("ovBtn").addEventListener("click", function(){ toggleOverlay(ovOverlay); });
+document.getElementById("menuBtn").addEventListener("click", function(){ toggleOverlay(menuOverlay); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){ b.addEventListener("click", closeOverlays); });
+[ovOverlay, menuOverlay].forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) closeOverlays(); }); });
+
+/* menu + overview build */
+var menuList = document.getElementById("menuList"), ovGrid = document.getElementById("ovGrid");
+var seen = {};
+slides.forEach(function(s,i){
+  var sec = s.getAttribute("data-section")||"";
+  if(!(sec in seen)){ seen[sec]=i; var mb=document.createElement("button"); mb.textContent = sec ? (sec + "  —  starts at screen " + (i+1)) : ((s.getAttribute("data-title")||"") + "  —  screen " + (i+1)); mb.addEventListener("click", function(){ closeOverlays(); show(i); }); menuList.appendChild(mb); }
+  var card=document.createElement("button"); card.className="ovcard"+(i===cur?" cur":"");
+  card.innerHTML = "<b>"+(i+1)+". "+(s.getAttribute("data-title")||"")+"</b>";
+  card.addEventListener("click", function(){ closeOverlays(); show(i); });
+  ovGrid.appendChild(card);
+});
+
+/* browse mode */
+var modeBtn = document.getElementById("modeBtn");
+modeBtn.addEventListener("click", function(){
+  var browse = document.body.classList.toggle("browse");
+  document.body.classList.toggle("lecture", !browse);
+  modeBtn.setAttribute("aria-pressed", browse ? "true":"false");
+  modeBtn.textContent = browse ? "Lecture" : "Browse";
+  show(cur, false);
+  if(!browse){ window.scrollTo(0,0); }
+});
+
+/* fullscreen */
+document.getElementById("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", function(){ setTimeout(checkOverflow,150); });
+
+/* start at the screen named in the URL hash, if any */
+var start = 0;
+if(location.hash){
+  var target = location.hash.slice(1);
+  slides.forEach(function(s,i){ if(s.id === target) start = i; });
+}
+show(start, false);
+})();
+</script>
+</body>
+</html>
