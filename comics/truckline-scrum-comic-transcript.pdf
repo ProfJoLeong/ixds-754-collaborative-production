@@ -1,0 +1,105 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 3074 >>
+stream
+BT /F2 20 Tf 54 738 Td (TruckLine: The Scrum Process - Transcript) Tj ET
+BT /F1 11 Tf 54 710 Td (Plain-text transcript of the comic, page by page, for screen readers and text search.) Tj ET
+BT /F1 11 Tf 54 695 Td (TruckLine is a fictional example. Course terms and definitions are in the Scrum Primer.) Tj ET
+BT /F1 11 Tf 54 680 Td (Generated with Gemini Notebook from approved course sources, December 2026.) Tj ET
+BT /F2 14 Tf 54 651 Td (Page 1) Tj ET
+BT /F1 11 Tf 54 627 Td (Caption: Waterfall builds every feature for 12 weeks before users test it. Trucks) Tj ET
+BT /F1 11 Tf 54 612 Td (already take cards!) Tj ET
+BT /F1 11 Tf 54 592 Td (Crates labelled: MAP, MENUS, PAYMENTS, SEARCH.) Tj ET
+BT /F1 11 Tf 54 572 Td (Caption: Scrum ships working software in 2-week Sprints so real user feedback guides) Tj ET
+BT /F1 11 Tf 54 557 Td (what comes next.) Tj ET
+BT /F1 11 Tf 54 537 Td (Phone label: OPEN NOW.) Tj ET
+BT /F1 11 Tf 54 517 Td (Banner: TRUCKLINE PRODUCT GOAL: Find an open truck and its menu in 30 seconds) Tj ET
+BT /F1 11 Tf 54 497 Td (Speech: Roles are hats, not ranks. Developers covers everyone who designs, codes, and) Tj ET
+BT /F1 11 Tf 54 482 Td (tests.) Tj ET
+BT /F1 11 Tf 54 462 Td (Labels: Maya: Product Owner \(this Sprint\). Jordan: Scrum Master \(this Sprint\). Priya:) Tj ET
+BT /F1 11 Tf 54 447 Td (Developer. Sam: Developer. Alex: Developer. Taylor: Developer.) Tj ET
+BT /F1 11 Tf 54 427 Td (Caption: Role hats rotate each Sprint so every teammate learns how to plan, build, and) Tj ET
+BT /F1 11 Tf 54 412 Td (test.) Tj ET
+BT /F2 14 Tf 54 384 Td (Page 2 - EVENT 2: SPRINT PLANNING \(2 HR MAX\)) Tj ET
+BT /F1 11 Tf 54 360 Td (Caption: Product Backlog: one list ordered by Maya from highest user value to lowest.) Tj ET
+BT /F1 11 Tf 54 340 Td (Board: PRODUCT BACKLOG. T-14 Menu screen. T-15 Opening-hours fix. T-16 Menu import) Tj ET
+BT /F1 11 Tf 54 325 Td (check. T-17 Search groundwork. T-18 Favorites. T-19 Ratings.) Tj ET
+BT /F1 11 Tf 54 305 Td (Maya: Students asked for menus first. Favorites and ratings wait.) Tj ET
+BT /F1 11 Tf 54 285 Td (Sign: Every open truck shows today's menu.) Tj ET
+BT /F1 11 Tf 54 265 Td (Priya: One clear Sprint Goal keeps all six of us aimed at the same outcome.) Tj ET
+BT /F1 11 Tf 54 245 Td (Caption: Story points measure relative size and risk, matching our recent 13-point pace.) Tj ET
+BT /F1 11 Tf 54 225 Td (Label: Spreadsheet import adds risk.) Tj ET
+BT /F1 11 Tf 54 205 Td (Speech: Planning is a forecast, not a promise.) Tj ET
+BT /F1 11 Tf 54 185 Td (Cards on table: T-14 \(5\), T-15 \(3\), T-16 \(2\), T-17 \(3\). SPRINT BACKLOG = 13 points.) Tj ET
+BT /F2 14 Tf 54 157 Td (Page 3 - EVENT 3: DAILY SCRUM \(15 MIN\)) Tj ET
+BT /F1 11 Tf 54 133 Td (Caption: Developers run the 15-minute plan check. Jordan keeps time and removes) Tj ET
+BT /F1 11 Tf 54 118 Td (blockers.) Tj ET
+BT /F1 11 Tf 54 98 Td (Board columns: BACKLOG | TO DO | IN PROGRESS \(WIP CAP: 3\) | TESTING | DONE.) Tj ET
+BT /F1 11 Tf 54 78 Td (Cards: Backlog: T-18, T-19. To Do: T-17 \(3\). In Progress: T-14 \(5\), T-15 \(3\), T-16 \(2\),) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 2368 >>
+stream
+BT /F1 11 Tf 54 738 Td (with a BLOCKER tag on T-16.) Tj ET
+BT /F1 11 Tf 54 718 Td (Alex: Three cards fill In Progress. We finish these before starting T-17.) Tj ET
+BT /F1 11 Tf 54 698 Td (Sam: Blocker: the campus feed format broke!) Tj ET
+BT /F1 11 Tf 54 678 Td (Jordan: I will call the feed owner today. Keep testing menus.) Tj ET
+BT /F1 11 Tf 54 658 Td (Caption: Acceptance criteria state pass/fail rules using Given, When, Then.) Tj ET
+BT /F1 11 Tf 54 638 Td (Taylor, holding card T-14: Given an open truck, When tapped, Then today's menu loads in) Tj ET
+BT /F1 11 Tf 54 623 Td (2 seconds, or shows 'menu not updated'.) Tj ET
+BT /F2 14 Tf 54 595 Td (Page 4 - EVENT 4: SPRINT REVIEW \(1 HR\)) Tj ET
+BT /F1 11 Tf 54 571 Td (Priya: Here is our working Increment live on a phone, not slides.) Tj ET
+BT /F1 11 Tf 54 551 Td (Board: DONE. T-14, T-15, T-16, T-17.) Tj ET
+BT /F1 11 Tf 54 531 Td (Stakeholder: That 'menu not updated' alert saves me a wasted walk!) Tj ET
+BT /F1 11 Tf 54 511 Td (Stakeholder: Can you add Tuesday specials and food-type search?) Tj ET
+BT /F1 11 Tf 54 491 Td (Board: Product Backlog.) Tj ET
+BT /F1 11 Tf 54 471 Td (Maya: Added and ranked in the Product Backlog for our next planning session.) Tj ET
+BT /F1 11 Tf 54 451 Td (Caption: Only work passing every Definition of Done check joins the Increment.) Tj ET
+BT /F1 11 Tf 54 431 Td (Sign: DEFINITION OF DONE. Tested live. Criteria pass. Peer reviewed. Deployed.) Tj ET
+BT /F1 11 Tf 54 411 Td (Card: T-18 Favorites \(unfinished\). Label: Unfinished work stays out! Barrier sign: STOP.) Tj ET
+BT /F2 14 Tf 54 383 Td (Page 5 - EVENT 5: RETROSPECTIVE \(1 HR\)) Tj ET
+BT /F1 11 Tf 54 359 Td (Caption: Each retrospective produces one owned, testable process fix.) Tj ET
+BT /F1 11 Tf 54 339 Td (Board columns: Keep, Stop, Start. KEEP: 3-card WIP cap. STOP: Late test builds on) Tj ET
+BT /F1 11 Tf 54 324 Td (testing morning. START: Post test build by 6 PM the night before \(Owner: Priya, Check:) Tj ET
+BT /F1 11 Tf 54 309 Td (Jordan\).) Tj ET
+BT /F1 11 Tf 54 289 Td (Speech: Late test builds delayed our testing twice.) Tj ET
+BT /F1 11 Tf 54 269 Td (Caption: Every two-week Sprint ends with tested software and a better process.) Tj ET
+BT /F1 11 Tf 54 249 Td (Calendar day headers: M T W T F S S. Sprint 2 marked on the calendar.) Tj ET
+BT /F1 11 Tf 54 229 Td (Team: Ready for the next Sprint!) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Contents 3 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000003279 00000 n 
+0000005698 00000 n 
+0000005834 00000 n 
+0000005970 00000 n 
+0000006033 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+6082
+%%EOF

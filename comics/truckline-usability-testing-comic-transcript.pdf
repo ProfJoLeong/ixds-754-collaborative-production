@@ -1,0 +1,92 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 2697 >>
+stream
+BT /F2 20 Tf 54 738 Td (TruckLine: Usability Testing Session -) Tj ET
+BT /F2 20 Tf 54 714 Td (Transcript) Tj ET
+BT /F1 11 Tf 54 686 Td (Plain-text transcript of the comic, page by page, for screen readers and text search.) Tj ET
+BT /F1 11 Tf 54 671 Td (TruckLine is a fictional example. Course terms and definitions are in the Testing with) Tj ET
+BT /F1 11 Tf 54 656 Td (Real Users Primer. Generated with Gemini Notebook from approved course sources, December) Tj ET
+BT /F1 11 Tf 54 641 Td (2026.) Tj ET
+BT /F2 14 Tf 54 612 Td (Page 1) Tj ET
+BT /F1 11 Tf 54 588 Td (Caption: Decide what you need to learn before you recruit anyone.) Tj ET
+BT /F1 11 Tf 54 568 Td (Label: Priya and Sam: student builders of the TruckLine food-truck app.) Tj ET
+BT /F1 11 Tf 54 548 Td (Speech: Asking friends "Do you like it?" only gets polite guesses. Let's write what we) Tj ET
+BT /F1 11 Tf 54 533 Td (need to test.) Tj ET
+BT /F1 11 Tf 54 513 Td (Whiteboard: Can a first-time user find today's menu? Can a user tell an open truck from) Tj ET
+BT /F1 11 Tf 54 498 Td (a closed one?) Tj ET
+BT /F1 11 Tf 54 478 Td (Caption: Rosa: buys food-truck lunch twice a week \(not on the team\).) Tj ET
+BT /F1 11 Tf 54 458 Td (Poster: We are looking for regular truck diners to try a new app.) Tj ET
+BT /F1 11 Tf 54 438 Td (Caption: Consent first: recording, purpose, and the right to stop.) Tj ET
+BT /F1 11 Tf 54 418 Td (Rosa: Recorded for the team, and I can stop anytime. Sounds clear.) Tj ET
+BT /F1 11 Tf 54 398 Td (Clipboard label: Consent.) Tj ET
+BT /F2 14 Tf 54 370 Td (Page 2) Tj ET
+BT /F1 11 Tf 54 346 Td (Caption: Tasks describe a goal. They never name the button to press.) Tj ET
+BT /F1 11 Tf 54 326 Td (Priya: You are hungry and near the library. Use the app to find a truck that is open now) Tj ET
+BT /F1 11 Tf 54 311 Td (and see today's menu.) Tj ET
+BT /F1 11 Tf 54 291 Td (Priya: Please think aloud: say what you are looking for and what you expect to happen.) Tj ET
+BT /F1 11 Tf 54 271 Td (Rosa: I see truck names. Where is today's menu?) Tj ET
+BT /F1 11 Tf 54 251 Td (Label: No hours shown?) Tj ET
+BT /F1 11 Tf 54 231 Td (Phone list: TACO TIME, BURGER HUB, CURRY EXPRESS.) Tj ET
+BT /F2 14 Tf 54 203 Td (Page 3) Tj ET
+BT /F1 11 Tf 54 179 Td (Caption: The facilitator does not teach, rescue, or defend the design. Silence is data.) Tj ET
+BT /F1 11 Tf 54 159 Td (Rosa: Wait, this one is closed?) Tj ET
+BT /F1 11 Tf 54 139 Td (Priya: What are you thinking now? What did you expect to happen?) Tj ET
+BT /F1 11 Tf 54 119 Td (Sam's notebook \(timestamped notes\): 0:42: tapped closed truck. 0:58: returned to list.) Tj ET
+BT /F1 11 Tf 54 99 Td (Rosa: I expected open trucks at the top, with a clear menu button.) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 1220 >>
+stream
+BT /F2 14 Tf 54 738 Td (Page 4) Tj ET
+BT /F1 11 Tf 54 714 Td (Priya: What was hardest?) Tj ET
+BT /F1 11 Tf 54 694 Td (Rosa: I could not tell which trucks were open.) Tj ET
+BT /F1 11 Tf 54 674 Td (Priya: Thank you, Rosa. Your feedback showed us exactly what to fix.) Tj ET
+BT /F1 11 Tf 54 654 Td (Caption: Record what happened, not what you hoped would happen.) Tj ET
+BT /F1 11 Tf 54 634 Td (Notes: task completed with difficulty, 2 wrong taps, 95 seconds.) Tj ET
+BT /F2 14 Tf 54 606 Td (Page 5) Tj ET
+BT /F1 11 Tf 54 582 Td (Label: Alex: teammate reviewing the session video.) Tj ET
+BT /F1 11 Tf 54 562 Td (Alex: Seeing her tap twice on a closed truck makes the root cause obvious.) Tj ET
+BT /F1 11 Tf 54 542 Td (Caption: A finding names the problem, the evidence, and the severity.) Tj ET
+BT /F1 11 Tf 54 522 Td (Board: Finding 1 \(severe\): open/closed status not visible. Finding 2 \(minor\): menu label) Tj ET
+BT /F1 11 Tf 54 507 Td (unclear.) Tj ET
+BT /F1 11 Tf 54 487 Td (Speech: Fix it, then test again with new participants.) Tj ET
+BT /F1 11 Tf 54 467 Td (Caption: Five users, one session each, fixes between rounds.) Tj ET
+BT /F1 11 Tf 54 447 Td (Defect card: T-21 Show open/closed status on truck list.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Contents 3 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000002902 00000 n 
+0000004173 00000 n 
+0000004309 00000 n 
+0000004445 00000 n 
+0000004508 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+4557
+%%EOF

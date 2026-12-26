@@ -16,10 +16,11 @@ for reading and lectures.
 
 - **10-Week Playbook (HTML)** — the week-by-week guide. Its Contents screen
   has quick links to lecture decks, PDF primers, and templates; its
-  Additional Readings screen links to every deck and primer below.
+  Course Lectures, Primers and Documents screen (screen 28, after Portfolio Checklist) links to every deck and primer below.
 - **Lecture decks (HTML)** — used in class for concepts and discussion.
 - **Primers (PDF)** — reference handouts for reading. Read the primer for a
   topic when the Playbook points to it, and keep it open while you work.
+- **Comics (PDF)** — short illustrated TruckLine examples, each with a text transcript for screen readers.
 - **Templates (.docx)** — download a template, make your own copy, and fill
   in the copy. Do not edit the template in place.
 
@@ -30,6 +31,7 @@ index.html    10-Week Playbook deck
 decks/        6 lecture decks (HTML)
 primers/      16 PDFs (Playbook guide, primers, handout)
 templates/    7 templates (.docx)
+comics/       2 comics + 2 transcripts (PDF)
 README.md     this file
 ```
 
@@ -86,6 +88,15 @@ README.md     this file
 | [Authentication and Security Primer](primers/authentication-and-security-primer.pdf) | 28 | Sign-in, authorization, secrets, and security testing. |
 | [WCAG 2.2 Primer](primers/ixds-754-wcag-22-primer.pdf) | 32 | Levels A/AA/AAA, new 2.2 criteria, and testing method. |
 | [Testing with Real Users Primer](primers/testing-with-real-users-primer.pdf) | 28 | Planning, running, and using usability test evidence. |
+
+## Comics
+
+Fictional TruckLine examples. Course terms and definitions are in the primers.
+
+| Comic | Pages | What it covers | Transcript |
+| --- | ---: | --- | --- |
+| [TruckLine: The Scrum Process](comics/truckline-scrum-comic.pdf) | 5 | Roles, Sprint Planning, Daily Scrum, Review, Retrospective. | [Transcript (PDF)](comics/truckline-scrum-comic-transcript.pdf) |
+| [TruckLine: Usability Testing Session](comics/truckline-usability-testing-comic.pdf) | 5 | Research questions, consent, task, neutral facilitation, findings. | [Transcript (PDF)](comics/truckline-usability-testing-comic-transcript.pdf) |
 
 ## Templates
 
